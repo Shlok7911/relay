@@ -1,4 +1,4 @@
-"""Canonical schema registry."""
+"""Canonical schema registry"""
 
 from relay.registry.catalog import (
     EMPLOYMENT_STATUSES,
