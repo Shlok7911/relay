@@ -5,9 +5,16 @@ a later stage. This module only assigns source columns to canonical fields.
 
 ``confidence`` is a rank for ordering and review. It is not a probability,
 and a high rank does not confirm the mapping or skip validation.
+
+An exact header synonym starts at ``EXACT_RANK``. That advantage is kept when
+the column has no inferred type or the inferred type agrees with the canonical
+field. A conflicting inferred type lowers the rank out of the high band.
+A strongly contradictory inferred type is preserved as a custom attribute
+instead of being coerced into the canonical field.
 """
 
 from dataclasses import dataclass
+from enum import Enum
 
 from relay.registry.catalog import get_registry
 from relay.registry.names import STOP_TOKENS, name_tokens, normalize_name
@@ -19,7 +26,6 @@ from relay.registry.types import (
     Registry,
 )
 from relay.schemas.mapping import (
-    HIGH_BAND_MIN,
     MEDIUM_BAND_MIN,
     ColumnProfile,
     Disposition,
@@ -41,8 +47,16 @@ STRONG_IDENTIFIER_DELTA = 0.03
 WEAK_IDENTIFIER_DELTA = 0.04
 REFERENCE_DELTA = 0.02
 TYPE_DELTA = 0.03
+TYPE_CONFLICT_PENALTY = 0.30
 MIN_REFERENCE_COVERAGE = 0.8
 MIN_REFERENCE_OVERLAP = 3
+
+
+class _TypeFit(Enum):
+    UNKNOWN = "unknown"
+    COMPATIBLE = "compatible"
+    CONFLICT = "conflict"
+    SEVERE = "severe"
 
 
 @dataclass
@@ -156,13 +170,39 @@ def _exact_draft(
         if candidate is not None:
             rank += REFERENCE_DELTA
             reasons.append(_overlap_reason(candidate))
-    type_delta, type_reasons = _type_adjustment(column, field)
-    rank += type_delta
+    fit, type_reasons = _type_fit(column, field)
+    sample_lines = _sample_reasons(column, field)
+    if _samples_conflict(sample_lines) and fit in {_TypeFit.UNKNOWN, _TypeFit.COMPATIBLE}:
+        fit = _TypeFit.CONFLICT
+        type_reasons = [
+            *sample_lines,
+            (
+                f"sample values conflict with canonical type {field.data_type.value}; "
+                "review required"
+            ),
+        ]
+        sample_lines = []
+    if fit is _TypeFit.SEVERE:
+        return _custom_draft(
+            column,
+            [
+                *reasons,
+                *type_reasons,
+                (
+                    "preserved as a custom attribute because the inferred type "
+                    "strongly contradicts the canonical field"
+                ),
+            ],
+        )
+    if fit is _TypeFit.COMPATIBLE:
+        rank += TYPE_DELTA
+    elif fit is _TypeFit.CONFLICT:
+        rank -= TYPE_CONFLICT_PENALTY
     reasons.extend(type_reasons)
-    reasons.extend(_sample_reasons(column, field))
+    reasons.extend(sample_lines)
     reasons.extend(_range_reasons(column))
-    rank = min(HIGH_CAP, max(HIGH_BAND_MIN, rank))
-    transform = _transform_for(field, column)
+    rank = min(HIGH_CAP, max(0.0, rank))
+    transform = None if fit is _TypeFit.CONFLICT else _transform_for(field, column)
     if transform is not None:
         reasons.append(f"suggested transform {transform}")
     return _Draft(
@@ -422,6 +462,12 @@ def _null_ratio(column: ColumnProfile, sheet: SheetProfile) -> float | None:
 
 
 def _type_adjustment(column: ColumnProfile, field: CanonicalField) -> tuple[float, list[str]]:
+    """Small rank nudge for non-exact token matches.
+
+    Exact synonyms use ``_type_fit`` instead, so a contradictory column can
+    leave the high band or be kept as a custom attribute.
+    """
+
     if _looks_like_date(column):
         if field.data_type in {FieldType.DATE, FieldType.DATETIME}:
             return TYPE_DELTA, ["date values agree with the canonical field"]
@@ -435,6 +481,80 @@ def _type_adjustment(column: ColumnProfile, field: CanonicalField) -> tuple[floa
             return TYPE_DELTA, ["boolean values agree with the canonical field"]
         return -TYPE_DELTA, [f"boolean values disagree with {field.data_type.value}"]
     return 0.0, []
+
+
+def _type_fit(column: ColumnProfile, field: CanonicalField) -> tuple[_TypeFit, list[str]]:
+    observed = _observed_kind(column)
+    if observed is None:
+        return _TypeFit.UNKNOWN, []
+    expected = field.data_type
+    if (observed, expected) in _COMPATIBLE_TYPES:
+        return _TypeFit.COMPATIBLE, [_agreement_reason(observed)]
+    if (observed, expected) in _REVIEWABLE_CONFLICTS:
+        return _TypeFit.CONFLICT, [
+            (
+                f"inferred {observed} values conflict with canonical type {expected.value}; "
+                "review required"
+            )
+        ]
+    return _TypeFit.SEVERE, [
+        f"inferred {observed} values strongly contradict canonical type {expected.value}"
+    ]
+
+
+def _observed_kind(column: ColumnProfile) -> str | None:
+    if _looks_like_date(column):
+        return "date"
+    if _looks_like_currency(column):
+        return "currency"
+    if column.inferred_type == "decimal":
+        return "decimal"
+    if column.inferred_type == "boolean":
+        return "boolean"
+    if column.inferred_type == "string":
+        return "string"
+    return None
+
+
+def _agreement_reason(observed: str) -> str:
+    if observed == "date":
+        return "inferred date values agree with the canonical field"
+    if observed == "currency":
+        return "currency values agree with a decimal field"
+    if observed == "boolean":
+        return "boolean values agree with the canonical field"
+    if observed == "decimal":
+        return "inferred decimal values agree with the canonical field"
+    return "inferred string values agree with the canonical field"
+
+
+# Pairs where the inferred values can be stored as the canonical type.
+_COMPATIBLE_TYPES = {
+    ("date", FieldType.DATE),
+    ("date", FieldType.DATETIME),
+    ("currency", FieldType.DECIMAL),
+    ("decimal", FieldType.DECIMAL),
+    ("boolean", FieldType.BOOLEAN),
+    ("string", FieldType.STRING),
+    ("string", FieldType.ENUM),
+    ("string", FieldType.REF),
+}
+
+# Header matches that still need a person. The values might be unparsed text
+# or numeric codes, so the column stays a mapping suggestion below high rank.
+_REVIEWABLE_CONFLICTS = {
+    ("string", FieldType.DATE),
+    ("string", FieldType.DATETIME),
+    ("string", FieldType.DECIMAL),
+    ("string", FieldType.BOOLEAN),
+    ("decimal", FieldType.STRING),
+    ("decimal", FieldType.ENUM),
+    ("decimal", FieldType.REF),
+}
+
+
+def _samples_conflict(lines: list[str]) -> bool:
+    return any("fall outside" in line for line in lines)
 
 
 def _sample_reasons(column: ColumnProfile, field: CanonicalField) -> list[str]:

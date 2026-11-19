@@ -243,6 +243,145 @@ def test_weak_overlap_does_not_create_a_reference():
     assert one(suggestions, "Line Manager Code", None).disposition == Disposition.CUSTOM
 
 
+def test_exact_synonym_with_compatible_type_stays_high():
+    submitted = one(
+        suggest_mappings(
+            SheetProfile(
+                sheet_name="Requests",
+                classified_entity="hr_request",
+                columns=[column("submitted_on", inferred_type="date", date_formats={"%Y-%m-%d": 4})],
+            )
+        ),
+        "submitted_on",
+        "submitted_on",
+    )
+    amount = one(
+        suggest_mappings(
+            SheetProfile(
+                sheet_name="Claims",
+                classified_entity="expense_claim",
+                columns=[column("amount", currencies={"$": 5})],
+            )
+        ),
+        "amount",
+        "amount",
+    )
+    leader = one(
+        suggest_mappings(employee_sheet(column("is_department_leader", inferred_type="boolean"))),
+        "is_department_leader",
+        "is_department_leader",
+    )
+
+    for suggestion in (submitted, amount, leader):
+        assert suggestion.disposition == Disposition.MAP
+        assert suggestion.review_band == ReviewBand.HIGH
+        assert suggestion.confidence >= HIGH_BAND_MIN
+        assert any("agree" in line for line in suggestion.explanation)
+    assert submitted.transform == "date:%Y-%m-%d"
+    assert amount.transform == "currency"
+    assert leader.transform == "boolean"
+
+
+def test_exact_synonym_with_conflicting_type_requires_review():
+    bare = one(
+        suggest_mappings(
+            SheetProfile(
+                sheet_name="Claims",
+                classified_entity="expense_claim",
+                columns=[column("amount")],
+            )
+        ),
+        "amount",
+        "amount",
+    )
+    conflicting = one(
+        suggest_mappings(
+            SheetProfile(
+                sheet_name="Claims",
+                classified_entity="expense_claim",
+                columns=[column("amount", inferred_type="string")],
+            )
+        ),
+        "amount",
+        "amount",
+    )
+
+    assert bare.disposition == Disposition.MAP
+    assert bare.review_band == ReviewBand.HIGH
+    assert conflicting.disposition == Disposition.MAP
+    assert conflicting.review_band == ReviewBand.MEDIUM
+    assert conflicting.confidence < HIGH_BAND_MIN
+    assert conflicting.confidence >= MEDIUM_BAND_MIN
+    assert conflicting.confidence < bare.confidence
+    assert conflicting.confidence <= HIGH_BAND_MIN - 0.1
+    assert conflicting.transform is None
+    assert any("conflict" in line and "review required" in line for line in conflicting.explanation)
+
+
+def test_exact_synonym_with_strongly_contradictory_type_stays_custom():
+    cases = [
+        (
+            "hr_request",
+            column("submitted_on", currencies={"$": 4}),
+        ),
+        (
+            "expense_claim",
+            column("amount", inferred_type="date", date_formats={"%Y-%m-%d": 3}),
+        ),
+        (
+            "employee",
+            column("is_department_leader", inferred_type="date"),
+        ),
+    ]
+
+    for entity, source in cases:
+        suggestions = suggest_mappings(
+            SheetProfile(
+                sheet_name="Source",
+                classified_entity=entity,
+                columns=[source],
+            )
+        )
+        suggestion = one(suggestions, source.source_name, None)
+        assert suggestion.disposition == Disposition.CUSTOM
+        assert suggestion.review_band == ReviewBand.LOW
+        assert suggestion.confidence < MEDIUM_BAND_MIN
+        assert suggestion.transform is None
+        assert suggestion.canonical_entity == entity
+        text = " ".join(suggestion.explanation).lower()
+        assert "synonym" in text
+        assert "strongly contradict" in text
+        assert "custom attribute" in text
+        assert source.source_name in {item.source_field for item in suggestions}
+
+
+def test_exact_synonym_without_inferred_type_keeps_its_rank():
+    suggestion = one(
+        suggest_mappings(employee_sheet(column("Staff Code"))),
+        "Staff Code",
+        "employee_id",
+    )
+
+    assert suggestion.disposition == Disposition.MAP
+    assert suggestion.review_band == ReviewBand.HIGH
+    assert HIGH_BAND_MIN <= suggestion.confidence < 0.99
+    assert any("synonym" in line.lower() for line in suggestion.explanation)
+    assert not any("conflict" in line or "contradict" in line for line in suggestion.explanation)
+
+
+def test_unknown_column_is_not_forced_onto_a_canonical_field():
+    suggestion = one(
+        suggest_mappings(employee_sheet(column("Favourite Snack", inferred_type="string"))),
+        "Favourite Snack",
+        None,
+    )
+
+    assert suggestion.disposition == Disposition.CUSTOM
+    assert suggestion.review_band == ReviewBand.LOW
+    assert suggestion.canonical_field is None
+    assert suggestion.confidence < MEDIUM_BAND_MIN
+
+
 def test_suggestion_band_must_match_its_rank():
     with pytest.raises(ValueError, match="review band"):
         FieldSuggestion(
