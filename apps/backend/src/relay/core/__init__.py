@@ -1,4 +1,4 @@
-"""Runtime configuration and logging."""
+"""Runtime configuration, logging, and the database session in ``db.py``."""
 
 from relay.core.config import Settings, get_settings
 

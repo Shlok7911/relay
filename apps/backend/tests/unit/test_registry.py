@@ -14,6 +14,7 @@ from relay.registry.types import (
     Registry,
     Severity,
 )
+from relay.registry.snapshot import registry_document
 from relay.registry.validate import ensure_valid
 
 EXPECTED_ENTITIES = {
@@ -84,6 +85,24 @@ def test_header_normalization_collapses_separators():
     assert normalize_name("Staff Code") == normalize_name("staff_code") == "staffcode"
     assert normalize_name("Reporting To") == "reportingto"
     assert normalize_name("Org Unit") == "orgunit"
+
+
+def test_registry_document_snapshots_the_employee_fields():
+    document = registry_document(get_registry())
+    employee = next(entity for entity in document["entities"] if entity["key"] == "employee")
+    names = {field["name"] for field in employee["fields"]}
+
+    assert document["version"] == SCHEMA_VERSION
+    assert {
+        "employee_id",
+        "job_level",
+        "job_level_title",
+        "manager_id",
+        "department",
+        "job_title",
+        "employment_status",
+        "is_department_leader",
+    } <= names
 
 
 def test_duplicate_synonym_is_rejected():
