@@ -5,9 +5,11 @@ suggestions, confirmed mappings, relationship resolution, previews, and
 committed import summaries. Mapping assistance is a separate explicit route.
 """
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from pydantic import BeforeValidator
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -75,12 +77,23 @@ from relay.schemas.http import (
 router = APIRouter(tags=["imports"])
 
 
+def _blank_form_as_none(value: object) -> object:
+    """Swagger and curl send an empty profile field as \"\" rather than omitting it."""
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
 @router.post("/imports", response_model=ImportCreated, status_code=201)
 def create_import(
     context: WorkspaceContext = Depends(require_workspace),
     session: Session = Depends(get_session),
     file: UploadFile = File(...),
-    profile_id: UUID | None = Form(default=None),
+    profile_id: Annotated[
+        UUID | None,
+        BeforeValidator(_blank_form_as_none),
+        Form(),
+    ] = None,
 ) -> ImportCreated:
     settings = get_settings()
     payload = file.file.read(settings.upload_max_bytes + 1)

@@ -1,0 +1,728 @@
+{
+  "allow_partial": false,
+  "decisions": [
+    {
+      "sheet_name": "START_HERE",
+      "source_field": "Purpose",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "START_HERE",
+      "source_field": "Synthetic enterprise operations dataset for building and evaluating Relay.",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "employee_id",
+      "disposition": "map",
+      "canonical_field": "employee_id"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "manager_id",
+      "disposition": "map",
+      "canonical_field": "manager_id"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "full_name",
+      "disposition": "map",
+      "canonical_field": "full_name"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "email",
+      "disposition": "map",
+      "canonical_field": "email"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "department",
+      "disposition": "map",
+      "canonical_field": "department"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "job_title",
+      "disposition": "map",
+      "canonical_field": "job_title"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "location",
+      "disposition": "map",
+      "canonical_field": "location"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "employment_status",
+      "disposition": "map",
+      "canonical_field": "employment_status"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "join_date",
+      "disposition": "map",
+      "canonical_field": "join_date"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "job_level",
+      "disposition": "map",
+      "canonical_field": "job_level"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "job_level_title",
+      "disposition": "map",
+      "canonical_field": "job_level_title"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "is_department_head",
+      "disposition": "map",
+      "canonical_field": "is_department_leader"
+    },
+    {
+      "sheet_name": "Employees",
+      "source_field": "hr_access_tier",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "hr_request_id",
+      "disposition": "map",
+      "canonical_field": "hr_request_id"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "employee_id",
+      "disposition": "map",
+      "canonical_field": "employee_id"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "request_type",
+      "disposition": "map",
+      "canonical_field": "request_type"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "submitted_date",
+      "disposition": "map",
+      "canonical_field": "submitted_on"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "assigned_hr_poc",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "manager_approval_required",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "manager_approval_status",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "HR_Requests",
+      "source_field": "notes",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "vendor_id",
+      "disposition": "map",
+      "canonical_field": "vendor_id"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "vendor_name",
+      "disposition": "map",
+      "canonical_field": "name"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "poc_email",
+      "disposition": "map",
+      "canonical_field": "email"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "contract_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "category",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "primary_poc",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "contract_start",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "contract_end",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "sla_tier",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendors",
+      "source_field": "internal_owner_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "vendor_ticket_id",
+      "disposition": "map",
+      "canonical_field": "vendor_ticket_id"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "vendor_id",
+      "disposition": "map",
+      "canonical_field": "vendor_id"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "internal_owner_id",
+      "disposition": "map",
+      "canonical_field": "assignee_employee_id"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "raised_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "category",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "priority",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "sla_due_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "resolved_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Vendor_Tickets",
+      "source_field": "description",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "claim_id",
+      "disposition": "map",
+      "canonical_field": "expense_claim_id"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "employee_id",
+      "disposition": "map",
+      "canonical_field": "employee_id"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "submitted_date",
+      "disposition": "map",
+      "canonical_field": "submitted_on"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "amount",
+      "disposition": "map",
+      "canonical_field": "amount"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "currency",
+      "disposition": "map",
+      "canonical_field": "currency"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "manager_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "expense_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "category",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "merchant",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "business_purpose",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "finance_poc_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "payment_reference",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "receipt_attached",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Expense_Claims",
+      "source_field": "policy_exception_requested",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "approval_id",
+      "disposition": "map",
+      "canonical_field": "approval_id"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "approver_id",
+      "disposition": "map",
+      "canonical_field": "approver_employee_id"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "decision_date",
+      "disposition": "map",
+      "canonical_field": "decided_on"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "entity_id",
+      "disposition": "map",
+      "canonical_field": "expense_claim_id"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "entity_type",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "approval_stage",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Approvals",
+      "source_field": "comments",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "client_id",
+      "disposition": "map",
+      "canonical_field": "client_id"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "client_name",
+      "disposition": "map",
+      "canonical_field": "name"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "contract_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "industry",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "account_owner_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "plan",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "onboarding_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "account_status",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "support_tier",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "renewal_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Clients",
+      "source_field": "billing_contact",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "ticket_id",
+      "disposition": "map",
+      "canonical_field": "client_ticket_id"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "client_id",
+      "disposition": "map",
+      "canonical_field": "client_id"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "subject",
+      "disposition": "map",
+      "canonical_field": "subject"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "assigned_to_id",
+      "disposition": "map",
+      "canonical_field": "assignee_employee_id"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "created_at",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "category",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "priority",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "sla_due_at",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "resolved_at",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "sentiment",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Client_Tickets",
+      "source_field": "description",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "meeting_id",
+      "disposition": "map",
+      "canonical_field": "meeting_id"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "client_id",
+      "disposition": "map",
+      "canonical_field": "client_id"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "organiser_id",
+      "disposition": "map",
+      "canonical_field": "organizer_employee_id"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "meeting_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "meeting_type",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "attendees",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "outcome",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Meetings",
+      "source_field": "next_step",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "feedback_id",
+      "disposition": "map",
+      "canonical_field": "feedback_id"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "client_id",
+      "disposition": "map",
+      "canonical_field": "client_id"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "rating",
+      "disposition": "map",
+      "canonical_field": "rating"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "comment",
+      "disposition": "map",
+      "canonical_field": "comments"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "received_date",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "channel",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "sentiment",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "topic",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "follow_up_required",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Feedback",
+      "source_field": "owner_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "invoice_id",
+      "disposition": "map",
+      "canonical_field": "invoice_id"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "client_id",
+      "disposition": "map",
+      "canonical_field": "client_id"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "invoice_date",
+      "disposition": "map",
+      "canonical_field": "issued_on"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "due_date",
+      "disposition": "map",
+      "canonical_field": "due_on"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "amount",
+      "disposition": "map",
+      "canonical_field": "amount"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "currency",
+      "disposition": "map",
+      "canonical_field": "currency"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "status",
+      "disposition": "map",
+      "canonical_field": "status"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "balance_due",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Invoices",
+      "source_field": "contract_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "payment_id",
+      "disposition": "map",
+      "canonical_field": "payment_id"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "invoice_id",
+      "disposition": "map",
+      "canonical_field": "invoice_id"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "payment_date",
+      "disposition": "map",
+      "canonical_field": "paid_on"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "amount",
+      "disposition": "map",
+      "canonical_field": "amount"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "currency",
+      "disposition": "map",
+      "canonical_field": "currency"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "method",
+      "disposition": "map",
+      "canonical_field": "method"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "reference",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Payments",
+      "source_field": "status",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "department",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "department_head_id",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "department_head_name",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "job_title",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "job_level",
+      "disposition": "custom"
+    },
+    {
+      "sheet_name": "Department_Leadership",
+      "source_field": "reports_to_id",
+      "disposition": "custom"
+    }
+  ]
+}

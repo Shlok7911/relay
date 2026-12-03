@@ -140,6 +140,23 @@ def test_identity_mode_does_not_authorize_from_the_header(client, monkeypatch):
     assert created.status_code == 501
 
 
+def test_blank_profile_id_is_treated_as_omitted(client):
+    owner = _workspace(client, "Acme")
+
+    response = client.post(
+        "/api/v1/imports",
+        headers=_headers(owner),
+        data={"profile_id": ""},
+        files={"file": ("staff.csv", STAFF, "text/csv")},
+    )
+
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["mapping_profile_id"] is None
+    assert body["fingerprint_matches"] is None
+    assert body["status"] == "received"
+
+
 def test_profile_fingerprint_mismatch_returns_the_saved_mapping(client, session: Session):
     owner = _workspace(client, "Acme")
     profile_id = _save_profile(
