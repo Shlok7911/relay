@@ -34,6 +34,11 @@ class MappingOrigin(str, Enum):
     HUMAN = "human"
 
 
+class AssistRunStatus(str, Enum):
+    COMPLETED = "completed"
+    FALLBACK = "fallback"
+
+
 class PreviewAction(str, Enum):
     INSERT = "insert"
     UPDATE = "update"
@@ -60,6 +65,23 @@ class ProvenanceAction(str, Enum):
 
 class CandidateKind(str, Enum):
     IDENTIFIER_REFERENCE = "identifier_reference"
+
+
+class LinkStatus(str, Enum):
+    RESOLVED = "resolved"
+    MISSING = "missing"
+    AMBIGUOUS = "ambiguous"
+    EMPTY = "empty"
+    TARGET_ABSENT = "target_absent"
+
+
+class ResolutionScope(str, Enum):
+    DATASET = "dataset"
+
+
+class IssueOrigin(str, Enum):
+    RELATIONSHIP_RESOLUTION = "relationship_resolution"
+    INGESTION = "ingestion"
 
 
 def value_enum(enum_cls: type[Enum], name: str) -> SqlEnum:

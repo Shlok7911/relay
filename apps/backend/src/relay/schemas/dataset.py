@@ -25,7 +25,13 @@ class RawTable(BaseModel):
 
 
 class DiscoveredSheet(BaseModel):
-    """A header row and the data rows beneath it."""
+    """A header row and the data rows beneath it.
+
+    ``source_rows`` uses the same zero-based file index as ``header_row``.
+    Blank rows are omitted from ``rows``, so the tuple position is not a
+    file coordinate. An empty ``source_rows`` means the caller did not
+    record coordinates.
+    """
 
     model_config = ConfigDict(frozen=True)
 
@@ -33,6 +39,7 @@ class DiscoveredSheet(BaseModel):
     header_row: int
     headers: tuple[str, ...]
     rows: tuple[tuple[str, ...], ...]
+    source_rows: tuple[int, ...] = ()
 
 
 class SheetAssessment(BaseModel):

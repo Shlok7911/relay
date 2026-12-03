@@ -106,6 +106,16 @@ def suggest_mappings(
     return [draft.to_suggestion(entity.key) for draft in drafts]
 
 
+def canonical_type_fit(column: ColumnProfile, field: CanonicalField) -> str:
+    """Return the suggester's type fit for one column and canonical field.
+
+    Values are ``unknown``, ``compatible``, ``conflict``, and ``severe``.
+    Suggestion ranks are unchanged.
+    """
+
+    return _type_fit(column, field)[0].value
+
+
 def _classified_entity(
     sheet: SheetProfile,
     registry: Registry,

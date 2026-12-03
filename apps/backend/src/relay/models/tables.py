@@ -1,9 +1,9 @@
 """Ingestion metadata tables.
 
-These rows describe uploads, profiles, previews, and provenance. They do not
-store employees, invoices, or other company records. Candidates are overlap
-hints, not foreign keys. ``canonical_row_id`` is recorded without a foreign
-key until the operational tables exist.
+These rows describe uploads, profiles, previews, and provenance. Operational
+company records live in ``operational.py``. Candidates are overlap hints, not
+foreign keys. ``canonical_row_id`` stays without a foreign key because one
+column cannot reference every operational table.
 """
 
 import uuid
@@ -17,6 +17,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -30,14 +31,18 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from relay.models.base import Base
 from relay.models.enums import (
+    AssistRunStatus,
     CandidateKind,
     FieldDisposition,
     ImportJobStatus,
+    IssueOrigin,
     IssueSeverity,
+    LinkStatus,
     MappingOrigin,
     MappingProfileStatus,
     PreviewAction,
     ProvenanceAction,
+    ResolutionScope,
     RowOutcome,
     value_enum,
 )
@@ -102,6 +107,13 @@ class MappingProfile(Base):
             "structural_fingerprint ~ '^[0-9a-fA-F]{64}$'",
             name="fingerprint_sha256",
         ),
+        UniqueConstraint("id", "workspace_id", name="uq_mapping_profiles_id_workspace"),
+        UniqueConstraint(
+            "id",
+            "workspace_id",
+            "schema_version_id",
+            name="uq_mapping_profiles_id_workspace_schema",
+        ),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -121,6 +133,7 @@ class MappingProfile(Base):
         index=True,
     )
     structural_fingerprint: Mapped[str] = mapped_column(String(64))
+    structure: Mapped[dict | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = _created_at()
 
     workspace: Mapped[Workspace] = relationship(back_populates="mapping_profiles")
@@ -130,7 +143,10 @@ class MappingProfile(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    jobs: Mapped[list["ImportJob"]] = relationship(back_populates="mapping_profile")
+    jobs: Mapped[list["ImportJob"]] = relationship(
+        back_populates="mapping_profile",
+        primaryjoin="MappingProfile.id == foreign(ImportJob.mapping_profile_id)",
+    )
 
 
 class FieldMapping(Base):
@@ -187,6 +203,12 @@ class ImportJob(Base):
             unique=True,
             postgresql_where=text("status = 'committing'"),
         ),
+        ForeignKeyConstraint(
+            ["mapping_profile_id", "workspace_id"],
+            ["mapping_profiles.id", "mapping_profiles.workspace_id"],
+            name="fk_import_jobs_profile_workspace_mapping_profiles",
+        ),
+        UniqueConstraint("id", "workspace_id", name="uq_import_jobs_id_workspace"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -214,7 +236,10 @@ class ImportJob(Base):
     )
 
     workspace: Mapped[Workspace] = relationship(back_populates="jobs")
-    mapping_profile: Mapped[MappingProfile | None] = relationship(back_populates="jobs")
+    mapping_profile: Mapped[MappingProfile | None] = relationship(
+        back_populates="jobs",
+        primaryjoin="foreign(ImportJob.mapping_profile_id) == MappingProfile.id",
+    )
     dataset: Mapped["UploadedDataset | None"] = relationship(
         back_populates="job",
         cascade="all, delete-orphan",
@@ -224,13 +249,24 @@ class ImportJob(Base):
         back_populates="job",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        foreign_keys="ImportPreview.job_id",
+        primaryjoin="ImportPreview.job_id == ImportJob.id",
     )
     issues: Mapped[list["ImportIssue"]] = relationship(
         back_populates="job",
         cascade="all, delete-orphan",
         passive_deletes=True,
+        foreign_keys="ImportIssue.job_id",
+        primaryjoin="ImportIssue.job_id == ImportJob.id",
     )
     provenance: Mapped[list["ImportProvenance"]] = relationship(
+        back_populates="job",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        foreign_keys="ImportProvenance.job_id",
+        primaryjoin="ImportProvenance.job_id == ImportJob.id",
+    )
+    resolutions: Mapped[list["RelationshipResolution"]] = relationship(
         back_populates="job",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -271,6 +307,7 @@ class DatasetSheet(Base):
         CheckConstraint("row_count >= 0 AND column_count >= 0", name="dimensions_nonnegative"),
         CheckConstraint("header_row >= 0", name="header_row_nonnegative"),
         CheckConstraint("classification_rank >= 0", name="classification_rank_nonnegative"),
+        UniqueConstraint("id", "dataset_id", name="uq_dataset_sheets_id_dataset"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -296,13 +333,13 @@ class DatasetSheet(Base):
         passive_deletes=True,
     )
     outgoing_candidates: Mapped[list["ColumnRelationshipCandidate"]] = relationship(
-        foreign_keys="ColumnRelationshipCandidate.left_sheet_id",
+        primaryjoin="DatasetSheet.id == foreign(ColumnRelationshipCandidate.left_sheet_id)",
         back_populates="left_sheet",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
     incoming_candidates: Mapped[list["ColumnRelationshipCandidate"]] = relationship(
-        foreign_keys="ColumnRelationshipCandidate.right_sheet_id",
+        primaryjoin="DatasetSheet.id == foreign(ColumnRelationshipCandidate.right_sheet_id)",
         back_populates="right_sheet",
         passive_deletes=True,
     )
@@ -348,6 +385,25 @@ class ColumnRelationshipCandidate(Base):
 
     __tablename__ = "column_relationship_candidates"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["left_sheet_id", "dataset_id"],
+            ["dataset_sheets.id", "dataset_sheets.dataset_id"],
+            name="fk_column_relationship_candidates_left_sheet_dataset",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["right_sheet_id", "dataset_id"],
+            ["dataset_sheets.id", "dataset_sheets.dataset_id"],
+            name="fk_column_relationship_candidates_right_sheet_dataset",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint(
+            "left_sheet_id",
+            "left_column",
+            "right_sheet_id",
+            "right_column",
+            name="uq_column_relationship_candidates_columns",
+        ),
         CheckConstraint("overlap_count >= 0", name="overlap_nonnegative"),
         CheckConstraint(_in("kind", CandidateKind), name="kind"),
         CheckConstraint(
@@ -358,16 +414,9 @@ class ColumnRelationshipCandidate(Base):
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
-    left_sheet_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("dataset_sheets.id", ondelete="CASCADE"),
-        index=True,
-    )
-    right_sheet_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("dataset_sheets.id", ondelete="CASCADE"),
-        index=True,
-    )
+    dataset_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    left_sheet_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    right_sheet_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
     left_column: Mapped[str] = mapped_column(String(255))
     right_column: Mapped[str] = mapped_column(String(255))
     overlap_count: Mapped[int] = mapped_column(Integer)
@@ -379,11 +428,11 @@ class ColumnRelationshipCandidate(Base):
     )
 
     left_sheet: Mapped[DatasetSheet] = relationship(
-        foreign_keys=[left_sheet_id],
+        primaryjoin="foreign(ColumnRelationshipCandidate.left_sheet_id) == DatasetSheet.id",
         back_populates="outgoing_candidates",
     )
     right_sheet: Mapped[DatasetSheet] = relationship(
-        foreign_keys=[right_sheet_id],
+        primaryjoin="foreign(ColumnRelationshipCandidate.right_sheet_id) == DatasetSheet.id",
         back_populates="incoming_candidates",
     )
 
@@ -396,6 +445,49 @@ class ImportPreview(Base):
             "insert_count >= 0 AND update_count >= 0 AND unchanged_count >= 0 AND reject_count >= 0",
             name="counts_nonnegative",
         ),
+        CheckConstraint(
+            "blocking_count >= 0 AND warning_count >= 0",
+            name="issue_counts_nonnegative",
+        ),
+        CheckConstraint("source_sha256 ~ '^[0-9a-fA-F]{64}$'", name="source_sha256"),
+        CheckConstraint("content_hash ~ '^[0-9a-fA-F]{64}$'", name="content_hash"),
+        UniqueConstraint("job_id", name="uq_import_previews_job"),
+        UniqueConstraint(
+            "id",
+            "job_id",
+            "workspace_id",
+            "mapping_revision",
+            "resolution_id",
+            "mapping_profile_id",
+            "schema_version_id",
+            name="uq_import_previews_binding",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_import_previews_job_workspace_import_jobs",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            [
+                "resolution_id",
+                "job_id",
+                "workspace_id",
+                "mapping_revision",
+                "mapping_profile_id",
+                "schema_version_id",
+            ],
+            [
+                "relationship_resolutions.id",
+                "relationship_resolutions.job_id",
+                "relationship_resolutions.workspace_id",
+                "relationship_resolutions.mapping_revision",
+                "relationship_resolutions.mapping_profile_id",
+                "relationship_resolutions.schema_version_id",
+            ],
+            name="fk_import_previews_resolution_binding",
+            ondelete="CASCADE",
+        ),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -404,14 +496,31 @@ class ImportPreview(Base):
         ForeignKey("import_jobs.id", ondelete="CASCADE"),
         index=True,
     )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     mapping_revision: Mapped[int] = mapped_column(Integer)
+    resolution_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    mapping_profile_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    schema_version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    source_sha256: Mapped[str] = mapped_column(String(64))
+    content_hash: Mapped[str] = mapped_column(String(64))
     insert_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     update_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     unchanged_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     reject_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    blocking_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    warning_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    skipped_sheets: Mapped[list] = mapped_column(
+        JSONB,
+        nullable=False,
+        server_default=text("'[]'::jsonb"),
+    )
     created_at: Mapped[datetime] = _created_at()
 
-    job: Mapped[ImportJob] = relationship(back_populates="previews")
+    job: Mapped[ImportJob] = relationship(
+        back_populates="previews",
+        foreign_keys="ImportPreview.job_id",
+        primaryjoin="ImportPreview.job_id == ImportJob.id",
+    )
     rows: Mapped[list["ImportPreviewRow"]] = relationship(
         back_populates="preview",
         cascade="all, delete-orphan",
@@ -425,6 +534,12 @@ class ImportPreviewRow(Base):
         CheckConstraint("source_row >= 0", name="source_row_nonnegative"),
         CheckConstraint(_in("proposed_action", PreviewAction), name="proposed_action"),
         CheckConstraint(_in("row_outcome", RowOutcome), name="row_outcome"),
+        UniqueConstraint(
+            "preview_id",
+            "sheet_name",
+            "source_row",
+            name="uq_import_preview_rows_preview_sheet_row",
+        ),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -446,9 +561,192 @@ class ImportPreviewRow(Base):
     preview: Mapped[ImportPreview] = relationship(back_populates="rows")
 
 
+class RelationshipResolution(Base):
+    """One resolution pass for a confirmed mapping revision."""
+
+    __tablename__ = "relationship_resolutions"
+    __table_args__ = (
+        UniqueConstraint(
+            "job_id",
+            "mapping_revision",
+            name="uq_relationship_resolutions_job_revision",
+        ),
+        UniqueConstraint("id", "workspace_id", name="uq_relationship_resolutions_id_workspace"),
+        UniqueConstraint(
+            "id",
+            "mapping_revision",
+            "job_id",
+            "workspace_id",
+            name="uq_relationship_resolutions_identity",
+        ),
+        UniqueConstraint(
+            "id",
+            "job_id",
+            "workspace_id",
+            "mapping_revision",
+            "mapping_profile_id",
+            "schema_version_id",
+            name="uq_relationship_resolutions_binding",
+        ),
+        ForeignKeyConstraint(
+            ["mapping_profile_id", "workspace_id", "schema_version_id"],
+            [
+                "mapping_profiles.id",
+                "mapping_profiles.workspace_id",
+                "mapping_profiles.schema_version_id",
+            ],
+            name="fk_relationship_resolutions_profile_schema",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("mapping_revision >= 1", name="mapping_revision_positive"),
+        CheckConstraint(_in("scope", ResolutionScope), name="scope"),
+        CheckConstraint(
+            "resolved_count >= 0 AND missing_count >= 0 AND ambiguous_count >= 0 "
+            "AND empty_count >= 0 AND target_absent_count >= 0 "
+            "AND blocking_count >= 0 AND warning_count >= 0",
+            name="counts_nonnegative",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_relationship_resolutions_job_workspace_import_jobs",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["mapping_profile_id", "workspace_id"],
+            ["mapping_profiles.id", "mapping_profiles.workspace_id"],
+            name="fk_relationship_resolutions_profile_workspace_mapping_profiles",
+            ondelete="RESTRICT",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    mapping_revision: Mapped[int] = mapped_column(Integer)
+    mapping_profile_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    schema_version_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("schema_versions.id", ondelete="RESTRICT"),
+        index=True,
+    )
+    scope: Mapped[ResolutionScope] = mapped_column(
+        value_enum(ResolutionScope, "resolution_scope"),
+        server_default=text("'dataset'"),
+    )
+    resolved_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    missing_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    ambiguous_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    empty_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    target_absent_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    blocking_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    warning_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    dependency_order: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    self_references: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    entity_cycles: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    blocked_entities: Mapped[list] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    created_at: Mapped[datetime] = _created_at()
+
+    job: Mapped[ImportJob] = relationship(back_populates="resolutions")
+    schema_version: Mapped[SchemaVersion] = relationship()
+    links: Mapped[list["RelationshipLink"]] = relationship(
+        back_populates="resolution",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class RelationshipLink(Base):
+    """One mapped reference cell, whether or not it resolved."""
+
+    __tablename__ = "relationship_links"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["resolution_id", "workspace_id"],
+            ["relationship_resolutions.id", "relationship_resolutions.workspace_id"],
+            name="fk_relationship_links_resolution_workspace",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint(
+            "resolution_id",
+            "sheet_name",
+            "source_row",
+            "canonical_field",
+            name="uq_relationship_links_resolution_row_field",
+        ),
+        CheckConstraint("source_row >= 0", name="source_row_nonnegative"),
+        CheckConstraint(_in("status", LinkStatus), name="status"),
+        CheckConstraint("length(btrim(sheet_name)) > 0", name="sheet_name_present"),
+        CheckConstraint("length(btrim(source_field)) > 0", name="source_field_present"),
+        CheckConstraint("length(btrim(canonical_field)) > 0", name="canonical_field_present"),
+        CheckConstraint("length(btrim(target_entity)) > 0", name="target_entity_present"),
+        CheckConstraint(
+            "("
+            "status = 'resolved' AND target_sheet IS NOT NULL AND target_source_row IS NOT NULL "
+            "AND target_source_identifier IS NOT NULL AND target_source_row >= 0 "
+            "AND length(btrim(target_sheet)) > 0 AND length(btrim(target_source_identifier)) > 0"
+            ") OR ("
+            "status <> 'resolved' AND target_sheet IS NULL AND target_source_row IS NULL "
+            "AND target_source_identifier IS NULL"
+            ")",
+            name="resolved_target",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    resolution_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    sheet_name: Mapped[str] = mapped_column(String(255))
+    source_row: Mapped[int] = mapped_column(Integer)
+    source_field: Mapped[str] = mapped_column(String(255))
+    source_entity: Mapped[str | None] = mapped_column(String(64))
+    source_identifier: Mapped[str | None] = mapped_column(String(255))
+    canonical_field: Mapped[str] = mapped_column(String(64))
+    target_entity: Mapped[str] = mapped_column(String(64))
+    reference_value: Mapped[str] = mapped_column(Text)
+    normalized_value: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[LinkStatus] = mapped_column(value_enum(LinkStatus, "link_status"))
+    target_sheet: Mapped[str | None] = mapped_column(String(255))
+    target_source_row: Mapped[int | None] = mapped_column(Integer)
+    target_source_identifier: Mapped[str | None] = mapped_column(String(255))
+    evidence: Mapped[dict | None] = mapped_column(JSONB)
+
+    resolution: Mapped[RelationshipResolution] = relationship(back_populates="links")
+
+
 class ImportIssue(Base):
     __tablename__ = "import_issues"
-    __table_args__ = (CheckConstraint(_in("severity", IssueSeverity), name="severity"),)
+    __table_args__ = (
+        CheckConstraint(_in("severity", IssueSeverity), name="severity"),
+        CheckConstraint(_in("origin", IssueOrigin), name="origin"),
+        CheckConstraint(
+            "("
+            "origin = 'relationship_resolution' AND resolution_id IS NOT NULL "
+            "AND mapping_revision IS NOT NULL AND workspace_id IS NOT NULL"
+            ") OR ("
+            "origin = 'ingestion' AND resolution_id IS NULL AND workspace_id IS NOT NULL"
+            ")",
+            name="origin_ownership",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_import_issues_job_workspace",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["resolution_id", "mapping_revision", "job_id", "workspace_id"],
+            [
+                "relationship_resolutions.id",
+                "relationship_resolutions.mapping_revision",
+                "relationship_resolutions.job_id",
+                "relationship_resolutions.workspace_id",
+            ],
+            name="fk_import_issues_resolution_ownership",
+            ondelete="CASCADE",
+        ),
+        Index("ix_import_issues_job_severity", "job_id", "severity"),
+    )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     job_id: Mapped[uuid.UUID] = mapped_column(
@@ -462,14 +760,25 @@ class ImportIssue(Base):
     field_name: Mapped[str | None] = mapped_column(String(255))
     code: Mapped[str] = mapped_column(String(80))
     message: Mapped[str] = mapped_column(Text)
+    origin: Mapped[IssueOrigin] = mapped_column(value_enum(IssueOrigin, "issue_origin"))
+    resolution_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    mapping_revision: Mapped[int | None] = mapped_column(Integer)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    target_entity: Mapped[str | None] = mapped_column(String(64))
+    target_identifier: Mapped[str | None] = mapped_column(String(255))
 
-    job: Mapped[ImportJob] = relationship(back_populates="issues")
+    job: Mapped[ImportJob] = relationship(
+        back_populates="issues",
+        foreign_keys="ImportIssue.job_id",
+        primaryjoin="ImportIssue.job_id == ImportJob.id",
+    )
 
 
 class ImportProvenance(Base):
     __tablename__ = "import_provenance"
     __table_args__ = (
         CheckConstraint("source_row >= 0", name="source_row_nonnegative"),
+        CheckConstraint("mapping_revision >= 1", name="mapping_revision_positive"),
         CheckConstraint(_in("action", ProvenanceAction), name="action"),
         CheckConstraint(
             "previous_hash IS NULL OR previous_hash ~ '^[0-9a-fA-F]{64}$'",
@@ -479,23 +788,93 @@ class ImportProvenance(Base):
             "new_hash IS NULL OR new_hash ~ '^[0-9a-fA-F]{64}$'",
             name="new_hash_sha256",
         ),
+        UniqueConstraint(
+            "job_id",
+            "entity_type",
+            "source_sheet",
+            "source_row",
+            name="uq_import_provenance_job_source_row",
+        ),
         Index(
             "ix_import_provenance_job_entity_identifier",
             "job_id",
             "entity_type",
             "source_identifier",
         ),
+        Index(
+            "uq_import_provenance_entity_row",
+            "entity_type",
+            "canonical_row_id",
+            unique=True,
+            postgresql_where=text("canonical_row_id IS NOT NULL"),
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_import_provenance_job_workspace",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["mapping_profile_id", "workspace_id", "schema_version_id"],
+            [
+                "mapping_profiles.id",
+                "mapping_profiles.workspace_id",
+                "mapping_profiles.schema_version_id",
+            ],
+            name="fk_import_provenance_profile_schema",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            [
+                "resolution_id",
+                "job_id",
+                "workspace_id",
+                "mapping_revision",
+                "mapping_profile_id",
+                "schema_version_id",
+            ],
+            [
+                "relationship_resolutions.id",
+                "relationship_resolutions.job_id",
+                "relationship_resolutions.workspace_id",
+                "relationship_resolutions.mapping_revision",
+                "relationship_resolutions.mapping_profile_id",
+                "relationship_resolutions.schema_version_id",
+            ],
+            name="fk_import_provenance_resolution_binding",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            [
+                "preview_id",
+                "job_id",
+                "workspace_id",
+                "mapping_revision",
+                "resolution_id",
+                "mapping_profile_id",
+                "schema_version_id",
+            ],
+            [
+                "import_previews.id",
+                "import_previews.job_id",
+                "import_previews.workspace_id",
+                "import_previews.mapping_revision",
+                "import_previews.resolution_id",
+                "import_previews.mapping_profile_id",
+                "import_previews.schema_version_id",
+            ],
+            name="fk_import_provenance_preview_binding",
+            ondelete="RESTRICT",
+        ),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
-    job_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("import_jobs.id", ondelete="CASCADE"),
-    )
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     entity_type: Mapped[str] = mapped_column(String(64))
     canonical_row_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
-        comment="Operational row id. No foreign key until entity tables exist.",
+        comment="Operational row id. Polymorphic on purpose, so it has no foreign key.",
     )
     source_sheet: Mapped[str] = mapped_column(String(255))
     source_row: Mapped[int] = mapped_column(Integer)
@@ -505,5 +884,170 @@ class ImportProvenance(Base):
     )
     previous_hash: Mapped[str | None] = mapped_column(String(64))
     new_hash: Mapped[str | None] = mapped_column(String(64))
+    mapping_profile_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    mapping_revision: Mapped[int] = mapped_column(Integer)
+    schema_version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    resolution_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    preview_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    imported_at: Mapped[datetime] = _created_at()
+    field_sources: Mapped[list] = mapped_column(JSONB, nullable=False)
 
-    job: Mapped[ImportJob] = relationship(back_populates="provenance")
+    job: Mapped[ImportJob] = relationship(
+        back_populates="provenance",
+        foreign_keys="ImportProvenance.job_id",
+        primaryjoin="ImportProvenance.job_id == ImportJob.id",
+    )
+
+
+class MappingAssistRun(Base):
+    """One explicit assist attempt. Rows are inserted and then left unchanged."""
+
+    __tablename__ = "mapping_assist_runs"
+    __table_args__ = (
+        UniqueConstraint("id", "workspace_id", name="uq_mapping_assist_runs_id_workspace"),
+        UniqueConstraint(
+            "id",
+            "job_id",
+            "workspace_id",
+            name="uq_mapping_assist_runs_id_job_workspace",
+        ),
+        UniqueConstraint("job_id", "attempt_number", name="uq_mapping_assist_runs_job_attempt"),
+        ForeignKeyConstraint(
+            ["workspace_id"],
+            ["workspaces.id"],
+            name="fk_mapping_assist_runs_workspace",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_mapping_assist_runs_job_workspace",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("attempt_number >= 1", name="attempt_positive"),
+        CheckConstraint("context_sha256 ~ '^[0-9a-fA-F]{64}$'", name="context_sha256"),
+        CheckConstraint(
+            "structural_fingerprint ~ '^[0-9a-fA-F]{64}$'",
+            name="structural_fingerprint",
+        ),
+        CheckConstraint("length(btrim(schema_version)) > 0", name="schema_version_present"),
+        CheckConstraint(
+            "(saved_profile_id IS NULL AND saved_profile_version IS NULL) "
+            "OR (saved_profile_id IS NOT NULL AND saved_profile_version IS NOT NULL AND saved_profile_version >= 1)",
+            name="saved_profile_pair",
+        ),
+        CheckConstraint("length(btrim(provider)) > 0", name="provider_present"),
+        CheckConstraint("length(btrim(prompt_version)) > 0", name="prompt_version_present"),
+        CheckConstraint(_in("status", AssistRunStatus), name="status"),
+        CheckConstraint(
+            "(status = 'completed' AND failure_code IS NULL) "
+            "OR (status = 'fallback' AND failure_code IS NOT NULL AND length(btrim(failure_code)) > 0)",
+            name="failure_code",
+        ),
+        CheckConstraint(
+            "eligible_count >= 0 AND suggestion_count >= 0 AND dropped_count >= 0",
+            name="counts_nonnegative",
+        ),
+        CheckConstraint(
+            "(prompt_tokens IS NULL OR prompt_tokens >= 0) "
+            "AND (completion_tokens IS NULL OR completion_tokens >= 0) "
+            "AND (total_tokens IS NULL OR total_tokens >= 0)",
+            name="tokens_nonnegative",
+        ),
+        CheckConstraint(
+            "completion_sha256 IS NULL OR completion_sha256 ~ '^[0-9a-fA-F]{64}$'",
+            name="completion_sha256",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    attempt_number: Mapped[int] = mapped_column(Integer)
+    context_document: Mapped[dict] = mapped_column(JSONB)
+    context_sha256: Mapped[str] = mapped_column(String(64))
+    schema_version: Mapped[str] = mapped_column(String(32))
+    structural_fingerprint: Mapped[str] = mapped_column(String(64))
+    saved_profile_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    saved_profile_version: Mapped[int | None] = mapped_column(Integer)
+    provider: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(128))
+    prompt_version: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(16))
+    failure_code: Mapped[str | None] = mapped_column(String(64))
+    eligible_count: Mapped[int] = mapped_column(Integer)
+    suggestion_count: Mapped[int] = mapped_column(Integer)
+    dropped_count: Mapped[int] = mapped_column(Integer)
+    openai_completion_id: Mapped[str | None] = mapped_column(String(128))
+    openai_response_model: Mapped[str | None] = mapped_column(String(128))
+    openai_system_fingerprint: Mapped[str | None] = mapped_column(String(128))
+    service_tier: Mapped[str | None] = mapped_column(String(32))
+    finish_reason: Mapped[str | None] = mapped_column(String(32))
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer)
+    total_tokens: Mapped[int | None] = mapped_column(Integer)
+    completion_sha256: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = _created_at()
+
+
+class MappingAssistSuggestion(Base):
+    """One validated primary proposal. Alternatives stay in ``alternatives``."""
+
+    __tablename__ = "mapping_assist_suggestions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["run_id", "job_id", "workspace_id"],
+            [
+                "mapping_assist_runs.id",
+                "mapping_assist_runs.job_id",
+                "mapping_assist_runs.workspace_id",
+            ],
+            name="fk_mapping_assist_suggestions_run_ownership",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint(
+            "run_id",
+            "sheet_name",
+            "source_field",
+            name="uq_mapping_assist_suggestions_run_column",
+        ),
+        CheckConstraint("length(btrim(sheet_name)) > 0", name="sheet_present"),
+        CheckConstraint("length(btrim(source_field)) > 0", name="source_present"),
+        CheckConstraint("length(btrim(canonical_entity)) > 0", name="entity_present"),
+        CheckConstraint("length(btrim(canonical_field)) > 0", name="field_present"),
+        CheckConstraint("suggestion_kind IN ('map', 'review')", name="kind"),
+        CheckConstraint("disposition IN ('map', 'custom')", name="disposition"),
+        CheckConstraint("relay_rank >= 0 AND relay_rank <= 1", name="relay_rank"),
+        CheckConstraint(
+            "model_confidence >= 0 AND model_confidence <= 1",
+            name="model_confidence",
+        ),
+        CheckConstraint("review_required IS TRUE", name="review_required"),
+        CheckConstraint(
+            "type_fit IN ('unknown', 'compatible', 'conflict')",
+            name="type_fit",
+        ),
+        CheckConstraint(
+            "column_context_sha256 ~ '^[0-9a-fA-F]{64}$'",
+            name="context_sha256",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    sheet_name: Mapped[str] = mapped_column(String(255))
+    source_field: Mapped[str] = mapped_column(String(255))
+    canonical_entity: Mapped[str] = mapped_column(String(64))
+    canonical_field: Mapped[str] = mapped_column(String(64))
+    suggestion_kind: Mapped[str] = mapped_column(String(16))
+    disposition: Mapped[str] = mapped_column(String(16))
+    relay_rank: Mapped[float] = mapped_column(Float)
+    model_confidence: Mapped[float] = mapped_column(Float)
+    review_required: Mapped[bool] = mapped_column(Boolean)
+    type_fit: Mapped[str] = mapped_column(String(16))
+    explanation: Mapped[list] = mapped_column(JSONB)
+    alternatives: Mapped[list] = mapped_column(JSONB)
+    conflicts_with: Mapped[list | None] = mapped_column(JSONB)
+    column_context_sha256: Mapped[str] = mapped_column(String(64))

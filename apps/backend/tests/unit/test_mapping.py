@@ -37,6 +37,60 @@ def one(suggestions: list[FieldSuggestion], source: str, field: str | None) -> F
     return matches[0]
 
 
+def _sheet(entity: str, *columns: ColumnProfile) -> SheetProfile:
+    return SheetProfile(
+        sheet_name="Cleanup",
+        classified_entity=entity,
+        row_count=4,
+        columns=columns,
+    )
+
+
+def test_vendor_and_expense_synonyms_map_to_existing_fields():
+    vendor = suggest_mappings(
+        _sheet(
+            "vendor",
+            column("poc_email", 0, inferred_type="string"),
+            column("contact_email", 1, inferred_type="string"),
+            column("primary_contact_email", 2, inferred_type="string"),
+            column("category", 3, inferred_type="string"),
+            column("primary_poc", 4, inferred_type="string"),
+            column("internal_owner_id", 5, inferred_type="string"),
+        )
+    )
+    for source in ("poc_email", "contact_email", "primary_contact_email"):
+        suggestion = one(vendor, source, "email")
+        assert suggestion.canonical_entity == "vendor"
+        assert suggestion.disposition == Disposition.MAP
+        assert suggestion.review_band == ReviewBand.HIGH
+        assert suggestion.confidence >= HIGH_BAND_MIN
+        assert any("synonym" in line.lower() for line in suggestion.explanation)
+    for source in ("category", "primary_poc", "internal_owner_id"):
+        assert one(vendor, source, None).disposition == Disposition.CUSTOM
+
+    claims = suggest_mappings(
+        _sheet(
+            "expense_claim",
+            column("submitted_date", 0, inferred_type="date", date_formats={"%Y-%m-%d": 4}),
+            column("submission_date", 1, inferred_type="date", date_formats={"%Y-%m-%d": 4}),
+            column("expense_date", 2, inferred_type="date", date_formats={"%Y-%m-%d": 4}),
+            column("category", 3, inferred_type="string"),
+            column("merchant", 4, inferred_type="string"),
+            column("receipt_attached", 5, inferred_type="boolean"),
+        )
+    )
+    for source in ("submitted_date", "submission_date"):
+        suggestion = one(claims, source, "submitted_on")
+        assert suggestion.canonical_entity == "expense_claim"
+        assert suggestion.disposition == Disposition.MAP
+        assert suggestion.review_band == ReviewBand.HIGH
+        assert suggestion.confidence >= HIGH_BAND_MIN
+        assert suggestion.transform == "date:%Y-%m-%d"
+        assert any("synonym" in line.lower() for line in suggestion.explanation)
+    for source in ("expense_date", "category", "merchant", "receipt_attached"):
+        assert one(claims, source, None).disposition == Disposition.CUSTOM
+
+
 def test_confidence_is_a_review_rank_not_a_probability():
     description = FieldSuggestion.model_fields["confidence"].description
 
@@ -95,6 +149,60 @@ def test_employee_synonyms_map_and_unknown_columns_stay_custom():
     assert unknown.confidence < MEDIUM_BAND_MIN
     assert unknown.explanation
     assert unknown.canonical_entity == "employee"
+
+
+def test_general_employee_attributes_map_and_access_tier_stays_custom():
+    suggestions = suggest_mappings(
+        employee_sheet(
+            column("full_name", 0, inferred_type="string"),
+            column("Employee Full Name", 1, inferred_type="string"),
+            column("Name", 2, inferred_type="string"),
+            column("email", 3, inferred_type="string"),
+            column("Work Email", 4, inferred_type="string"),
+            column("location", 5, inferred_type="string"),
+            column("City", 6, inferred_type="string"),
+            column("join_date", 7, inferred_type="date", date_formats={"%Y-%m-%d": 4}),
+            column("Hire Date", 8, inferred_type="date", date_formats={"%Y-%m-%d": 4}),
+            column("is_department_head", 9, inferred_type="boolean"),
+            column("hr_access_tier", 10, inferred_type="string"),
+        )
+    )
+
+    for source, field in (
+        ("full_name", "full_name"),
+        ("Employee Full Name", "full_name"),
+        ("Name", "full_name"),
+        ("email", "email"),
+        ("Work Email", "email"),
+        ("location", "location"),
+        ("City", "location"),
+    ):
+        suggestion = one(suggestions, source, field)
+        assert suggestion.disposition == Disposition.MAP
+        assert suggestion.canonical_entity == "employee"
+        assert suggestion.review_band == ReviewBand.HIGH
+        assert suggestion.confidence >= HIGH_BAND_MIN
+        assert any("synonym" in line.lower() for line in suggestion.explanation)
+
+    for source in ("join_date", "Hire Date"):
+        suggestion = one(suggestions, source, "join_date")
+        assert suggestion.disposition == Disposition.MAP
+        assert suggestion.review_band == ReviewBand.HIGH
+        assert suggestion.transform == "date:%Y-%m-%d"
+        assert any("date" in line for line in suggestion.explanation)
+
+    leader = one(suggestions, "is_department_head", "is_department_leader")
+    assert leader.disposition == Disposition.MAP
+    assert leader.canonical_field == "is_department_leader"
+    assert leader.review_band == ReviewBand.HIGH
+    assert leader.transform == "boolean"
+    assert any("synonym" in line.lower() for line in leader.explanation)
+
+    access = one(suggestions, "hr_access_tier", None)
+    assert access.disposition == Disposition.CUSTOM
+    assert access.canonical_field is None
+    assert access.review_band == ReviewBand.LOW
+    assert access.confidence < MEDIUM_BAND_MIN
 
 
 def test_profile_orders_identifier_alternatives_inside_the_high_band():

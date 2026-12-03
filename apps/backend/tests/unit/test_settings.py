@@ -9,5 +9,5 @@ def test_settings_do_not_require_an_api_key_or_database(monkeypatch):
 
     assert settings.openai_api_key is None
     assert settings.auth_mode == "dev_header"
-    assert settings.database_url.startswith("postgresql+psycopg://")
+    assert settings.database_url == "postgresql+psycopg://relay:relay@localhost:5434/relay"
     assert settings.upload_max_bytes == 25 * 1024 * 1024

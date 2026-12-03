@@ -22,16 +22,19 @@ def discover_table(table: RawTable) -> DiscoveredSheet | None:
     if not headers:
         return None
     width = len(headers)
-    data = tuple(
-        _align(row, width)
-        for row in table.rows[header_index + 1 :]
-        if any(cell.strip() for cell in row)
-    )
+    data: list[tuple[str, ...]] = []
+    source_rows: list[int] = []
+    for index, row in enumerate(table.rows):
+        if index <= header_index or not any(cell.strip() for cell in row):
+            continue
+        data.append(_align(row, width))
+        source_rows.append(index)
     return DiscoveredSheet(
         name=table.name,
         header_row=header_index,
         headers=tuple(headers),
-        rows=data,
+        rows=tuple(data),
+        source_rows=tuple(source_rows),
     )
 
 

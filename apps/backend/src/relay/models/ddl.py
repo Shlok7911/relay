@@ -1,8 +1,8 @@
-"""Render ingestion-metadata DDL from the SQLAlchemy models.
+"""Render the current ingestion-metadata DDL from the SQLAlchemy models.
 
-Alembic revision ``0001`` stores a copy of this output. Fresh databases run
-that copy, not this function, so later tables are not created by the first
-migration.
+Revision ``0001`` is the applied baseline and is not rewritten. Later
+revisions alter that baseline. This render is the full current shape, used
+to check that an upgraded database matches the models.
 """
 
 from sqlalchemy.dialects import postgresql
@@ -11,6 +11,15 @@ from sqlalchemy.sql.ddl import SetColumnComment, SetTableComment
 
 from relay.models import Base
 from relay.models.triggers import (
+    M7_FUNCTION_DROPS,
+    M7_TRIGGER_DROPS,
+    M7_TRIGGER_FUNCTIONS,
+    M7_TRIGGERS,
+    MAPPING_ASSIST_FUNCTION,
+    MAPPING_ASSIST_FUNCTION_DROP,
+    MAPPING_ASSIST_RUN_TRIGGER,
+    MAPPING_ASSIST_SUGGESTION_TRIGGER,
+    MAPPING_ASSIST_TRIGGER_DROPS,
     SCHEMA_VERSIONS_FUNCTION_DROP,
     SCHEMA_VERSIONS_IMMUTABILITY,
     SCHEMA_VERSIONS_IMMUTABILITY_DROP,
@@ -32,6 +41,11 @@ def upgrade_statements() -> tuple[str, ...]:
             statements.append(_sql(CreateIndex(index), dialect))
     statements.append(SCHEMA_VERSIONS_IMMUTABILITY)
     statements.append(SCHEMA_VERSIONS_IMMUTABILITY_TRIGGER)
+    statements.extend(M7_TRIGGER_FUNCTIONS)
+    statements.extend(M7_TRIGGERS)
+    statements.append(MAPPING_ASSIST_FUNCTION)
+    statements.append(MAPPING_ASSIST_RUN_TRIGGER)
+    statements.append(MAPPING_ASSIST_SUGGESTION_TRIGGER)
     return tuple(statements)
 
 
@@ -40,7 +54,15 @@ def downgrade_statements() -> tuple[str, ...]:
         f"DROP TABLE IF EXISTS {table.name}"
         for table in reversed(tuple(Base.metadata.sorted_tables))
     )
-    return (SCHEMA_VERSIONS_IMMUTABILITY_DROP, *drops, SCHEMA_VERSIONS_FUNCTION_DROP)
+    return (
+        *MAPPING_ASSIST_TRIGGER_DROPS,
+        *M7_TRIGGER_DROPS,
+        SCHEMA_VERSIONS_IMMUTABILITY_DROP,
+        *drops,
+        MAPPING_ASSIST_FUNCTION_DROP,
+        *M7_FUNCTION_DROPS,
+        SCHEMA_VERSIONS_FUNCTION_DROP,
+    )
 
 
 def _sql(construct, dialect) -> str:

@@ -1,8 +1,4 @@
-"""Declarative base for ingestion metadata.
-
-Operational tables are registered in a later milestone. They do not share
-this metadata yet, so the first migration cannot create them by accident.
-"""
+"""Declarative base shared by ingestion metadata and operational records."""
 
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase

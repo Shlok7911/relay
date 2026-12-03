@@ -1,0 +1,21 @@
+"""Relay HTTP application."""
+
+from fastapi import FastAPI
+
+from relay import __version__
+from relay.api.errors import APIError, api_error_response
+from relay.api.routes.imports import router as imports_router
+from relay.api.routes.profiles import router as profiles_router
+from relay.api.routes.workspaces import router as workspaces_router
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Relay", version=__version__)
+    app.add_exception_handler(APIError, api_error_response)
+    app.include_router(workspaces_router, prefix="/api/v1")
+    app.include_router(imports_router, prefix="/api/v1")
+    app.include_router(profiles_router, prefix="/api/v1")
+    return app
+
+
+app = create_app()

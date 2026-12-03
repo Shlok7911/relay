@@ -18,8 +18,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "postgresql+psycopg://relay:relay@localhost:5432/relay"
+    database_url: str = "postgresql+psycopg://relay:relay@localhost:5434/relay"
     openai_api_key: str | None = None
+    llm_mapping_enabled: bool = False
+    llm_model: str = ""
+    llm_timeout_seconds: float = 20
+    llm_max_retries: int = 2
+    llm_include_samples: bool = False
+    llm_prompt_version: str = "m8.1"
     auth_mode: Literal["dev_header", "identity"] = "dev_header"
     upload_max_bytes: int = 25 * 1024 * 1024
     temp_dir: str = ""

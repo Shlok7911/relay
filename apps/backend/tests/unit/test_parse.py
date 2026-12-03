@@ -2,9 +2,11 @@ from io import BytesIO
 
 from openpyxl import Workbook
 
+from relay.ingestion.discover import discover_table
 from relay.ingestion.mapping import suggest_mappings
 from relay.ingestion.parse import parse_csv_bytes, parse_path, parse_xlsx_bytes
 from relay.ingestion.prepare import prepare_path
+from relay.schemas.dataset import RawTable
 
 
 def test_excel_formula_is_blank_and_not_executed():
@@ -109,3 +111,23 @@ def test_prepared_workbook_profiles_a_blanked_formula(tmp_path):
         suggestion.source_field == "Staff Code" and suggestion.canonical_field == "employee_id"
         for suggestion in suggestions
     )
+
+
+def test_blank_rows_keep_the_file_index():
+    discovered = discover_table(
+        RawTable(
+            name="People",
+            rows=(
+                ("People export",),
+                ("employee_id", "manager_id"),
+                ("E1", ""),
+                ("", ""),
+                ("E2", "E1"),
+            ),
+        )
+    )
+
+    assert discovered is not None
+    assert discovered.header_row == 1
+    assert discovered.source_rows == (2, 4)
+    assert discovered.rows[1][0] == "E2"

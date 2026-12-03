@@ -46,22 +46,61 @@ def test_employee_hierarchy_fields_are_explicit():
 
     assert set(fields) == {
         "employee_id",
+        "full_name",
+        "email",
         "job_level",
         "job_level_title",
         "manager_id",
         "department",
         "job_title",
+        "location",
         "employment_status",
+        "join_date",
         "is_department_leader",
     }
+    assert "hr_access_tier" not in fields
     assert fields["employee_id"].identifier_role == IdentifierRole.PRIMARY
     assert fields["employee_id"].required is True
     assert fields["job_level"].enum_values == JOB_LEVELS == tuple(f"L{n}" for n in range(1, 11))
+    assert fields["job_level"].enum_values[0] == "L1"
+    assert fields["job_level"].enum_values[-1] == "L10"
     assert fields["employment_status"].enum_values == EMPLOYMENT_STATUSES
     assert fields["manager_id"].data_type == FieldType.REF
     assert fields["manager_id"].ref_target == "employee"
     assert fields["manager_id"].required is False
+    assert fields["full_name"].data_type == FieldType.STRING
+    assert fields["full_name"].max_length == 255
+    assert "name" in fields["full_name"].synonyms
+    assert fields["email"].data_type == FieldType.STRING
+    assert fields["email"].max_length == 255
+    assert "work_email" in fields["email"].synonyms
+    assert fields["location"].data_type == FieldType.STRING
+    assert "city" in fields["location"].synonyms
+    assert fields["join_date"].data_type == FieldType.DATE
+    assert "hire_date" in fields["join_date"].synonyms
     assert fields["is_department_leader"].data_type == FieldType.BOOLEAN
+    assert "is_department_head" in fields["is_department_leader"].synonyms
+    assert "department_head" in fields["is_department_leader"].synonyms
+
+
+def test_m1_synonyms_attach_to_existing_fields():
+    registry = get_registry()
+    vendor_email = registry.entity_for("vendor").field_for("email")
+    submitted = registry.entity_for("expense_claim").field_for("submitted_on")
+    vendor_ticket = registry.entity_for("vendor_ticket")
+    client_ticket = registry.entity_for("client_ticket")
+
+    assert vendor_email.data_type == FieldType.STRING
+    assert vendor_email.max_length == 255
+    assert {"poc_email", "contact_email", "primary_contact_email"} <= set(vendor_email.synonyms)
+    assert submitted.data_type == FieldType.DATE
+    assert {"submitted_date", "submission_date"} <= set(submitted.synonyms)
+    assert "raised_date" not in {field.name for field in vendor_ticket.fields}
+    assert "created_at" not in {field.name for field in client_ticket.fields}
+    assert vendor_ticket.field_for("opened_on").data_type == FieldType.DATE
+    assert client_ticket.field_for("opened_on").data_type == FieldType.DATE
+    assert "category" not in {field.name for field in registry.entity_for("vendor").fields}
+    assert "incurred_on" not in {field.name for field in registry.entity_for("expense_claim").fields}
 
 
 def test_manager_rules_are_separate_from_field_definitions():
@@ -95,12 +134,16 @@ def test_registry_document_snapshots_the_employee_fields():
     assert document["version"] == SCHEMA_VERSION
     assert {
         "employee_id",
+        "full_name",
+        "email",
         "job_level",
         "job_level_title",
         "manager_id",
         "department",
         "job_title",
+        "location",
         "employment_status",
+        "join_date",
         "is_department_leader",
     } <= names
 
