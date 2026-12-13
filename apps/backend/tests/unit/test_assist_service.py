@@ -273,7 +273,7 @@ def test_only_the_assist_service_invokes_the_provider():
         if "build_openai_model" in text or "import openai" in text or "from openai" in text:
             adapters.append(relative)
     assert callers == ["api/routes/imports.py"]
-    assert adapters == []
+    assert sorted(adapters) == ["knowledge/chat.py", "knowledge/embeddings.py"]
     service = (root / "ingestion" / "assist" / "service.py").read_text(encoding="utf-8")
     assert "active.complete(context)" in service
 

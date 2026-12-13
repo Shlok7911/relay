@@ -51,6 +51,21 @@ describe("relay proxy relationship allowlist", () => {
     assert.equal(allowed("GET", ["nope"]), false);
   });
 
+  it("forwards knowledge documents and assistant questions, and keeps the workspace header server-side", () => {
+    const documentId = "33333333-3333-4333-8333-333333333333";
+    assert.equal(allowed("GET", ["documents"]), true);
+    assert.equal(allowed("POST", ["documents"]), true);
+    assert.equal(allowed("GET", ["documents", documentId]), true);
+    assert.equal(allowed("DELETE", ["documents", documentId]), true);
+    assert.equal(allowed("GET", ["documents", documentId, "chunks"]), true);
+    assert.equal(allowed("POST", ["assistant", "questions"]), true);
+    assert.equal(allowed("GET", ["assistant", "questions"]), false);
+    assert.equal(allowed("POST", ["documents", documentId]), false);
+    assert.equal(allowed("GET", ["documents", documentId, "file"]), false);
+    assert.match(source, /headers\.set\("X-Workspace-Id", config\.workspaceId\)/);
+    assert.doesNotMatch(source, /request\.headers\.get\("x-workspace-id"\)/i);
+  });
+
   it("returns not_found before contacting the workspace service", () => {
     const guard = source.indexOf("if (!allowed(request.method, parts))");
     const missing = source.indexOf('return jsonError(404, "not_found"');

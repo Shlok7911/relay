@@ -39,6 +39,8 @@ METADATA_TABLES = {
     "mapping_assist_suggestions",
     "import_relationship_detections",
     "import_relationship_definitions",
+    "documents",
+    "document_chunks",
 }
 
 OPERATIONAL_TABLES = {
@@ -230,6 +232,17 @@ REVISION_0006_PATH = BACKEND_ROOT / "alembic" / "versions" / "0006_mapping_assis
 REVISION_0007_PATH = BACKEND_ROOT / "alembic" / "versions" / "0007_relationship_definitions.py"
 
 
+REVISION_0008_PATH = BACKEND_ROOT / "alembic" / "versions" / "0008_knowledge_documents.py"
+
+
+def _revision_0008():
+    spec = importlib.util.spec_from_file_location("revision_0008", REVISION_0008_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _revision_0007():
     spec = importlib.util.spec_from_file_location("revision_0007", REVISION_0007_PATH)
     assert spec is not None and spec.loader is not None
@@ -308,6 +321,8 @@ def test_checked_in_migration_matches_the_metadata_ddl():
         "mapping_assist_suggestions",
         "import_relationship_detections",
         "import_relationship_definitions",
+        "documents",
+        "document_chunks",
     }
     for name in baseline_tables:
         assert f"CREATE TABLE {name} " in joined or f"CREATE TABLE {name}(" in joined
@@ -397,3 +412,18 @@ def test_checked_in_migration_matches_the_metadata_ddl():
     assert "DROP TABLE IF EXISTS import_relationship_detections" in downgrade_0007
     assert "relationship_links" not in downgrade_0007
     assert "relationship_resolutions" not in downgrade_0007
+    revision_0008 = _revision_0008()
+    upgrade_0008 = "\n".join(revision_0008.UPGRADE_STATEMENTS)
+    downgrade_0008 = "\n".join(revision_0008.DOWNGRADE_STATEMENTS)
+    assert revision_0008.revision == "0008_knowledge_documents"
+    assert len(revision_0008.revision) <= 32
+    assert revision_0008.down_revision == "0007_relationship_definitions"
+    assert "CREATE EXTENSION IF NOT EXISTS vector" in upgrade_0008
+    assert "CREATE TABLE documents" in upgrade_0008
+    assert "CREATE TABLE document_chunks" in upgrade_0008
+    assert "public.vector(1536)" in upgrade_0008
+    assert "documents" in rendered
+    assert "document_chunks" in rendered
+    assert "DROP TABLE IF EXISTS document_chunks" in downgrade_0008
+    assert "DROP TABLE IF EXISTS documents" in downgrade_0008
+    assert "import_jobs" not in downgrade_0008

@@ -10,6 +10,26 @@ from sqlalchemy.orm import Session
 from relay.core.db import get_engine
 
 
+def get_embedder() -> None:
+    """The request builds the embedding provider when a document or question needs one.
+
+    Tests override this with a deterministic provider. The default does not
+    call a provider while the application is imported.
+    """
+
+    return None
+
+
+def get_answer_model() -> None:
+    """The request builds the answer model when a question needs one.
+
+    Tests override this with a scripted model. The default does not call a
+    provider while the application is imported.
+    """
+
+    return None
+
+
 def get_mapping_model() -> None:
     """The request path builds the OpenAI adapter only when a run needs one.
 

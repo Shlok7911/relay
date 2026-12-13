@@ -15,7 +15,24 @@ from relay.core.config import get_settings
 
 
 def create_db_engine(url: str | None = None) -> Engine:
-    return create_engine(url or get_settings().database_url, pool_pre_ping=True)
+    engine = create_engine(url or get_settings().database_url, pool_pre_ping=True)
+    register_vector_adapters(engine)
+    return engine
+
+
+def register_vector_adapters(engine: Engine) -> None:
+    """Teach psycopg the vector type when a connection opens.
+
+    Registration looks up the extension in the database, so the first
+    connection must happen after ``CREATE EXTENSION vector``.
+    """
+
+    from sqlalchemy import event
+    from pgvector.psycopg import register_vector
+
+    @event.listens_for(engine, "connect")
+    def _register(dbapi_connection, _connection_record) -> None:
+        register_vector(dbapi_connection)
 
 
 @lru_cache

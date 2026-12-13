@@ -12,12 +12,13 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from relay.api.deps import get_session
 from relay.core.config import get_settings
+from relay.core.db import register_vector_adapters
 from relay.main import create_app
 from relay.models import Base
 
@@ -49,6 +50,13 @@ def database():
         admin.dispose()
         pytest.skip(f"database is not reachable: {exc}")
 
+    try:
+        with admin.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    except (OperationalError, DBAPIError) as exc:
+        admin.dispose()
+        pytest.skip(f"pgvector is not available: {exc}")
+
     schema = "relay_m4_" + uuid4().hex
     with admin.begin() as conn:
         conn.execute(text(f"CREATE SCHEMA {schema}"))
@@ -57,6 +65,7 @@ def database():
         pool_pre_ping=True,
         poolclass=NullPool,
     ).execution_options(schema_translate_map={None: schema})
+    register_vector_adapters(engine)
     try:
         Base.metadata.create_all(engine)
         yield engine

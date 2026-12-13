@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:16
+    # Official Postgres 16 plus the pgvector extension. Same major version as the previous image.
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: relay
       POSTGRES_PASSWORD: relay

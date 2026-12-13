@@ -133,7 +133,7 @@ export function Sidebar() {
           </p>
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
               return (
                 <li key={item.href}>

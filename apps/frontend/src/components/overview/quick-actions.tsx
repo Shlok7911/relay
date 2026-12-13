@@ -1,4 +1,4 @@
-import { ArrowRight, Database, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Sparkles, Upload, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { OverviewPanel } from "@/components/overview/overview-panel";
 
@@ -10,21 +10,10 @@ export function QuickActions() {
           <ActionLink href="/imports/new" icon={Upload} label="New import" detail="Upload a CSV or Excel workbook" />
         </li>
         <li>
-          <ActionLink href="/data" icon={Database} label="Explore data" detail="Open the data explorer" />
+          <ActionLink href="/knowledge" icon={BookOpen} label="Knowledge" detail="Upload a policy or vendor document" />
         </li>
         <li>
-          <button
-            type="button"
-            disabled
-            className="flex h-full w-full cursor-not-allowed items-center gap-3 rounded-xl border border-border bg-surface-secondary p-4 text-left disabled:opacity-100"
-          >
-            <ActionIcon icon={Sparkles} muted />
-            <span className="min-w-0 flex-1">
-              <span className="block text-body text-foreground">AI Assistant</span>
-              <span className="block text-caption text-muted-foreground">Not available yet</span>
-            </span>
-            <span className="rounded-md bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">Soon</span>
-          </button>
+          <ActionLink href="/assistant" icon={Sparkles} label="AI Assistant" detail="Ask about uploaded documents" />
         </li>
       </ul>
     </OverviewPanel>
@@ -37,7 +26,7 @@ function ActionLink({
   label,
   detail,
 }: {
-  href: "/imports/new" | "/data";
+  href: "/imports/new" | "/knowledge" | "/assistant";
   icon: LucideIcon;
   label: string;
   detail: string;
@@ -57,15 +46,9 @@ function ActionLink({
   );
 }
 
-function ActionIcon({ icon: Icon, muted = false }: { icon: LucideIcon; muted?: boolean }) {
+function ActionIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span
-      className={
-        muted
-          ? "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-          : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"
-      }
-    >
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
       <Icon className="size-5" aria-hidden="true" />
     </span>
   );

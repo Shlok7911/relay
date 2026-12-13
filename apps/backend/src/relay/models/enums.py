@@ -120,6 +120,14 @@ class RelationshipDangling(str, Enum):
     WARNING = "warning"
 
 
+class DocumentStatus(str, Enum):
+    """Knowledge-document lifecycle. Processing finishes before the upload response."""
+
+    PROCESSING = "processing"
+    READY = "ready"
+    FAILED = "failed"
+
+
 def value_enum(enum_cls: type[Enum], name: str) -> SqlEnum:
     """Persist enum values in a varchar check constraint, not a native PG type."""
 

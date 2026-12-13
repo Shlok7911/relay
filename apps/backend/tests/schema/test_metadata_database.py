@@ -36,6 +36,7 @@ MIGRATIONS = (
     "0005_operational_import.py",
     "0006_mapping_assist.py",
     "0007_relationship_definitions.py",
+    "0008_knowledge_documents.py",
 )
 
 SHA = "ab" * 32
@@ -242,6 +243,13 @@ def test_upgraded_catalog_matches_the_models():
         engine.dispose()
         pytest.skip(f"database is not reachable: {exc}")
 
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    except DBAPIError as exc:
+        engine.dispose()
+        pytest.skip(f"pgvector is not available: {exc}")
+
     models_schema = "relay_m3_models_" + uuid.uuid4().hex
     migrated_schema = "relay_m3_migrated_" + uuid.uuid4().hex
     try:
@@ -310,7 +318,9 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
                 )
             }
         checker.dispose()
-        assert version == "0007_relationship_definitions"
+        assert version == "0008_knowledge_documents"
+        assert "documents" in tables
+        assert "document_chunks" in tables
         assert "mapping_assist_runs" in tables
         assert "mapping_assist_suggestions" in tables
         assert "import_relationship_detections" in tables
@@ -337,6 +347,8 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
         assert stopped == "0006_mapping_assist"
         assert "import_relationship_definitions" not in stopped_tables
         assert "import_relationship_detections" not in stopped_tables
+        assert "documents" not in stopped_tables
+        assert "document_chunks" not in stopped_tables
         assert "mapping_assist_runs" in stopped_tables
         _alembic(disposable_url, "upgrade", "head")
 

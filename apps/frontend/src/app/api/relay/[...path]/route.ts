@@ -28,6 +28,12 @@ function allowed(method: string, parts: string[]): boolean {
   if (method === "GET" && new RegExp(`^imports/${JOB}/issues$`).test(path)) return true;
   if (method === "GET" && new RegExp(`^imports/${JOB}/commit$`).test(path)) return true;
   if (method === "POST" && new RegExp(`^imports/${JOB}/commit$`).test(path)) return true;
+  if (method === "GET" && path === "documents") return true;
+  if (method === "POST" && path === "documents") return true;
+  if (method === "GET" && new RegExp(`^documents/${JOB}$`).test(path)) return true;
+  if (method === "DELETE" && new RegExp(`^documents/${JOB}$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^documents/${JOB}/chunks$`).test(path)) return true;
+  if (method === "POST" && path === "assistant/questions") return true;
   return false;
 }
 

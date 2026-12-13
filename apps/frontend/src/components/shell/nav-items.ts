@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Database,
   LayoutDashboard,
   Settings,
@@ -23,6 +24,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
+    href: "/knowledge",
+    label: "Knowledge",
+    description: "Upload policies and vendor documents for the assistant.",
+    icon: BookOpen,
+  },
+  {
     href: "/imports",
     label: "Imports",
     description: "Upload a file and inspect the sheets Relay found.",
@@ -37,9 +44,8 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/assistant",
     label: "AI Assistant",
-    description: "The assistant is not available yet.",
+    description: "Ask a question about the documents in this workspace.",
     icon: Sparkles,
-    soon: true,
   },
   {
     href: "/settings",
@@ -61,5 +67,6 @@ export function titleForPath(pathname: string): string {
   const exact = NAV_ITEMS.find((item) => item.href === pathname);
   if (exact) return exact.label;
   if (pathname === "/imports/new" || pathname.startsWith("/imports/")) return "Imports";
+  if (pathname.startsWith("/knowledge/")) return "Knowledge";
   return "Not found";
 }
