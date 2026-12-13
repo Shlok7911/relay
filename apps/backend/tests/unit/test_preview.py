@@ -293,3 +293,37 @@ def test_missing_link_and_unmapped_required_field_are_ingestion_errors():
     assert any(issue.code == "resolution_link_missing" for issue in missing.issues)
     assert unmapped.ready_to_commit is False
     assert missing.ready_to_commit is False
+
+
+def test_omitted_optional_reference_warns_and_a_required_field_stays_missing():
+    omitted = build_preview(
+        (_sheet("People", "employee", ["employee_id", "manager_id"], [["E1", "E9"]]),),
+        (
+            _map("People", "employee_id", "employee", "employee_id"),
+            _map("People", "manager_id", "employee", "manager_id"),
+        ),
+        (),
+        (),
+        get_registry(),
+        omitted_optional_fields=frozenset({("employee", "manager_id")}),
+    )
+    required = build_preview(
+        (_sheet("HR", "hr_request", ["hr_request_id", "employee_id"], [["R1", "E9"]]),),
+        (
+            _map("HR", "hr_request_id", "hr_request", "hr_request_id"),
+            _map("HR", "employee_id", "hr_request", "employee_id"),
+        ),
+        (),
+        (),
+        get_registry(),
+        omitted_optional_fields=frozenset({("hr_request", "employee_id")}),
+    )
+
+    manager = next(field for field in omitted.rows[0].fields if field.name == "manager_id")
+    assert manager.value is None
+    assert any(issue.code == "relationship_omitted" and issue.severity == "warning" for issue in omitted.issues)
+    assert not any(issue.code == "resolution_link_missing" for issue in omitted.issues)
+    assert omitted.ready_to_commit is True
+    assert any(issue.code == "resolution_link_missing" for issue in required.issues)
+    assert not any(issue.code == "relationship_omitted" for issue in required.issues)
+    assert required.ready_to_commit is False

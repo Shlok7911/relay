@@ -84,6 +84,42 @@ class IssueOrigin(str, Enum):
     INGESTION = "ingestion"
 
 
+class RelationshipDefinitionRole(str, Enum):
+    DIRECT = "direct"
+    MANY_TO_MANY = "many_to_many"
+    JUNCTION_FK = "junction_fk"
+
+
+class RelationshipCardinality(str, Enum):
+    ONE_TO_ONE = "one_to_one"
+    MANY_TO_ONE = "many_to_one"
+    ONE_TO_MANY = "one_to_many"
+    MANY_TO_MANY = "many_to_many"
+
+
+class RelationshipDefinitionStatus(str, Enum):
+    SUGGESTED = "suggested"
+    TRUSTED = "trusted"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class RelationshipDefinitionOrigin(str, Enum):
+    REGISTRY = "registry"
+    PROFILE = "profile"
+    USER = "user"
+
+
+class RelationshipConfirmation(str, Enum):
+    SYSTEM = "system"
+    USER = "user"
+
+
+class RelationshipDangling(str, Enum):
+    ERROR = "error"
+    WARNING = "warning"
+
+
 def value_enum(enum_cls: type[Enum], name: str) -> SqlEnum:
     """Persist enum values in a varchar check constraint, not a native PG type."""
 

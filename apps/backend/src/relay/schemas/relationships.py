@@ -4,6 +4,8 @@ These models describe one confirmed import. They do not write rows and they
 do not choose a parent when more than one identifier matches.
 """
 
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -30,6 +32,20 @@ class ConfirmedField(BaseModel):
     canonical_entity: str | None = None
     canonical_field: str | None = None
     disposition: str
+
+
+class RelationshipSpec(BaseModel):
+    """One foreign key to resolve. The row entity is ``fk_entity``, not the arrow source."""
+
+    model_config = ConfigDict(frozen=True)
+
+    fk_entity: str
+    fk_field: str
+    referenced_entity: str
+    referenced_field: str
+    cardinality: str
+    dangling: str
+    definition_id: UUID | None = None
 
 
 class CandidateEvidence(BaseModel):

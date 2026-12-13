@@ -225,11 +225,12 @@ def test_profile_reuse_and_structural_drift(client, session, temp_dir):
     saved = _save(client, owner, created["job_id"], "Staff layout")
 
     same = _upload(client, owner, STAFF, profile_id=saved["id"])
-    assert same["status"] == "received"
+    assert same["status"] == "confirmed"
     assert same["fingerprint_matches"] is True
     assert same["drift"] == []
     assert same["saved_mappings"][0]["origin"] == "synonym"
-    assert same["status"] != "confirmed"
+    same_job = client.get(f"/api/v1/imports/{same['job_id']}", headers=_headers(owner))
+    assert same_job.json()["mapping_revision"] == 1
 
     renamed = _upload(client, owner, RENAMED, profile_id=saved["id"])
     assert renamed["status"] == "needs_review"

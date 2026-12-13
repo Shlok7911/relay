@@ -30,6 +30,8 @@ from relay.models import (
     ImportJob,
     ImportPreview,
     ImportPreviewRow,
+    ImportRelationshipDefinition,
+    ImportRelationshipDetection,
     Invoice,
     MappingProfile,
     Meeting,
@@ -39,7 +41,15 @@ from relay.models import (
     Vendor,
     VendorTicket,
 )
-from relay.models.enums import ImportJobStatus, IssueOrigin, IssueSeverity, PreviewAction, RowOutcome
+from relay.models.enums import (
+    ImportJobStatus,
+    IssueOrigin,
+    IssueSeverity,
+    PreviewAction,
+    RelationshipDefinitionRole,
+    RelationshipDefinitionStatus,
+    RowOutcome,
+)
 from relay.registry.catalog import SCHEMA_VERSION, get_registry
 from relay.schemas.relationships import ResolvedIssue, ResolvedLink
 
@@ -215,7 +225,43 @@ def _plan(session: Session, job: ImportJob, resolution, temp_root) -> PreviewPla
         existing_identifiers(session, job.workspace_id),
         entity_cycles=tuple(tuple(cycle) for cycle in resolution.entity_cycles),
         blocked_entities=tuple(resolution.blocked_entities),
+        omitted_optional_fields=_omitted_optional_fields(session, job),
     )
+
+
+def _omitted_optional_fields(session: Session, job: ImportJob) -> frozenset[tuple[str, str]]:
+    """Rejected optional foreign keys, and only after this revision has been detected."""
+
+    detected = session.scalar(
+        select(ImportRelationshipDetection.id).where(
+            ImportRelationshipDetection.job_id == job.id,
+            ImportRelationshipDetection.workspace_id == job.workspace_id,
+            ImportRelationshipDetection.mapping_revision == job.mapping_revision,
+        )
+    )
+    if detected is None:
+        return frozenset()
+    rows = session.scalars(
+        select(ImportRelationshipDefinition).where(
+            ImportRelationshipDefinition.job_id == job.id,
+            ImportRelationshipDefinition.workspace_id == job.workspace_id,
+            ImportRelationshipDefinition.mapping_revision == job.mapping_revision,
+            ImportRelationshipDefinition.role == RelationshipDefinitionRole.DIRECT,
+            ImportRelationshipDefinition.status == RelationshipDefinitionStatus.REJECTED,
+        )
+    ).all()
+    registry = get_registry()
+    omitted: set[tuple[str, str]] = set()
+    for row in rows:
+        if not row.fk_entity or not row.fk_field:
+            continue
+        try:
+            field = registry.entity_for(row.fk_entity).field_for(row.fk_field)
+        except KeyError:
+            continue
+        if not field.required:
+            omitted.add((row.fk_entity, row.fk_field))
+    return frozenset(omitted)
 
 
 def _replace_preview(session: Session, job: ImportJob, resolution, plan: PreviewPlan) -> ImportPreview:

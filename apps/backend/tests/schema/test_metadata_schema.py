@@ -3,6 +3,9 @@
 import importlib.util
 from pathlib import Path
 
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.schema import CreateIndex
+
 from relay.models import Base
 from relay.models.ddl import downgrade_statements, upgrade_statements
 from relay.models.enums import (
@@ -34,6 +37,8 @@ METADATA_TABLES = {
     "relationship_links",
     "mapping_assist_runs",
     "mapping_assist_suggestions",
+    "import_relationship_detections",
+    "import_relationship_definitions",
 }
 
 OPERATIONAL_TABLES = {
@@ -64,6 +69,63 @@ def _revision():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_relationship_definitions_declare_ownership_constraints():
+    table = Base.metadata.tables["import_relationship_definitions"]
+    detections = Base.metadata.tables["import_relationship_detections"]
+    names = {item.name for item in table.constraints}
+    detection_names = {item.name for item in detections.constraints}
+
+    assert "uq_import_relationship_definitions_id_workspace" in names
+    assert "uq_import_relationship_detections_job_revision" in detection_names
+    assert "uq_import_relationship_detections_job_workspace_revision" in detection_names
+    parent = next(
+        item
+        for item in table.foreign_key_constraints
+        if item.name == "fk_import_relationship_definitions_parent_workspace"
+    )
+    assert parent.ondelete == "NO ACTION"
+    assert parent.deferrable is True
+    assert parent.initially == "DEFERRED"
+    assert [(element.parent.name, element.column.name) for element in parent.elements] == [
+        ("parent_definition_id", "id"),
+        ("workspace_id", "workspace_id"),
+    ]
+    assert parent.referred_table is table
+    detection_fk = next(
+        item
+        for item in table.foreign_key_constraints
+        if item.name == "fk_import_relationship_definitions_detection_revision"
+    )
+    assert detection_fk.ondelete == "CASCADE"
+    assert [(element.parent.name, element.column.name) for element in detection_fk.elements] == [
+        ("job_id", "job_id"),
+        ("workspace_id", "workspace_id"),
+        ("mapping_revision", "mapping_revision"),
+    ]
+    job_fk = next(
+        item
+        for item in table.foreign_key_constraints
+        if item.name == "fk_import_relationship_definitions_job_workspace_import_jobs"
+    )
+    assert job_fk.ondelete == "CASCADE"
+    assert job_fk.elements[0].column.table.name == "import_jobs"
+    indexes = {index.name: index for index in table.indexes}
+    assert indexes["uq_import_relationship_definitions_fk"].unique
+    assert "fk_entity IS NOT NULL" in str(
+        indexes["uq_import_relationship_definitions_fk"].dialect_options["postgresql"]["where"]
+    )
+    undirected = indexes["uq_import_relationship_definitions_nm_undirected"]
+    assert undirected.unique
+    assert "role = 'many_to_many'" in str(undirected.dialect_options["postgresql"]["where"])
+    rendered_index = " ".join(str(expression) for expression in undirected.expressions)
+    assert "CHR(31)" not in rendered_index
+    assert "LEAST(source_entity, target_entity)" in rendered_index
+    assert "GREATEST(source_entity, target_entity)" in rendered_index
+    assert "WHEN source_entity < target_entity THEN source_field" in rendered_index
+    assert "ELSE LEAST(source_field, target_field)" in rendered_index
+    assert "ELSE GREATEST(source_field, target_field)" in rendered_index
 
 
 def test_metadata_contains_the_registered_tables():
@@ -165,6 +227,17 @@ REVISION_0005_PATH = BACKEND_ROOT / "alembic" / "versions" / "0005_operational_i
 REVISION_0006_PATH = BACKEND_ROOT / "alembic" / "versions" / "0006_mapping_assist.py"
 
 
+REVISION_0007_PATH = BACKEND_ROOT / "alembic" / "versions" / "0007_relationship_definitions.py"
+
+
+def _revision_0007():
+    spec = importlib.util.spec_from_file_location("revision_0007", REVISION_0007_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _revision_0006():
     spec = importlib.util.spec_from_file_location("revision_0006", REVISION_0006_PATH)
     assert spec is not None and spec.loader is not None
@@ -233,6 +306,8 @@ def test_checked_in_migration_matches_the_metadata_ddl():
         "relationship_links",
         "mapping_assist_runs",
         "mapping_assist_suggestions",
+        "import_relationship_detections",
+        "import_relationship_definitions",
     }
     for name in baseline_tables:
         assert f"CREATE TABLE {name} " in joined or f"CREATE TABLE {name}(" in joined
@@ -286,3 +361,39 @@ def test_checked_in_migration_matches_the_metadata_ddl():
     assert "DROP TABLE IF EXISTS mapping_assist_runs" in downgrade_0006
     assert "DROP TABLE IF EXISTS mapping_assist_suggestions" in downgrade_0006
     assert "field_mappings" not in downgrade_0006
+    revision_0007 = _revision_0007()
+    upgrade_0007 = "\n".join(revision_0007.UPGRADE_STATEMENTS)
+    downgrade_0007 = "\n".join(revision_0007.DOWNGRADE_STATEMENTS)
+    assert revision_0007.revision == "0007_relationship_definitions"
+    assert len(revision_0007.revision) <= 32
+    assert revision_0007.down_revision == "0006_mapping_assist"
+    assert "CREATE TABLE import_relationship_detections" in upgrade_0007
+    assert "CREATE TABLE import_relationship_definitions" in upgrade_0007
+    assert upgrade_0007.index("uq_import_relationship_definitions_id_workspace") < upgrade_0007.index(
+        "fk_import_relationship_definitions_parent_workspace"
+    )
+    assert "ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED" in upgrade_0007
+    assert "ON DELETE CASCADE" not in upgrade_0007.split("fk_import_relationship_definitions_parent_workspace")[1][:80]
+    assert "uq_import_relationship_definitions_fk" in upgrade_0007
+    assert "uq_import_relationship_definitions_nm_undirected" in upgrade_0007
+    compiled_undirected = str(
+        CreateIndex(
+            next(
+                index
+                for index in Base.metadata.tables["import_relationship_definitions"].indexes
+                if index.name == "uq_import_relationship_definitions_nm_undirected"
+            )
+        ).compile(dialect=postgresql.dialect())
+    ).strip()
+    assert compiled_undirected in upgrade_0007
+    assert "CHR(31)" not in upgrade_0007
+    assert "LEAST(source_entity, target_entity)" in upgrade_0007
+    assert "GREATEST(source_entity, target_entity)" in upgrade_0007
+    assert "ELSE LEAST(source_field, target_field)" in upgrade_0007
+    assert "ELSE GREATEST(source_field, target_field)" in upgrade_0007
+    assert "import_relationship_detections" in rendered
+    assert "import_relationship_definitions" in rendered
+    assert "DROP TABLE IF EXISTS import_relationship_definitions" in downgrade_0007
+    assert "DROP TABLE IF EXISTS import_relationship_detections" in downgrade_0007
+    assert "relationship_links" not in downgrade_0007
+    assert "relationship_resolutions" not in downgrade_0007

@@ -7,12 +7,14 @@ than one target row stays unresolved.
 """
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from relay.registry.types import CanonicalEntity, Registry, Severity
 from relay.schemas.relationships import (
     CandidateEvidence,
     ConfirmedField,
+    RelationshipSpec,
     ResolutionResult,
     ResolvedIssue,
     ResolvedLink,
@@ -48,13 +50,24 @@ class _Index:
     entities: set[str] = field(default_factory=set)
 
 
+@dataclass(frozen=True)
+class _FieldPolicy:
+    dangling: str
+    cardinality: str
+
+
 def resolve_relationships(
     sheets: tuple[SourceSheet, ...] | list[SourceSheet],
     mappings: tuple[ConfirmedField, ...] | list[ConfirmedField],
     registry: Registry,
     candidates: tuple[CandidateEvidence, ...] | list[CandidateEvidence] = (),
+    relationship_specs: Sequence[RelationshipSpec] | None = None,
 ) -> ResolutionResult:
-    """Match mapped references against identifier columns in ``sheets``."""
+    """Match mapped references against identifier columns in ``sheets``.
+
+    ``relationship_specs is None`` walks the registry. A sequence, including
+    an empty one, resolves those foreign keys and no others.
+    """
 
     by_name = {sheet.name: sheet for sheet in sheets}
     mapped = _mapped_fields(mappings, by_name)
@@ -62,12 +75,13 @@ def resolve_relationships(
     index = _index_identifiers(rows, registry)
     issues: list[ResolvedIssue] = []
     issues.extend(_identifier_issues(index, rows, registry))
-    links = _links(rows, registry, index, candidates, by_name, mapped)
-    issues.extend(_link_issues(links, registry))
+    links, policies = _links(rows, registry, index, candidates, mapped, relationship_specs)
+    issues.extend(_link_issues(links, registry, policies))
+    issues.extend(_cardinality_violations(links, policies))
     issues.extend(_manager_cycles(links, index, registry))
     issues.extend(_level_inversions(links, rows, registry))
     issues.extend(_leadership(rows, registry))
-    order, self_refs, cycles, blocked = _dependencies(mapped, registry)
+    order, self_refs, cycles, blocked = _dependencies(mapped, registry, relationship_specs)
     issues.extend(_dependency_issues(cycles, blocked))
     issues.sort(key=_issue_key)
     links.sort(key=_link_key)
@@ -208,51 +222,95 @@ def _links(
     registry: Registry,
     index: _Index,
     candidates: tuple[CandidateEvidence, ...] | list[CandidateEvidence],
-    sheets: dict[str, SourceSheet],
     mapped: dict[str, dict[str, ConfirmedField]],
-) -> list[ResolvedLink]:
+    specs: Sequence[RelationshipSpec] | None,
+) -> tuple[list[ResolvedLink], dict[int, _FieldPolicy]]:
     links: list[ResolvedLink] = []
-    for row in rows:
-        entity = _entity(registry, row.entity)
-        if entity is None:
-            continue
-        primary = entity.primary_field().name
-        source_identifier = _token(row.values[primary]) if primary in row.values else None
-        for relationship in entity.relationships:
-            if relationship.field not in row.values:
+    policies: dict[int, _FieldPolicy] = {}
+    if specs is None:
+        for row in rows:
+            entity = _entity(registry, row.entity)
+            if entity is None:
                 continue
-            raw = row.values[relationship.field]
-            token = _token(raw)
-            source_field = row.sources.get(relationship.field, relationship.field)
-            evidence = _evidence(
-                candidates,
-                row.sheet_name,
-                source_field,
-                relationship.target_entity,
-                mapped,
-                registry,
-            )
-            status, hit = _status(relationship.target_entity, token, index)
-            links.append(
-                ResolvedLink(
-                    sheet_name=row.sheet_name,
-                    source_row=row.source_row,
-                    source_field=source_field,
-                    source_entity=row.entity,
-                    source_identifier=source_identifier,
-                    canonical_field=relationship.field,
+            for relationship in entity.relationships:
+                _append_link(
+                    links,
+                    policies,
+                    row,
+                    registry,
+                    index,
+                    candidates,
+                    mapped,
+                    field_name=relationship.field,
                     target_entity=relationship.target_entity,
-                    reference_value=raw,
-                    normalized_value=token,
-                    status=status,
-                    target_sheet=None if hit is None else hit.sheet_name,
-                    target_source_row=None if hit is None else hit.source_row,
-                    target_source_identifier=None if hit is None else hit.identifier,
-                    evidence=evidence,
-                    formula=relationship.field in row.formula_fields,
+                    policy=_FieldPolicy(
+                        dangling=relationship.dangling.value,
+                        cardinality=relationship.cardinality.value,
+                    ),
                 )
+        return links, policies
+    by_entity: dict[str, list[RelationshipSpec]] = {}
+    for spec in specs:
+        by_entity.setdefault(spec.fk_entity, []).append(spec)
+    for row in rows:
+        for spec in by_entity.get(row.entity, ()):
+            _append_link(
+                links,
+                policies,
+                row,
+                registry,
+                index,
+                candidates,
+                mapped,
+                field_name=spec.fk_field,
+                target_entity=spec.referenced_entity,
+                policy=_FieldPolicy(dangling=spec.dangling, cardinality=spec.cardinality),
             )
-    return links
+    return links, policies
+
+
+def _append_link(
+    links: list[ResolvedLink],
+    policies: dict[int, _FieldPolicy],
+    row: _Row,
+    registry: Registry,
+    index: _Index,
+    candidates: tuple[CandidateEvidence, ...] | list[CandidateEvidence],
+    mapped: dict[str, dict[str, ConfirmedField]],
+    *,
+    field_name: str,
+    target_entity: str,
+    policy: _FieldPolicy,
+) -> None:
+    if field_name not in row.values:
+        return
+    entity = _entity(registry, row.entity)
+    primary = entity.primary_field().name if entity is not None else None
+    source_identifier = _token(row.values[primary]) if primary is not None and primary in row.values else None
+    raw = row.values[field_name]
+    token = _token(raw)
+    source_field = row.sources.get(field_name, field_name)
+    evidence = _evidence(candidates, row.sheet_name, source_field, target_entity, mapped, registry)
+    status, hit = _status(target_entity, token, index)
+    link = ResolvedLink(
+        sheet_name=row.sheet_name,
+        source_row=row.source_row,
+        source_field=source_field,
+        source_entity=row.entity,
+        source_identifier=source_identifier,
+        canonical_field=field_name,
+        target_entity=target_entity,
+        reference_value=raw,
+        normalized_value=token,
+        status=status,
+        target_sheet=None if hit is None else hit.sheet_name,
+        target_source_row=None if hit is None else hit.source_row,
+        target_source_identifier=None if hit is None else hit.identifier,
+        evidence=evidence,
+        formula=field_name in row.formula_fields,
+    )
+    policies[id(link)] = policy
+    links.append(link)
 
 
 def _status(target: str, token: str | None, index: _Index) -> tuple[str, _Hit | None]:
@@ -268,16 +326,20 @@ def _status(target: str, token: str | None, index: _Index) -> tuple[str, _Hit | 
     return "missing", None
 
 
-def _link_issues(links: list[ResolvedLink], registry: Registry) -> list[ResolvedIssue]:
+def _link_issues(
+    links: list[ResolvedLink],
+    registry: Registry,
+    policies: dict[int, _FieldPolicy],
+) -> list[ResolvedIssue]:
     issues: list[ResolvedIssue] = []
     for link in links:
         entity = _entity(registry, link.source_entity or "")
-        if entity is None:
+        policy = policies.get(id(link))
+        if entity is None or policy is None:
             continue
         try:
             field = entity.field_for(link.canonical_field)
-            relationship = next(item for item in entity.relationships if item.field == link.canonical_field)
-        except (KeyError, StopIteration):
+        except KeyError:
             continue
         formula = _formula_suffix(link)
         if link.status == "empty":
@@ -297,7 +359,7 @@ def _link_issues(links: list[ResolvedLink], registry: Registry) -> list[Resolved
         if link.status == "missing":
             issues.append(
                 _issue(
-                    relationship.dangling.value,
+                    policy.dangling,
                     "missing_reference",
                     (
                         f"{link.canonical_field} value {link.normalized_value!r} does not match "
@@ -313,7 +375,7 @@ def _link_issues(links: list[ResolvedLink], registry: Registry) -> list[Resolved
         elif link.status == "target_absent":
             issues.append(
                 _issue(
-                    relationship.dangling.value,
+                    policy.dangling,
                     "reference_target_not_in_dataset",
                     (
                         f"No {link.target_entity} identifier is mapped in this dataset, so "
@@ -335,6 +397,45 @@ def _link_issues(links: list[ResolvedLink], registry: Registry) -> list[Resolved
                     (
                         f"{link.canonical_field} value {link.normalized_value!r} matches more than "
                         f"one {link.target_entity} row.{formula}"
+                    ),
+                    sheet_name=link.sheet_name,
+                    source_row=link.source_row,
+                    field_name=link.source_field,
+                    target_entity=link.target_entity,
+                    target_identifier=link.normalized_value,
+                )
+            )
+    return issues
+
+
+def _cardinality_violations(
+    links: list[ResolvedLink],
+    policies: dict[int, _FieldPolicy],
+) -> list[ResolvedIssue]:
+    grouped: dict[tuple[str, str, str, str], list[ResolvedLink]] = {}
+    for link in links:
+        policy = policies.get(id(link))
+        if policy is None or policy.cardinality != "one_to_one" or not link.normalized_value:
+            continue
+        key = (
+            link.source_entity or "",
+            link.canonical_field,
+            link.target_entity,
+            link.normalized_value,
+        )
+        grouped.setdefault(key, []).append(link)
+    issues: list[ResolvedIssue] = []
+    for group in grouped.values():
+        if len(group) < 2:
+            continue
+        for link in group:
+            issues.append(
+                _issue(
+                    Severity.ERROR.value,
+                    "cardinality_violation",
+                    (
+                        f"{link.canonical_field} value {link.normalized_value!r} is repeated across "
+                        f"{link.source_entity} rows. A one-to-one relationship allows it once."
                     ),
                     sheet_name=link.sheet_name,
                     source_row=link.source_row,
@@ -483,6 +584,7 @@ def _leadership(rows: list[_Row], registry: Registry) -> list[ResolvedIssue]:
 def _dependencies(
     mapped: dict[str, dict[str, ConfirmedField]],
     registry: Registry,
+    specs: Sequence[RelationshipSpec] | None = None,
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[tuple[str, ...], ...], tuple[str, ...]]:
     nodes: set[str] = set()
     edges: set[tuple[str, str]] = set()
@@ -498,6 +600,8 @@ def _dependencies(
             continue
         if entity.primary_field().name in fields:
             nodes.add(entity_key)
+        if specs is not None:
+            continue
         for relationship in entity.relationships:
             if relationship.field not in fields:
                 continue
@@ -508,6 +612,15 @@ def _dependencies(
             nodes.add(entity_key)
             nodes.add(relationship.target_entity)
             edges.add((relationship.target_entity, entity_key))
+    if specs is not None:
+        for spec in specs:
+            if spec.referenced_entity == spec.fk_entity:
+                self_refs.add(f"{spec.fk_entity}.{spec.fk_field}")
+                nodes.add(spec.fk_entity)
+                continue
+            nodes.add(spec.fk_entity)
+            nodes.add(spec.referenced_entity)
+            edges.add((spec.referenced_entity, spec.fk_entity))
     rank = {entity.key: position for position, entity in enumerate(registry.entities)}
     ordered_nodes = sorted(nodes, key=lambda key: (rank.get(key, len(rank)), key))
     edge_list = sorted(edges)

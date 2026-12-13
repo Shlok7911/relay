@@ -118,6 +118,12 @@ def accept_upload(
         session.flush()
         _persist_sheets(session, dataset, analysis)
         session.flush()
+        if profile is not None and matches is True and not drift and _profile_covers(profile, analysis):
+            from relay.ingestion.confirmation import apply_saved_profile
+
+            apply_saved_profile(session, workspace_id, job.id, profile.id)
+            session.refresh(job)
+            status = _value(job.status)
     except Exception:
         discard_upload(path)
         raise
@@ -160,6 +166,16 @@ def _profile_comparison(
     saved = tuple(_saved(mapping) for mapping in profile.field_mappings)
     drift = compare_structure(profile.structure, structure_from_analysis(analysis))
     return profile, matches, saved, drift
+
+
+def _profile_covers(profile: MappingProfile, analysis: UploadAnalysis) -> bool:
+    expected = {
+        (sheet.assessment.profile.sheet_name, column.source_name)
+        for sheet in analysis.sheets
+        for column in sheet.assessment.profile.columns
+    }
+    provided = {(mapping.sheet_name, mapping.source_field) for mapping in profile.field_mappings}
+    return bool(expected) and provided == expected
 
 
 def _saved(mapping: FieldMapping) -> SavedMappingRecord:

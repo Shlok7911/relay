@@ -152,6 +152,10 @@ class MappingDecisionBody(BaseModel):
     canonical_field: str | None = None
 
 
+class ApplyMappingProfileBody(BaseModel):
+    profile_id: UUID
+
+
 class MappingConfirmationBody(BaseModel):
     allow_partial: bool = False
     decisions: list[MappingDecisionBody]
@@ -345,6 +349,67 @@ class MappingAssistLatestAttemptView(BaseModel):
     attempt_number: int
     status: str
     failure_code: str | None
+
+
+class RelationshipRevisionBody(BaseModel):
+    """Optional revision guard for detect, validate, and delete."""
+
+    mapping_revision: int | None = None
+
+
+class RelationshipDefinitionCreateBody(BaseModel):
+    mapping_revision: int | None = None
+    source_entity: str
+    source_field: str
+    target_entity: str
+    target_field: str
+    cardinality: str
+    junction_entity: str | None = None
+
+
+class RelationshipDefinitionPatchBody(BaseModel):
+    mapping_revision: int | None = None
+    source_entity: str | None = None
+    source_field: str | None = None
+    target_entity: str | None = None
+    target_field: str | None = None
+    cardinality: str | None = None
+    status: str | None = None
+    junction_entity: str | None = None
+
+
+class RelationshipDefinitionView(BaseModel):
+    id: UUID
+    role: str
+    source_entity: str
+    source_field: str
+    target_entity: str
+    target_field: str
+    cardinality: str
+    fk_entity: str | None
+    fk_field: str | None
+    referenced_entity: str | None
+    referenced_field: str | None
+    dangling: str
+    status: str
+    origin: str
+    review_required: bool
+    user_modified: bool
+    confirmed_by: str | None
+    junction_entity: str | None
+    parent_definition_id: UUID | None
+    leg_definition_ids: list[UUID]
+    evidence: dict
+    validation: dict
+
+
+class RelationshipDefinitionListView(BaseModel):
+    job_id: UUID
+    mapping_revision: int
+    schema_version: str
+    entity_order: list[str]
+    detected: bool
+    definitions: list[RelationshipDefinitionView]
 
 
 class MappingAssistSuggestionView(BaseModel):

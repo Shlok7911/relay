@@ -1,0 +1,872 @@
+/*
+ * Relay design system
+ * Single source of truth: apps/frontend/src/app/globals.css
+ *
+ * Components consume semantic tokens only. Primitive colours are not exposed
+ * as Tailwind utilities. Light and dark themes each define their own surfaces.
+ *
+ * Contrast adjustments (WCAG AA), measured against the surfaces they sit on:
+ *
+ * --input, light: #CDD7D4 is 1.47:1 on white, below the 3:1 boundary required
+ * for input edges (1.4.11). Replaced with #7A8D88:
+ *   3.50:1 on #FFFFFF, 3.35:1 on #F8FAFA, 3.16:1 on #F0F4F3.
+ * --input, dark: #344743 is 1.56:1 on #172825. Replaced with #738982:
+ *   4.12:1 on #172825, 4.74:1 on #0C1B19, 3.66:1 on #20312E, 3.40:1 on #263633.
+ * --border and --border-strong stay at the specified separator values. They
+ * divide regions; they are not the accessible edge of a control.
+ *
+ * --success-background, light: #15803D on #E5F6EB is 4.47:1. The wash is
+ * #F4FBF6 (4.77:1). --success-subtle is #F8FCF9 (4.84:1).
+ * --danger-background, light: #DC2626 on #FDECEC is 4.23:1. The wash is
+ * #FEF6F6 (4.54:1). --danger-subtle is #FEFBFA (4.69:1).
+ *
+ * Specified foreground, primary, link, muted, and status text colours already
+ * clear 4.5:1 on their surfaces and are unchanged.
+ */
+
+@import "tailwindcss";
+
+/* Class-based dark mode. Default Tailwind v4 uses prefers-color-scheme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =============================================================================
+   1. Primitive colour tokens
+   ============================================================================= */
+
+:root {
+  --brand-50: #e8f5f2;
+  --brand-100: #cdeae5;
+  --brand-200: #a8ddd4;
+  --brand-300: #7bcdc0;
+  --brand-400: #55b9aa;
+  --brand-500: #269f96;
+  --brand-600: #0d8f89;
+  --brand-700: #08736f;
+  --brand-800: #075b63;
+  --brand-900: #06464d;
+  --brand-950: #032f35;
+
+  --neutral-0: #ffffff;
+  --neutral-50: #f8fafa;
+  --neutral-100: #f0f4f3;
+  --neutral-200: #e2e9e7;
+  --neutral-300: #cdd7d4;
+  --neutral-400: #9baaa6;
+  --neutral-500: #71817d;
+  --neutral-600: #53635f;
+  --neutral-700: #394945;
+  --neutral-800: #263633;
+  --neutral-900: #172825;
+  --neutral-950: #0c1b19;
+
+  --status-success-light: #15803d;
+  --status-success-dark: #4ade80;
+  --status-warning-light: #b45309;
+  --status-warning-dark: #fbbf24;
+  --status-danger-light: #dc2626;
+  --status-danger-dark: #f87171;
+  --status-info-light: #0369a1;
+  --status-info-dark: #38bdf8;
+
+  /* ===========================================================================
+     2. Light semantic theme
+     =========================================================================== */
+
+  --background: #f8fafa;
+  --foreground: #172825;
+
+  --surface: #ffffff;
+  --surface-secondary: #f0f4f3;
+  --surface-elevated: #ffffff;
+  --surface-sunken: #f0f4f3;
+
+  --primary: #075b63;
+  --primary-hover: #06464d;
+  --primary-active: #032f35;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f0f4f3;
+  --secondary-foreground: #263633;
+
+  --muted: #f0f4f3;
+  --muted-foreground: #53635f;
+
+  --accent: #e8f5f2;
+  --accent-foreground: #075b63;
+
+  --border: #e2e9e7;
+  --border-strong: #cdd7d4;
+  --input: #7a8d88;
+  --ring: #0d8f89;
+
+  --link: #08736f;
+
+  --success: var(--status-success-light);
+  --success-foreground: var(--neutral-0);
+  --success-background: #f4fbf6;
+  --success-subtle: #f8fcf9;
+  --success-border: #a3d4b8;
+
+  --warning: var(--status-warning-light);
+  --warning-foreground: var(--neutral-0);
+  --warning-background: #fef3e2;
+  --warning-subtle: #fff8f1;
+  --warning-border: #e7c08a;
+
+  --danger: var(--status-danger-light);
+  --danger-foreground: var(--neutral-0);
+  --danger-background: #fef6f6;
+  --danger-subtle: #fefbfa;
+  --danger-border: #f0c2c2;
+
+  --info: var(--status-info-light);
+  --info-foreground: var(--neutral-0);
+  --info-background: #e7f4fb;
+  --info-subtle: #f3f9fc;
+  --info-border: #a9d3ea;
+
+  /* ===========================================================================
+     4. Component semantic tokens (light)
+     Sidebar is a deep teal surface in light mode, not a tint of the page.
+     =========================================================================== */
+
+  --sidebar-background: var(--brand-950);
+  --sidebar-foreground: var(--neutral-100);
+  --sidebar-muted: #b7c7c3;
+  --sidebar-border: #0a454c;
+  --sidebar-hover: var(--brand-900);
+  --sidebar-active: #0a4f56;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-border: var(--brand-400);
+  --sidebar-section-label: #8fb8b0;
+  --sidebar-accent: var(--brand-400);
+  --sidebar-ring: var(--brand-200);
+  --sidebar-badge: var(--brand-900);
+  --sidebar-badge-foreground: var(--brand-200);
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --card-border: var(--border);
+
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --popover-border: var(--border);
+
+  --dialog: var(--surface);
+  --dialog-foreground: var(--foreground);
+  --dialog-border: var(--border);
+  --dialog-overlay: rgb(12 27 25 / 0.48);
+
+  --table-header: var(--surface-secondary);
+  --table-row: var(--surface);
+  --table-row-hover: var(--surface-secondary);
+  --table-row-selected: var(--accent);
+  --table-border: var(--border);
+
+  --tooltip: var(--neutral-900);
+  --tooltip-foreground: var(--neutral-100);
+
+  --disabled-background: var(--neutral-100);
+  --disabled-foreground: var(--neutral-400);
+
+  --elevation-sm: 0 1px 2px rgb(12 27 25 / 0.06);
+  --elevation-md: 0 4px 12px rgb(12 27 25 / 0.08);
+  --elevation-lg: 0 16px 32px rgb(12 27 25 / 0.12);
+
+  color-scheme: light;
+}
+
+/* =============================================================================
+   3. Dark semantic theme
+   ============================================================================= */
+
+.dark {
+  --background: #0c1b19;
+  --foreground: #f0f4f3;
+
+  --surface: #172825;
+  --surface-secondary: #263633;
+  --surface-elevated: #20312e;
+  --surface-sunken: #091613;
+
+  --primary: #55b9aa;
+  --primary-hover: #7bcdc0;
+  --primary-active: #a8ddd4;
+  --primary-foreground: #0c1b19;
+
+  --secondary: #263633;
+  --secondary-foreground: #f0f4f3;
+
+  --muted: #263633;
+  --muted-foreground: #9baaa6;
+
+  --accent: #263f3b;
+  --accent-foreground: #a8ddd4;
+
+  --border: #344743;
+  --border-strong: #4a605a;
+  --input: #738982;
+  --ring: #55b9aa;
+
+  --link: #7bcdc0;
+
+  --success: var(--status-success-dark);
+  --success-foreground: #052e16;
+  --success-background: #0e2a1a;
+  --success-subtle: #0a1f14;
+  --success-border: #1b6b45;
+
+  --warning: var(--status-warning-dark);
+  --warning-foreground: #422006;
+  --warning-background: #2a2110;
+  --warning-subtle: #1c170c;
+  --warning-border: #8a5a12;
+
+  --danger: var(--status-danger-dark);
+  --danger-foreground: #450a0a;
+  --danger-background: #2c1515;
+  --danger-subtle: #1f1010;
+  --danger-border: #8c3a3a;
+
+  --info: var(--status-info-dark);
+  --info-foreground: #082f49;
+  --info-background: #0c2433;
+  --info-subtle: #0a1a24;
+  --info-border: #0b6a86;
+
+  /* Component semantic tokens (dark). The sidebar sits a step off the canvas. */
+  --sidebar-background: #0e1f1c;
+  --sidebar-foreground: var(--neutral-100);
+  --sidebar-muted: var(--neutral-400);
+  --sidebar-border: var(--border-strong);
+  --sidebar-hover: #17302c;
+  --sidebar-active: #1a3c38;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-active-border: var(--brand-400);
+  --sidebar-section-label: #8fb8b0;
+  --sidebar-accent: var(--brand-400);
+  --sidebar-ring: var(--brand-300);
+  --sidebar-badge: #1a3c38;
+  --sidebar-badge-foreground: var(--brand-200);
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --card-border: var(--border);
+
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  --popover-border: var(--border-strong);
+
+  --dialog: var(--surface-elevated);
+  --dialog-foreground: var(--foreground);
+  --dialog-border: var(--border-strong);
+  --dialog-overlay: rgb(0 0 0 / 0.64);
+
+  --table-header: var(--surface-elevated);
+  --table-row: var(--surface);
+  --table-row-hover: var(--surface-elevated);
+  --table-row-selected: var(--accent);
+  --table-border: var(--border);
+
+  --tooltip: var(--neutral-100);
+  --tooltip-foreground: var(--neutral-900);
+
+  --disabled-background: #1c2c29;
+  --disabled-foreground: var(--neutral-500);
+
+  --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elevation-md: 0 8px 20px rgb(0 0 0 / 0.45);
+  --elevation-lg: 0 18px 40px rgb(0 0 0 / 0.55);
+
+  color-scheme: dark;
+}
+
+/* =============================================================================
+   5. Typography
+   Desktop sizes match the Relay scale. Display, h1, and h2 step down below
+   the md breakpoint. rem values assume a 16px root.
+   ============================================================================= */
+
+:root {
+  --font-relay-stack: var(--font-relay), ui-sans-serif, system-ui, sans-serif;
+  --font-relay-mono:
+    ui-monospace, "Cascadia Mono", "Segoe UI Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --type-display-size: 1.875rem;
+  --type-display-leading: 1.15;
+  --type-display-weight: 600;
+  --type-display-tracking: -0.02em;
+
+  --type-h1-size: 1.625rem;
+  --type-h1-leading: 1.2;
+  --type-h1-weight: 600;
+  --type-h1-tracking: -0.02em;
+
+  --type-h2-size: 1.375rem;
+  --type-h2-leading: 1.25;
+  --type-h2-weight: 600;
+  --type-h2-tracking: -0.015em;
+
+  --type-h3-size: 1.25rem;
+  --type-h3-leading: 1.3;
+  --type-h3-weight: 600;
+  --type-h3-tracking: -0.01em;
+
+  --type-h4-size: 1rem;
+  --type-h4-leading: 1.4;
+  --type-h4-weight: 600;
+  --type-h4-tracking: -0.005em;
+
+  --type-body-lg-size: 1rem;
+  --type-body-lg-leading: 1.6;
+  --type-body-lg-weight: 400;
+  --type-body-lg-tracking: 0em;
+
+  --type-body-size: 0.875rem;
+  --type-body-leading: 1.55;
+  --type-body-weight: 400;
+  --type-body-tracking: 0em;
+
+  --type-body-sm-size: 0.8125rem;
+  --type-body-sm-leading: 1.5;
+  --type-body-sm-weight: 400;
+  --type-body-sm-tracking: 0em;
+
+  --type-caption-size: 0.75rem;
+  --type-caption-leading: 1.4;
+  --type-caption-weight: 500;
+  --type-caption-tracking: 0.01em;
+
+  --type-label-size: 0.75rem;
+  --type-label-leading: 1.35;
+  --type-label-weight: 600;
+  --type-label-tracking: 0.04em;
+
+  --type-mono-size: 0.8125rem;
+  --type-mono-leading: 1.5;
+  --type-mono-weight: 400;
+  --type-mono-tracking: 0em;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --type-display-size: 2.25rem;
+    --type-h1-size: 1.875rem;
+    --type-h2-size: 1.5rem;
+  }
+}
+
+/* =============================================================================
+   6. Spacing
+   4px base. Canonical steps: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+   Tailwind utilities are multiples of --spacing (1 = 4px, 2 = 8px, … 16 = 64px).
+   ============================================================================= */
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+}
+
+/* =============================================================================
+   7. Border radii — 4, 6, 8, 10, 12, 16, 20px.
+   ============================================================================= */
+
+:root {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  --radius-4xl: 1.25rem;
+}
+
+/* =============================================================================
+   8. Shadows
+   Theme-specific --elevation-* values are defined with each theme above and
+   mapped to shadow-sm, shadow-md, and shadow-lg.
+   ============================================================================= */
+
+/* =============================================================================
+   9. Transitions and motion
+   ============================================================================= */
+
+:root {
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* =============================================================================
+   10. Layout dimensions
+   Shell breakpoint is --breakpoint-lg (64rem). Media queries below repeat
+   64rem because custom media conditions cannot read custom properties.
+   ============================================================================= */
+
+:root {
+  --sidebar-width: 16rem;
+  --sidebar-width-collapsed: 4.5rem;
+  --header-height: 4rem;
+
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-drawer: 50;
+  --z-popover: 60;
+  --z-tooltip: 70;
+}
+
+/* =============================================================================
+   11. Tailwind theme mappings
+   Default palettes, type sizes, radii, and shadows are cleared so application
+   code cannot reach a second colour or scale system.
+   ============================================================================= */
+
+@theme inline {
+  --color-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+
+  --font-sans: var(--font-relay-stack);
+  --font-mono: var(--font-relay-mono);
+
+  --spacing: 0.25rem;
+  --spacing-header: var(--header-height);
+  --spacing-sidebar: var(--sidebar-width);
+  --spacing-sidebar-collapsed: var(--sidebar-width-collapsed);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
+
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  --default-transition-duration: var(--duration-normal);
+  --default-transition-timing-function: var(--ease-standard);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-background: var(--success-background);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-background: var(--warning-background);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-background: var(--danger-background);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-border: var(--danger-border);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-background: var(--info-background);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-active-border: var(--sidebar-active-border);
+  --color-sidebar-section-label: var(--sidebar-section-label);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-badge: var(--sidebar-badge);
+  --color-sidebar-badge-foreground: var(--sidebar-badge-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-border: var(--card-border);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover-border: var(--popover-border);
+  --color-dialog: var(--dialog);
+  --color-dialog-foreground: var(--dialog-foreground);
+  --color-dialog-border: var(--dialog-border);
+  --color-dialog-overlay: var(--dialog-overlay);
+  --color-table-header: var(--table-header);
+  --color-table-row: var(--table-row);
+  --color-table-row-hover: var(--table-row-hover);
+  --color-table-row-selected: var(--table-row-selected);
+  --color-table-border: var(--table-border);
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+  --color-disabled: var(--disabled-background);
+  --color-disabled-foreground: var(--disabled-foreground);
+
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-leading);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-display--letter-spacing: var(--type-display-tracking);
+
+  --text-h1: var(--type-h1-size);
+  --text-h1--line-height: var(--type-h1-leading);
+  --text-h1--font-weight: var(--type-h1-weight);
+  --text-h1--letter-spacing: var(--type-h1-tracking);
+
+  --text-h2: var(--type-h2-size);
+  --text-h2--line-height: var(--type-h2-leading);
+  --text-h2--font-weight: var(--type-h2-weight);
+  --text-h2--letter-spacing: var(--type-h2-tracking);
+
+  --text-h3: var(--type-h3-size);
+  --text-h3--line-height: var(--type-h3-leading);
+  --text-h3--font-weight: var(--type-h3-weight);
+  --text-h3--letter-spacing: var(--type-h3-tracking);
+
+  --text-h4: var(--type-h4-size);
+  --text-h4--line-height: var(--type-h4-leading);
+  --text-h4--font-weight: var(--type-h4-weight);
+  --text-h4--letter-spacing: var(--type-h4-tracking);
+
+  --text-body-lg: var(--type-body-lg-size);
+  --text-body-lg--line-height: var(--type-body-lg-leading);
+  --text-body-lg--font-weight: var(--type-body-lg-weight);
+  --text-body-lg--letter-spacing: var(--type-body-lg-tracking);
+
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-leading);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-body--letter-spacing: var(--type-body-tracking);
+
+  --text-body-sm: var(--type-body-sm-size);
+  --text-body-sm--line-height: var(--type-body-sm-leading);
+  --text-body-sm--font-weight: var(--type-body-sm-weight);
+  --text-body-sm--letter-spacing: var(--type-body-sm-tracking);
+
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-leading);
+  --text-caption--font-weight: var(--type-caption-weight);
+  --text-caption--letter-spacing: var(--type-caption-tracking);
+
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-leading);
+  --text-label--font-weight: var(--type-label-weight);
+  --text-label--letter-spacing: var(--type-label-tracking);
+
+  --text-mono: var(--type-mono-size);
+  --text-mono--line-height: var(--type-mono-leading);
+  --text-mono--font-weight: var(--type-mono-weight);
+  --text-mono--letter-spacing: var(--type-mono-tracking);
+}
+
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-normal {
+  transition-duration: var(--duration-normal);
+}
+
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+@utility ease-standard {
+  transition-timing-function: var(--ease-standard);
+}
+
+@utility z-header {
+  z-index: var(--z-header);
+}
+
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+
+@utility z-drawer {
+  z-index: var(--z-drawer);
+}
+
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+
+/* =============================================================================
+   12. Global element styles
+   ============================================================================= */
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-relay-stack);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  font-weight: var(--type-body-weight);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@layer base {
+  :where(a) {
+    color: var(--link);
+    text-underline-offset: 0.15em;
+  }
+}
+
+/* =============================================================================
+   13. Accessibility and focus states
+   ============================================================================= */
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: var(--z-tooltip);
+  transform: translateY(-200%);
+  border-radius: var(--radius-lg);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-leading);
+  font-weight: var(--type-label-weight);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =============================================================================
+   Application shell behaviour
+   Collapsed and mobile states are driven by html data attributes so the boot
+   script can paint the correct shell before React hydrates.
+   ============================================================================= */
+
+.sidebar-frame {
+  display: flex;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  flex-direction: column;
+  background-color: var(--sidebar-background);
+  color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar-frame :focus-visible {
+  outline-color: var(--sidebar-ring);
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+.sidebar-tooltip {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--space-2));
+  z-index: var(--z-tooltip);
+  transform: translateY(-50%);
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  background-color: var(--tooltip);
+  color: var(--tooltip-foreground);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-leading);
+  font-weight: var(--type-caption-weight);
+  letter-spacing: var(--type-caption-tracking);
+  white-space: nowrap;
+  box-shadow: var(--elevation-sm);
+}
+
+.sidebar-nav {
+  overflow-y: auto;
+}
+
+@media (width < 64rem) {
+  .sidebar-frame {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--duration-normal) var(--ease-standard),
+      visibility 0s linear var(--duration-normal);
+  }
+
+  html[data-mobile-nav="open"] .sidebar-frame {
+    visibility: visible;
+    transform: translateX(0);
+    transition:
+      transform var(--duration-normal) var(--ease-standard),
+      visibility 0s;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    border: 0;
+    padding: 0;
+    background-color: var(--dialog-overlay);
+    cursor: pointer;
+  }
+
+  html[data-mobile-nav="open"] .sidebar-overlay {
+    display: block;
+  }
+
+  html[data-mobile-nav="open"] body {
+    overflow: hidden;
+  }
+}
+
+@media (width >= 64rem) {
+  .sidebar-frame {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    transition: width var(--duration-normal) var(--ease-standard);
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-frame {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-label {
+    display: none;
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-brand {
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-inline: 0;
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-collapse {
+    display: none;
+  }
+
+  html[data-sidebar="collapsed"] .nav-item,
+  html[data-sidebar="collapsed"] .sidebar-workspace {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html[data-sidebar="collapsed"] .sidebar-nav {
+    overflow: visible;
+  }
+
+  html[data-sidebar="collapsed"] .nav-item:hover > .sidebar-tooltip,
+  html[data-sidebar="collapsed"] .nav-item:focus-visible > .sidebar-tooltip,
+  html[data-sidebar="collapsed"] .sidebar-workspace:hover > .sidebar-tooltip,
+  html[data-sidebar="collapsed"] .sidebar-workspace:focus-visible > .sidebar-tooltip,
+  html[data-sidebar="collapsed"] .sidebar-logo:hover > .sidebar-tooltip,
+  html[data-sidebar="collapsed"] .sidebar-logo:focus-visible > .sidebar-tooltip {
+    display: block;
+  }
+
+  html[data-sidebar="collapsed"] .workspace-popover {
+    top: 0;
+    left: calc(100% + var(--space-2));
+  }
+}
+
+.workspace-popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: var(--z-popover);
+  width: 15rem;
+}

@@ -35,6 +35,7 @@ MIGRATIONS = (
     "0004_relationship_resolution.py",
     "0005_operational_import.py",
     "0006_mapping_assist.py",
+    "0007_relationship_definitions.py",
 )
 
 SHA = "ab" * 32
@@ -309,11 +310,35 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
                 )
             }
         checker.dispose()
-        assert version == "0006_mapping_assist"
+        assert version == "0007_relationship_definitions"
         assert "mapping_assist_runs" in tables
         assert "mapping_assist_suggestions" in tables
+        assert "import_relationship_detections" in tables
+        assert "import_relationship_definitions" in tables
+        assert "uq_import_relationship_definitions_id_workspace" in constraints
+        assert "fk_import_relationship_definitions_parent_workspace" in constraints
         assert "uq_mapping_assist_runs_job_attempt" in constraints
         assert "fk_mapping_assist_suggestions_run_ownership" in constraints
+
+        _alembic(disposable_url, "downgrade", "0006_mapping_assist")
+        checker = create_engine(disposable_url, pool_pre_ping=True, poolclass=NullPool)
+        with checker.connect() as conn:
+            stopped = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+            stopped_tables = {
+                row[0]
+                for row in conn.execute(
+                    text(
+                        "SELECT table_name FROM information_schema.tables "
+                        "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'"
+                    )
+                )
+            }
+        checker.dispose()
+        assert stopped == "0006_mapping_assist"
+        assert "import_relationship_definitions" not in stopped_tables
+        assert "import_relationship_detections" not in stopped_tables
+        assert "mapping_assist_runs" in stopped_tables
+        _alembic(disposable_url, "upgrade", "head")
 
         _alembic(disposable_url, "downgrade", "0005_operational_import")
         checker = create_engine(disposable_url, pool_pre_ping=True, poolclass=NullPool)
@@ -995,3 +1020,507 @@ def _candidate(conn, dataset_id, left_sheet_id, right_sheet_id, left_column, rig
             "right_column": right_column,
         },
     )
+
+
+def test_relationship_definition_constraints_and_deferred_parent_fk():
+    engine = create_engine(get_settings().database_url, pool_pre_ping=True, poolclass=NullPool)
+    try:
+        with engine.connect() as probe:
+            probe.execute(text("SELECT 1"))
+    except OperationalError as exc:
+        engine.dispose()
+        pytest.skip(f"database is not reachable: {exc}")
+
+    schema = "relay_m1_rel_" + uuid.uuid4().hex
+    with engine.begin() as conn:
+        conn.execute(text(f"CREATE SCHEMA {schema}"))
+    try:
+        with engine.connect() as conn:
+            conn.execute(text(f"SET search_path TO {schema}"))
+            conn.commit()
+            with conn.begin():
+                for filename in MIGRATIONS:
+                    _apply(conn, _load(filename).UPGRADE_STATEMENTS)
+            with conn.begin():
+                _assert_relationship_definition_catalog(conn)
+            workspace_id = None
+            job_id = None
+            parent_id = None
+            leg_id = None
+            with conn.begin():
+                workspace_id = _workspace(conn, "Definitions")
+                job_id = _insert_job(conn, workspace_id, "confirmed")
+                _detection(conn, job_id, workspace_id)
+                parent_id = _many_to_many_parent(conn, job_id, workspace_id)
+                leg_id = _junction_leg(conn, job_id, workspace_id, parent_id)
+                _direct_definition(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="hr_request",
+                    source_field="employee_id",
+                    target_entity="employee",
+                    target_field="employee_id",
+                )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _direct_definition(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="employee",
+                            source_field="manager_id",
+                            target_entity="employee",
+                            target_field="employee_id",
+                            confirmed_by="user",
+                        )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _direct_definition(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="employee",
+                            source_field="employee_id",
+                            target_entity="hr_request",
+                            target_field="employee_id",
+                            cardinality="one_to_many",
+                            fk_entity="employee",
+                            fk_field="employee_id",
+                            referenced_entity="hr_request",
+                            referenced_field="employee_id",
+                        )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _junction_leg(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            parent_id,
+                            source_entity="hr_request",
+                            source_field="employee_id",
+                            target_entity="employee",
+                            target_field="employee_id",
+                        )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _many_to_many_parent(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="employee",
+                            source_field="employee_id",
+                            target_entity="expense_claim",
+                            target_field="expense_claim_id",
+                        )
+            with pytest.raises(IntegrityError):
+                with conn.begin():
+                    conn.execute(
+                        text("DELETE FROM import_relationship_definitions WHERE id = :id"),
+                        {"id": parent_id},
+                    )
+            with conn.begin():
+                conn.execute(
+                    text(
+                        "UPDATE import_relationship_definitions "
+                        "SET role = 'direct', parent_definition_id = NULL, prior_direct = NULL "
+                        "WHERE id = :id"
+                    ),
+                    {"id": leg_id},
+                )
+                conn.execute(
+                    text("DELETE FROM import_relationship_definitions WHERE id = :id"),
+                    {"id": parent_id},
+                )
+            released = conn.execute(
+                text(
+                    "SELECT role, parent_definition_id IS NULL FROM import_relationship_definitions "
+                    "WHERE id = :id"
+                ),
+                {"id": leg_id},
+            ).one()
+            conn.commit()
+            assert released == ("direct", True)
+            with conn.begin():
+                conn.execute(
+                    text(
+                        "DELETE FROM import_relationship_definitions "
+                        "WHERE job_id = :job_id"
+                    ),
+                    {"job_id": job_id},
+                )
+            remaining = conn.execute(
+                text(
+                    "SELECT count(*) FROM import_relationship_definitions WHERE job_id = :job_id"
+                ),
+                {"job_id": job_id},
+            ).scalar_one()
+            conn.commit()
+            assert remaining == 0
+            with conn.begin():
+                _detection(conn, job_id, workspace_id, revision=2)
+                _direct_definition(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="invoice",
+                    source_field="client_id",
+                    target_entity="client",
+                    target_field="client_id",
+                    revision=2,
+                )
+                conn.execute(text("DELETE FROM import_jobs WHERE id = :id"), {"id": job_id})
+            definition_count = conn.execute(
+                text(
+                    "SELECT count(*) FROM import_relationship_definitions WHERE job_id = :job_id"
+                ),
+                {"job_id": job_id},
+            ).scalar_one()
+            detection_count = conn.execute(
+                text(
+                    "SELECT count(*) FROM import_relationship_detections WHERE job_id = :job_id"
+                ),
+                {"job_id": job_id},
+            ).scalar_one()
+            conn.commit()
+            assert definition_count == 0
+            assert detection_count == 0
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        engine.dispose()
+
+
+def test_nm_undirected_index_orders_endpoint_pairs():
+    engine = create_engine(get_settings().database_url, pool_pre_ping=True, poolclass=NullPool)
+    try:
+        with engine.connect() as probe:
+            probe.execute(text("SELECT 1"))
+    except OperationalError as exc:
+        engine.dispose()
+        pytest.skip(f"database is not reachable: {exc}")
+
+    schema = "relay_m1_nm_" + uuid.uuid4().hex
+    separator = "\x1f"
+    with engine.begin() as conn:
+        conn.execute(text(f"CREATE SCHEMA {schema}"))
+    try:
+        with engine.connect() as conn:
+            conn.execute(text(f"SET search_path TO {schema}"))
+            conn.commit()
+            with conn.begin():
+                for filename in MIGRATIONS:
+                    _apply(conn, _load(filename).UPGRADE_STATEMENTS)
+                workspace_id = _workspace(conn, "Undirected")
+                job_id = _insert_job(conn, workspace_id, "confirmed")
+                _detection(conn, job_id, workspace_id)
+                _many_to_many_parent(conn, job_id, workspace_id)
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _many_to_many_parent(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="employee",
+                            source_field="employee_id",
+                            target_entity="expense_claim",
+                            target_field="expense_claim_id",
+                        )
+                _many_to_many_parent(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="client",
+                    source_field="client_id",
+                    target_entity="vendor",
+                    target_field="vendor_id",
+                )
+                _many_to_many_parent(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity=f"a{separator}b",
+                    source_field="c",
+                    target_entity="p",
+                    target_field="q",
+                )
+                _many_to_many_parent(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="a",
+                    source_field=f"b{separator}c",
+                    target_entity="p",
+                    target_field="q",
+                )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _many_to_many_parent(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="p",
+                            source_field="q",
+                            target_entity=f"a{separator}b",
+                            target_field="c",
+                        )
+                _many_to_many_parent(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="meeting",
+                    source_field="organizer_employee_id",
+                    target_entity="meeting",
+                    target_field="client_id",
+                )
+                with pytest.raises(IntegrityError):
+                    with conn.begin_nested():
+                        _many_to_many_parent(
+                            conn,
+                            job_id,
+                            workspace_id,
+                            source_entity="meeting",
+                            source_field="client_id",
+                            target_entity="meeting",
+                            target_field="organizer_employee_id",
+                        )
+                _many_to_many_parent(
+                    conn,
+                    job_id,
+                    workspace_id,
+                    source_entity="meeting",
+                    source_field="meeting_id",
+                    target_entity="meeting",
+                    target_field="client_id",
+                )
+            stored = conn.execute(
+                text(
+                    "SELECT count(*) FROM import_relationship_definitions "
+                    "WHERE role = 'many_to_many'"
+                )
+            ).scalar_one()
+            conn.commit()
+            assert stored == 6
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        engine.dispose()
+
+
+def _assert_relationship_definition_catalog(conn) -> None:
+    parent = conn.execute(
+        text(
+            "SELECT confdeltype, condeferrable, condeferred, pg_get_constraintdef(oid) "
+            "FROM pg_constraint WHERE conname = 'fk_import_relationship_definitions_parent_workspace' "
+            "AND connamespace = CAST(current_schema() AS regnamespace)"
+        )
+    ).one()
+    compact = "".join(parent[3].split())
+    assert parent.confdeltype == "a"
+    assert parent.condeferrable is True
+    assert parent.condeferred is True
+    assert "REFERENCESimport_relationship_definitions(id,workspace_id)" in compact
+    assert "ON DELETE CASCADE" not in parent[3]
+    assert "DEFERRABLE INITIALLY DEFERRED" in parent[3]
+    detection = conn.execute(
+        text(
+            "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+            "WHERE conname = 'fk_import_relationship_definitions_detection_revision' "
+            "AND connamespace = CAST(current_schema() AS regnamespace)"
+        )
+    ).scalar_one()
+    assert "REFERENCESimport_relationship_detections(job_id,workspace_id,mapping_revision)" in "".join(
+        detection.split()
+    )
+    for name in (
+        "fk_import_relationship_definitions_job_workspace_import_jobs",
+        "fk_import_relationship_detections_job_workspace_import_jobs",
+    ):
+        definition = conn.execute(
+            text(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE conname = :name AND connamespace = CAST(current_schema() AS regnamespace)"
+            ),
+            {"name": name},
+        ).scalar_one()
+        assert "REFERENCESimport_jobs(id,workspace_id)" in "".join(definition.split())
+    indexes = {
+        row.indexname: row.indexdef
+        for row in conn.execute(
+            text(
+                "SELECT indexname, indexdef FROM pg_indexes "
+                "WHERE schemaname = current_schema() "
+                "AND indexname IN ("
+                "'uq_import_relationship_definitions_fk', "
+                "'uq_import_relationship_definitions_nm_undirected', "
+                "'uq_import_relationship_definitions_id_workspace', "
+                "'uq_import_relationship_detections_job_workspace_revision'"
+                ")"
+            )
+        )
+    }
+    assert "fk_entity IS NOT NULL" in indexes["uq_import_relationship_definitions_fk"]
+    undirected = indexes["uq_import_relationship_definitions_nm_undirected"]
+    assert "LEAST(source_entity, target_entity)" in undirected
+    assert "GREATEST(source_entity, target_entity)" in undirected
+    assert "LEAST(source_field, target_field)" in undirected
+    assert "GREATEST(source_field, target_field)" in undirected
+    assert "CHR(31)" not in undirected
+    assert "many_to_many" in undirected
+
+
+def _detection(conn, job_id: uuid.UUID, workspace_id: uuid.UUID, revision: int = 1) -> uuid.UUID:
+    detection_id = uuid.uuid4()
+    conn.execute(
+        text(
+            "INSERT INTO import_relationship_detections "
+            "(id, job_id, workspace_id, mapping_revision) "
+            "VALUES (:id, :job_id, :workspace_id, :revision)"
+        ),
+        {
+            "id": detection_id,
+            "job_id": job_id,
+            "workspace_id": workspace_id,
+            "revision": revision,
+        },
+    )
+    return detection_id
+
+
+def _many_to_many_parent(
+    conn,
+    job_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    *,
+    source_entity: str = "expense_claim",
+    source_field: str = "expense_claim_id",
+    target_entity: str = "employee",
+    target_field: str = "employee_id",
+    revision: int = 1,
+) -> uuid.UUID:
+    parent_id = uuid.uuid4()
+    conn.execute(
+        text(
+            "INSERT INTO import_relationship_definitions ("
+            "id, job_id, workspace_id, mapping_revision, role, "
+            "source_entity, source_field, target_entity, target_field, cardinality, "
+            "dangling, status, origin, review_required, user_modified, confirmed_by, "
+            "junction_entity"
+            ") VALUES ("
+            ":id, :job_id, :workspace_id, :revision, 'many_to_many', "
+            ":source_entity, :source_field, :target_entity, :target_field, 'many_to_many', "
+            "'warning', 'suggested', 'user', true, true, NULL, 'approval'"
+            ")"
+        ),
+        {
+            "id": parent_id,
+            "job_id": job_id,
+            "workspace_id": workspace_id,
+            "revision": revision,
+            "source_entity": source_entity,
+            "source_field": source_field,
+            "target_entity": target_entity,
+            "target_field": target_field,
+        },
+    )
+    return parent_id
+
+
+def _direct_definition(
+    conn,
+    job_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    *,
+    source_entity: str,
+    source_field: str,
+    target_entity: str,
+    target_field: str,
+    cardinality: str = "many_to_one",
+    fk_entity: str | None = None,
+    fk_field: str | None = None,
+    referenced_entity: str | None = None,
+    referenced_field: str | None = None,
+    confirmed_by: str = "system",
+    revision: int = 1,
+) -> uuid.UUID:
+    definition_id = uuid.uuid4()
+    conn.execute(
+        text(
+            "INSERT INTO import_relationship_definitions ("
+            "id, job_id, workspace_id, mapping_revision, role, "
+            "source_entity, source_field, target_entity, target_field, cardinality, "
+            "fk_entity, fk_field, referenced_entity, referenced_field, "
+            "dangling, status, origin, review_required, user_modified, confirmed_by"
+            ") VALUES ("
+            ":id, :job_id, :workspace_id, :revision, 'direct', "
+            ":source_entity, :source_field, :target_entity, :target_field, :cardinality, "
+            ":fk_entity, :fk_field, :referenced_entity, :referenced_field, "
+            "'error', 'trusted', 'registry', false, false, :confirmed_by"
+            ")"
+        ),
+        {
+            "id": definition_id,
+            "job_id": job_id,
+            "workspace_id": workspace_id,
+            "revision": revision,
+            "source_entity": source_entity,
+            "source_field": source_field,
+            "target_entity": target_entity,
+            "target_field": target_field,
+            "cardinality": cardinality,
+            "fk_entity": fk_entity or source_entity,
+            "fk_field": fk_field or source_field,
+            "referenced_entity": referenced_entity or target_entity,
+            "referenced_field": referenced_field or target_field,
+            "confirmed_by": confirmed_by,
+        },
+    )
+    return definition_id
+
+
+def _junction_leg(
+    conn,
+    job_id: uuid.UUID,
+    workspace_id: uuid.UUID,
+    parent_id: uuid.UUID,
+    *,
+    source_entity: str = "approval",
+    source_field: str = "approver_employee_id",
+    target_entity: str = "employee",
+    target_field: str = "employee_id",
+    revision: int = 1,
+) -> uuid.UUID:
+    leg_id = uuid.uuid4()
+    conn.execute(
+        text(
+            "INSERT INTO import_relationship_definitions ("
+            "id, job_id, workspace_id, mapping_revision, role, "
+            "source_entity, source_field, target_entity, target_field, cardinality, "
+            "fk_entity, fk_field, referenced_entity, referenced_field, "
+            "dangling, status, origin, review_required, user_modified, confirmed_by, "
+            "parent_definition_id, prior_direct"
+            ") VALUES ("
+            ":id, :job_id, :workspace_id, :revision, 'junction_fk', "
+            ":source_entity, :source_field, :target_entity, :target_field, 'many_to_one', "
+            ":source_entity, :source_field, :target_entity, :target_field, "
+            "'error', 'trusted', 'registry', false, false, 'system', "
+            ":parent_id, CAST(:prior_direct AS jsonb)"
+            ")"
+        ),
+        {
+            "id": leg_id,
+            "job_id": job_id,
+            "workspace_id": workspace_id,
+            "revision": revision,
+            "source_entity": source_entity,
+            "source_field": source_field,
+            "target_entity": target_entity,
+            "target_field": target_field,
+            "parent_id": parent_id,
+            "prior_direct": (
+                '{"status": "trusted", "confirmed_by": "system", '
+                '"user_modified": false, "review_required": false}'
+            ),
+        },
+    )
+    return leg_id

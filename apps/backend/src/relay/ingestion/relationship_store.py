@@ -15,12 +15,15 @@ from sqlalchemy.orm import Session, selectinload
 from relay.ingestion.discover import discover_table
 from relay.ingestion.issues import delete_ingestion_issues
 from relay.ingestion.parse import parse_csv_bytes, parse_xlsx_bytes
+from relay.ingestion.relationship_definitions import recompute_relationship_validation
 from relay.ingestion.relationships import resolve_relationships
 from relay.ingestion.storage import sha256_hex
 from relay.models import (
     DatasetSheet,
     ImportIssue,
     ImportJob,
+    ImportRelationshipDefinition,
+    ImportRelationshipDetection,
     MappingProfile,
     RelationshipLink,
     RelationshipResolution,
@@ -38,6 +41,7 @@ from relay.schemas.dataset import DiscoveredSheet, RawTable
 from relay.schemas.relationships import (
     CandidateEvidence,
     ConfirmedField,
+    RelationshipSpec,
     ResolutionResult,
     SourceSheet,
 )
@@ -110,6 +114,7 @@ def resolve_job(
         _mappings(job),
         get_registry(),
         _candidates(job),
+        relationship_specs=_relationship_specs(session, job),
     )
     session.refresh(job)
     if job.mapping_revision != revision:
@@ -373,3 +378,94 @@ def _view(job: ImportJob, schema_version: str, result: ResolutionResult) -> Reso
 
 def _text(value: object) -> str:
     return value.value if hasattr(value, "value") else str(value)
+
+
+def _relationship_specs(session: Session, job: ImportJob) -> tuple[RelationshipSpec, ...] | None:
+    """Registry walk when this revision was never detected. Otherwise the saved definitions."""
+
+    detected = session.scalar(
+        select(ImportRelationshipDetection.id).where(
+            ImportRelationshipDetection.job_id == job.id,
+            ImportRelationshipDetection.workspace_id == job.workspace_id,
+            ImportRelationshipDetection.mapping_revision == job.mapping_revision,
+        )
+    )
+    if detected is None:
+        return None
+    recompute_relationship_validation(session, job)
+    rows = list(
+        session.scalars(
+            select(ImportRelationshipDefinition).where(
+                ImportRelationshipDefinition.job_id == job.id,
+                ImportRelationshipDefinition.workspace_id == job.workspace_id,
+                ImportRelationshipDefinition.mapping_revision == job.mapping_revision,
+            )
+        ).all()
+    )
+    _require_resolvable_definitions(rows)
+    return _specs_for_definitions(rows)
+
+
+def _require_resolvable_definitions(rows: list[ImportRelationshipDefinition]) -> None:
+    for row in rows:
+        if _text(row.status) == "suggested":
+            raise ResolutionError(
+                "relationships_need_review",
+                "Review suggested relationships before resolving this import.",
+            )
+    for row in rows:
+        status = _text(row.status)
+        role = _text(row.role)
+        if status in {"trusted", "approved"} and not _validation_valid(row):
+            raise ResolutionError(
+                "relationship_invalid",
+                "A confirmed relationship is invalid and blocks resolution.",
+            )
+        if status == "rejected" and role == "direct" and not _validation_valid(row):
+            raise ResolutionError(
+                "relationship_invalid",
+                "A required relationship was rejected and blocks resolution.",
+            )
+
+
+def _specs_for_definitions(rows: list[ImportRelationshipDefinition]) -> tuple[RelationshipSpec, ...]:
+    by_id = {row.id: row for row in rows}
+    specs: list[RelationshipSpec] = []
+    for row in rows:
+        role = _text(row.role)
+        status = _text(row.status)
+        if role == "direct" and status in {"trusted", "approved"} and _validation_valid(row):
+            spec = _spec_from_definition(row)
+            if spec is not None:
+                specs.append(spec)
+            continue
+        if role != "junction_fk" or row.parent_definition_id is None:
+            continue
+        parent = by_id.get(row.parent_definition_id)
+        if parent is None or _text(parent.status) != "approved":
+            continue
+        if not _validation_valid(parent) or not _validation_valid(row):
+            continue
+        spec = _spec_from_definition(row)
+        if spec is not None:
+            specs.append(spec)
+    return tuple(specs)
+
+
+def _spec_from_definition(row: ImportRelationshipDefinition) -> RelationshipSpec | None:
+    if not row.fk_entity or not row.fk_field or not row.referenced_entity or not row.referenced_field:
+        return None
+    return RelationshipSpec(
+        fk_entity=row.fk_entity,
+        fk_field=row.fk_field,
+        referenced_entity=row.referenced_entity,
+        referenced_field=row.referenced_field,
+        cardinality=_text(row.cardinality),
+        dangling=_text(row.dangling),
+        definition_id=row.id,
+    )
+
+
+def _validation_valid(row: ImportRelationshipDefinition) -> bool:
+    document = row.validation if isinstance(row.validation, dict) else {}
+    return document.get("valid") is True

@@ -23,6 +23,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    literal_column,
     func,
     text,
 )
@@ -42,6 +43,12 @@ from relay.models.enums import (
     MappingProfileStatus,
     PreviewAction,
     ProvenanceAction,
+    RelationshipCardinality,
+    RelationshipConfirmation,
+    RelationshipDangling,
+    RelationshipDefinitionOrigin,
+    RelationshipDefinitionRole,
+    RelationshipDefinitionStatus,
     ResolutionScope,
     RowOutcome,
     value_enum,
@@ -270,6 +277,18 @@ class ImportJob(Base):
         back_populates="job",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+    relationship_detections: Mapped[list["ImportRelationshipDetection"]] = relationship(
+        back_populates="job",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    relationship_definitions: Mapped[list["ImportRelationshipDefinition"]] = relationship(
+        back_populates="job",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        foreign_keys="ImportRelationshipDefinition.job_id",
+        overlaps="definitions,detection",
     )
 
 
@@ -1051,3 +1070,289 @@ class MappingAssistSuggestion(Base):
     alternatives: Mapped[list] = mapped_column(JSONB)
     conflicts_with: Mapped[list | None] = mapped_column(JSONB)
     column_context_sha256: Mapped[str] = mapped_column(String(64))
+
+
+_NM_LOW_ENTITY = literal_column("LEAST(source_entity, target_entity)")
+_NM_LOW_FIELD = literal_column(
+    "(CASE "
+    "WHEN source_entity < target_entity THEN source_field "
+    "WHEN target_entity < source_entity THEN target_field "
+    "ELSE LEAST(source_field, target_field) "
+    "END)"
+)
+_NM_HIGH_ENTITY = literal_column("GREATEST(source_entity, target_entity)")
+_NM_HIGH_FIELD = literal_column(
+    "(CASE "
+    "WHEN source_entity > target_entity THEN source_field "
+    "WHEN target_entity > source_entity THEN target_field "
+    "ELSE GREATEST(source_field, target_field) "
+    "END)"
+)
+
+
+class ImportRelationshipDetection(Base):
+    """One explicit detection pass for a confirmed mapping revision."""
+
+    __tablename__ = "import_relationship_detections"
+    __table_args__ = (
+        UniqueConstraint(
+            "job_id",
+            "mapping_revision",
+            name="uq_import_relationship_detections_job_revision",
+        ),
+        UniqueConstraint(
+            "job_id",
+            "workspace_id",
+            "mapping_revision",
+            name="uq_import_relationship_detections_job_workspace_revision",
+        ),
+        CheckConstraint("mapping_revision >= 1", name="mapping_revision_positive"),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_import_relationship_detections_job_workspace_import_jobs",
+            ondelete="CASCADE",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    mapping_revision: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    job: Mapped[ImportJob] = relationship(back_populates="relationship_detections")
+    definitions: Mapped[list["ImportRelationshipDefinition"]] = relationship(
+        back_populates="detection",
+        passive_deletes=True,
+        overlaps="job,relationship_definitions",
+    )
+
+
+class ImportRelationshipDefinition(Base):
+    """One persisted relationship arrow for a mapping revision.
+
+    A foreign-key identity is stored once. An N:M parent adopts that row
+    instead of inserting a second copy. ``fk_entity`` matching the parent's
+    ``junction_entity`` is a service rule: a check constraint cannot see the
+    parent row.
+    """
+
+    __tablename__ = "import_relationship_definitions"
+    __table_args__ = (
+        UniqueConstraint(
+            "id",
+            "workspace_id",
+            name="uq_import_relationship_definitions_id_workspace",
+        ),
+        CheckConstraint("mapping_revision >= 1", name="mapping_revision_positive"),
+        CheckConstraint(_in("role", RelationshipDefinitionRole), name="role"),
+        CheckConstraint(_in("cardinality", RelationshipCardinality), name="cardinality"),
+        CheckConstraint(_in("status", RelationshipDefinitionStatus), name="status"),
+        CheckConstraint(_in("origin", RelationshipDefinitionOrigin), name="origin"),
+        CheckConstraint(_in("dangling", RelationshipDangling), name="dangling"),
+        CheckConstraint(
+            "confirmed_by IS NULL OR " + _in("confirmed_by", RelationshipConfirmation),
+            name="confirmed_by",
+        ),
+        CheckConstraint("length(btrim(source_entity)) > 0", name="source_entity_present"),
+        CheckConstraint("length(btrim(source_field)) > 0", name="source_field_present"),
+        CheckConstraint("length(btrim(target_entity)) > 0", name="target_entity_present"),
+        CheckConstraint("length(btrim(target_field)) > 0", name="target_field_present"),
+        CheckConstraint(
+            "(status = 'suggested') = review_required",
+            name="review_matches_status",
+        ),
+        CheckConstraint(
+            "status <> 'trusted' OR ("
+            "origin = 'registry' AND confirmed_by = 'system' "
+            "AND user_modified = false AND review_required = false"
+            ")",
+            name="trusted",
+        ),
+        CheckConstraint(
+            "status NOT IN ('approved', 'rejected') OR confirmed_by = 'user'",
+            name="human_decision",
+        ),
+        CheckConstraint(
+            "status <> 'suggested' OR (confirmed_by IS NULL AND review_required = true)",
+            name="suggested",
+        ),
+        CheckConstraint(
+            "role <> 'direct' OR ("
+            "parent_definition_id IS NULL AND prior_direct IS NULL "
+            "AND junction_entity IS NULL "
+            "AND cardinality IN ('one_to_one', 'many_to_one', 'one_to_many')"
+            ")",
+            name="direct_role",
+        ),
+        CheckConstraint(
+            "role <> 'many_to_many' OR ("
+            "cardinality = 'many_to_many' AND junction_entity IS NOT NULL "
+            "AND length(btrim(junction_entity)) > 0 "
+            "AND parent_definition_id IS NULL AND prior_direct IS NULL "
+            "AND origin = 'user' AND status <> 'trusted' "
+            "AND fk_entity IS NULL AND fk_field IS NULL "
+            "AND referenced_entity IS NULL AND referenced_field IS NULL"
+            ")",
+            name="many_to_many_role",
+        ),
+        CheckConstraint(
+            "role <> 'junction_fk' OR ("
+            "cardinality = 'many_to_one' AND parent_definition_id IS NOT NULL "
+            "AND prior_direct IS NOT NULL AND junction_entity IS NULL "
+            "AND status IN ('trusted', 'approved') "
+            "AND fk_entity IS NOT NULL AND fk_field IS NOT NULL "
+            "AND referenced_entity IS NOT NULL AND referenced_field IS NOT NULL"
+            ")",
+            name="junction_fk_role",
+        ),
+        CheckConstraint(
+            "("
+            "cardinality IN ('many_to_one', 'one_to_one') "
+            "AND fk_entity = source_entity AND fk_field = source_field "
+            "AND referenced_entity = target_entity AND referenced_field = target_field"
+            ") OR ("
+            "cardinality = 'one_to_many' "
+            "AND fk_entity = target_entity AND fk_field = target_field "
+            "AND referenced_entity = source_entity AND referenced_field = source_field"
+            ") OR ("
+            "cardinality = 'many_to_many' "
+            "AND fk_entity IS NULL AND fk_field IS NULL "
+            "AND referenced_entity IS NULL AND referenced_field IS NULL"
+            ")",
+            name="fk_direction",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id"],
+            ["import_jobs.id", "import_jobs.workspace_id"],
+            name="fk_import_relationship_definitions_job_workspace_import_jobs",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["job_id", "workspace_id", "mapping_revision"],
+            [
+                "import_relationship_detections.job_id",
+                "import_relationship_detections.workspace_id",
+                "import_relationship_detections.mapping_revision",
+            ],
+            name="fk_import_relationship_definitions_detection_revision",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["parent_definition_id", "workspace_id"],
+            [
+                "import_relationship_definitions.id",
+                "import_relationship_definitions.workspace_id",
+            ],
+            name="fk_import_relationship_definitions_parent_workspace",
+            ondelete="NO ACTION",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        Index(
+            "uq_import_relationship_definitions_fk",
+            "job_id",
+            "mapping_revision",
+            "fk_entity",
+            "fk_field",
+            "referenced_entity",
+            "referenced_field",
+            unique=True,
+            postgresql_where=text("fk_entity IS NOT NULL"),
+        ),
+        Index(
+            "uq_import_relationship_definitions_nm_undirected",
+            "job_id",
+            "mapping_revision",
+            "junction_entity",
+            _NM_LOW_ENTITY,
+            _NM_LOW_FIELD,
+            _NM_HIGH_ENTITY,
+            _NM_HIGH_FIELD,
+            unique=True,
+            postgresql_where=text("role = 'many_to_many'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    job_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    mapping_revision: Mapped[int] = mapped_column(Integer)
+    role: Mapped[RelationshipDefinitionRole] = mapped_column(
+        value_enum(RelationshipDefinitionRole, "relationship_definition_role")
+    )
+    source_entity: Mapped[str] = mapped_column(String(64))
+    source_field: Mapped[str] = mapped_column(String(64))
+    target_entity: Mapped[str] = mapped_column(String(64))
+    target_field: Mapped[str] = mapped_column(String(64))
+    cardinality: Mapped[RelationshipCardinality] = mapped_column(
+        value_enum(RelationshipCardinality, "relationship_cardinality")
+    )
+    fk_entity: Mapped[str | None] = mapped_column(String(64))
+    fk_field: Mapped[str | None] = mapped_column(String(64))
+    referenced_entity: Mapped[str | None] = mapped_column(String(64))
+    referenced_field: Mapped[str | None] = mapped_column(String(64))
+    dangling: Mapped[RelationshipDangling] = mapped_column(
+        value_enum(RelationshipDangling, "relationship_dangling")
+    )
+    status: Mapped[RelationshipDefinitionStatus] = mapped_column(
+        value_enum(RelationshipDefinitionStatus, "relationship_definition_status")
+    )
+    origin: Mapped[RelationshipDefinitionOrigin] = mapped_column(
+        value_enum(RelationshipDefinitionOrigin, "relationship_definition_origin")
+    )
+    review_required: Mapped[bool] = mapped_column(Boolean)
+    user_modified: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    confirmed_by: Mapped[RelationshipConfirmation | None] = mapped_column(
+        value_enum(RelationshipConfirmation, "relationship_confirmation"),
+        nullable=True,
+    )
+    junction_entity: Mapped[str | None] = mapped_column(String(64))
+    parent_definition_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # Python None is SQL NULL. JSON null would fail the direct-role IS NULL check.
+    prior_direct: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    evidence: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        server_default=text("'{}'::jsonb"),
+    )
+    validation: Mapped[dict] = mapped_column(
+        JSONB,
+        nullable=False,
+        server_default=text("""'{"valid": true, "issues": []}'::jsonb"""),
+    )
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    job: Mapped[ImportJob] = relationship(
+        back_populates="relationship_definitions",
+        foreign_keys=[job_id],
+        overlaps="definitions,detection",
+    )
+    detection: Mapped[ImportRelationshipDetection] = relationship(
+        back_populates="definitions",
+        foreign_keys=[job_id, workspace_id, mapping_revision],
+        overlaps="job,relationship_definitions",
+    )
+    parent: Mapped["ImportRelationshipDefinition | None"] = relationship(
+        remote_side="ImportRelationshipDefinition.id",
+        back_populates="legs",
+        foreign_keys=[parent_definition_id],
+    )
+    legs: Mapped[list["ImportRelationshipDefinition"]] = relationship(
+        back_populates="parent",
+        foreign_keys=[parent_definition_id],
+        passive_deletes=True,
+    )

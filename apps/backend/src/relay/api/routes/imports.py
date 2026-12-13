@@ -8,7 +8,7 @@ committed import summaries. Mapping assistance is a separate explicit route.
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Form, Query, Response, UploadFile
 from pydantic import BeforeValidator
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -30,10 +30,24 @@ from relay.ingestion.commit import CommitError, commit_preview, load_commit
 from relay.ingestion.confirmation import (
     ConfirmationError,
     MappingDecision,
+    apply_saved_profile,
     confirm_mappings,
     list_suggestions,
 )
 from relay.ingestion.preview_store import PreviewError, generate_preview, get_preview
+from relay.ingestion.relationship_definitions import (
+    DefinitionDocument,
+    DefinitionListDocument,
+    DefinitionWrite,
+    RelationshipDefinitionError,
+    RelationshipDetectionError,
+    create_relationship_definition,
+    delete_relationship_definition,
+    detect_relationship_definitions,
+    list_relationship_definitions,
+    update_relationship_definition,
+    validate_relationship_definitions,
+)
 from relay.ingestion.relationship_store import ResolutionError, load_resolution, resolve_job
 from relay.ingestion.storage import StorageError, configured_temp_root
 from relay.ingestion.uploads import accept_upload
@@ -63,10 +77,16 @@ from relay.schemas.http import (
     MappingAssistLatestAttemptView,
     MappingAssistSuggestionView,
     MappingAssistView,
+    ApplyMappingProfileBody,
     MappingConfirmationBody,
     MappingConfirmedView,
+    RelationshipDefinitionCreateBody,
+    RelationshipDefinitionListView,
+    RelationshipDefinitionPatchBody,
+    RelationshipDefinitionView,
     RelationshipLinkListView,
     RelationshipLinkView,
+    RelationshipRevisionBody,
     RelationshipSummaryView,
     SheetListView,
     SheetSuggestionsView,
@@ -208,6 +228,24 @@ def put_import_mappings(
         )
     except ConfirmationError as exc:
         raise _confirmation_error(exc) from exc
+    return _confirmed_view(confirmed)
+
+
+@router.post("/imports/{job_id}/mapping-profile", response_model=MappingConfirmedView)
+def apply_import_mapping_profile(
+    job_id: UUID,
+    body: ApplyMappingProfileBody,
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> MappingConfirmedView:
+    try:
+        confirmed = apply_saved_profile(session, context.workspace_id, job_id, body.profile_id)
+    except ConfirmationError as exc:
+        raise _confirmation_error(exc) from exc
+    return _confirmed_view(confirmed)
+
+
+def _confirmed_view(confirmed) -> MappingConfirmedView:
     return MappingConfirmedView(
         job_id=confirmed.job_id,
         status=confirmed.status,
@@ -256,6 +294,148 @@ def get_import_sheets(
     return SheetListView(
         job_id=job.id,
         sheets=stored_sheets(list(dataset.sheets), path),
+    )
+
+
+@router.post(
+    "/imports/{job_id}/relationship-definitions/detect",
+    response_model=RelationshipDefinitionListView,
+)
+def post_relationship_definitions_detect(
+    job_id: UUID,
+    body: RelationshipRevisionBody | None = Body(default=None),
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> RelationshipDefinitionListView:
+    revision = None if body is None else body.mapping_revision
+    try:
+        listed = detect_relationship_definitions(
+            session,
+            context.workspace_id,
+            job_id,
+            mapping_revision=revision,
+        )
+    except (RelationshipDefinitionError, RelationshipDetectionError) as exc:
+        raise _definition_error(exc) from exc
+    return _definition_list(listed)
+
+
+@router.post(
+    "/imports/{job_id}/relationship-definitions/validate",
+    response_model=RelationshipDefinitionListView,
+)
+def post_relationship_definitions_validate(
+    job_id: UUID,
+    body: RelationshipRevisionBody | None = Body(default=None),
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> RelationshipDefinitionListView:
+    revision = None if body is None else body.mapping_revision
+    try:
+        listed = validate_relationship_definitions(
+            session,
+            context.workspace_id,
+            job_id,
+            mapping_revision=revision,
+        )
+    except (RelationshipDefinitionError, RelationshipDetectionError) as exc:
+        raise _definition_error(exc) from exc
+    return _definition_list(listed)
+
+
+@router.get(
+    "/imports/{job_id}/relationship-definitions",
+    response_model=RelationshipDefinitionListView,
+)
+def get_relationship_definitions(
+    job_id: UUID,
+    status: str | None = None,
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> RelationshipDefinitionListView:
+    try:
+        listed = list_relationship_definitions(
+            session,
+            context.workspace_id,
+            job_id,
+            status=status,
+        )
+    except RelationshipDefinitionError as exc:
+        raise _definition_error(exc) from exc
+    return _definition_list(listed)
+
+
+@router.post(
+    "/imports/{job_id}/relationship-definitions",
+    response_model=RelationshipDefinitionView,
+)
+def post_relationship_definition(
+    job_id: UUID,
+    body: RelationshipDefinitionCreateBody,
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> RelationshipDefinitionView:
+    try:
+        document = create_relationship_definition(
+            session,
+            context.workspace_id,
+            job_id,
+            _write_from_create(body),
+        )
+    except (RelationshipDefinitionError, RelationshipDetectionError) as exc:
+        raise _definition_error(exc) from exc
+    return _definition_view(document)
+
+
+@router.patch(
+    "/imports/{job_id}/relationship-definitions/{definition_id}",
+    response_model=RelationshipDefinitionView,
+)
+def patch_relationship_definition(
+    job_id: UUID,
+    definition_id: UUID,
+    body: RelationshipDefinitionPatchBody,
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> RelationshipDefinitionView:
+    try:
+        document = update_relationship_definition(
+            session,
+            context.workspace_id,
+            job_id,
+            definition_id,
+            _write_from_patch(body),
+        )
+    except (RelationshipDefinitionError, RelationshipDetectionError) as exc:
+        raise _definition_error(exc) from exc
+    return _definition_view(document)
+
+
+@router.delete("/imports/{job_id}/relationship-definitions/{definition_id}")
+def delete_relationship_definition_route(
+    job_id: UUID,
+    definition_id: UUID,
+    body: RelationshipRevisionBody | None = Body(default=None),
+    context: WorkspaceContext = Depends(require_workspace),
+    session: Session = Depends(get_session),
+) -> Response:
+    revision = None if body is None else body.mapping_revision
+    try:
+        outcome = delete_relationship_definition(
+            session,
+            context.workspace_id,
+            job_id,
+            definition_id,
+            mapping_revision=revision,
+        )
+    except (RelationshipDefinitionError, RelationshipDetectionError) as exc:
+        raise _definition_error(exc) from exc
+    if outcome.deleted or outcome.document is None:
+        return Response(status_code=204)
+    return Response(
+        content=_definition_view(outcome.document).model_dump_json(),
+        status_code=200,
+        media_type="application/json",
     )
 
 
@@ -581,6 +761,76 @@ def _schema_version(session: Session, row) -> str:
 
 def _resolution_error(error: ResolutionError) -> APIError:
     return APIError(error.status_code, error.code, error.message)
+
+
+def _definition_error(error: RelationshipDefinitionError | RelationshipDetectionError) -> APIError:
+    return APIError(error.status_code, error.code, error.message)
+
+
+def _write_from_create(body: RelationshipDefinitionCreateBody) -> DefinitionWrite:
+    return DefinitionWrite(
+        mapping_revision=body.mapping_revision,
+        source_entity=body.source_entity,
+        source_field=body.source_field,
+        target_entity=body.target_entity,
+        target_field=body.target_field,
+        cardinality=body.cardinality,
+        junction_entity=body.junction_entity,
+        present=frozenset(body.model_fields_set),
+    )
+
+
+def _write_from_patch(body: RelationshipDefinitionPatchBody) -> DefinitionWrite:
+    return DefinitionWrite(
+        mapping_revision=body.mapping_revision,
+        source_entity=body.source_entity,
+        source_field=body.source_field,
+        target_entity=body.target_entity,
+        target_field=body.target_field,
+        cardinality=body.cardinality,
+        status=body.status,
+        junction_entity=body.junction_entity,
+        present=frozenset(body.model_fields_set),
+    )
+
+
+def _definition_list(listed: DefinitionListDocument) -> RelationshipDefinitionListView:
+    return RelationshipDefinitionListView(
+        job_id=listed.job_id,
+        mapping_revision=listed.mapping_revision,
+        schema_version=listed.schema_version,
+        entity_order=list(listed.entity_order),
+        detected=listed.detected,
+        definitions=[_definition_view(document) for document in listed.definitions],
+    )
+
+
+def _definition_view(document: DefinitionDocument) -> RelationshipDefinitionView:
+    row = document.row
+    return RelationshipDefinitionView(
+        id=row.id,
+        role=_text(row.role),
+        source_entity=row.source_entity,
+        source_field=row.source_field,
+        target_entity=row.target_entity,
+        target_field=row.target_field,
+        cardinality=_text(row.cardinality),
+        fk_entity=row.fk_entity,
+        fk_field=row.fk_field,
+        referenced_entity=row.referenced_entity,
+        referenced_field=row.referenced_field,
+        dangling=_text(row.dangling),
+        status=_text(row.status),
+        origin=_text(row.origin),
+        review_required=row.review_required,
+        user_modified=row.user_modified,
+        confirmed_by=None if row.confirmed_by is None else _text(row.confirmed_by),
+        junction_entity=row.junction_entity,
+        parent_definition_id=row.parent_definition_id,
+        leg_definition_ids=list(document.leg_definition_ids),
+        evidence=dict(row.evidence or {}),
+        validation=dict(row.validation or {}),
+    )
 
 
 def _job_or_404(session: Session, workspace_id: UUID, job_id: UUID) -> ImportJob:

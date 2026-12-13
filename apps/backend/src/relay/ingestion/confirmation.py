@@ -27,6 +27,8 @@ from relay.models import (
     FieldMapping,
     ImportJob,
     ImportPreview,
+    ImportRelationshipDefinition,
+    ImportRelationshipDetection,
     MappingProfile,
     RelationshipResolution,
     SchemaVersion,
@@ -163,6 +165,14 @@ def confirm_mappings(
     delete_ingestion_issues(session, job.id)
     session.execute(delete(ImportPreview).where(ImportPreview.job_id == job.id))
     session.execute(delete(RelationshipResolution).where(RelationshipResolution.job_id == job.id))
+    # The revision is discarded, so parents and adopted legs are deleted together.
+    # prior_direct is not restored onto a new mapping revision.
+    session.execute(
+        delete(ImportRelationshipDefinition).where(ImportRelationshipDefinition.job_id == job.id)
+    )
+    session.execute(
+        delete(ImportRelationshipDetection).where(ImportRelationshipDetection.job_id == job.id)
+    )
     _flush(session)
     stored = tuple(_record(mapping) for mapping in draft.field_mappings)
     return ConfirmedMappings(
@@ -173,6 +183,54 @@ def confirm_mappings(
         allow_partial=job.allow_partial,
         mappings=stored,
     )
+
+
+def apply_saved_profile(
+    session: Session,
+    workspace_id: UUID,
+    job_id: UUID,
+    profile_id: UUID,
+) -> ConfirmedMappings:
+    """Confirm a job from a saved profile when the file still matches that profile."""
+
+    job = _load_job(session, job_id, lock=False)
+    _require_job(job, workspace_id)
+    profile = session.scalars(
+        select(MappingProfile)
+        .where(MappingProfile.id == profile_id)
+        .options(selectinload(MappingProfile.field_mappings))
+    ).one_or_none()
+    if (
+        profile is None
+        or profile.workspace_id != workspace_id
+        or _text(profile.status) != MappingProfileStatus.ACTIVE.value
+    ):
+        raise ConfirmationError("profile_not_found", "Mapping profile does not exist.", 404)
+    sheets = _sheets(job)
+    if profile.structural_fingerprint != _fingerprint(sheets):
+        raise ConfirmationError(
+            "profile_mismatch",
+            "This profile does not match the shape of this file.",
+            409,
+        )
+    from relay.ingestion.drift import compare_structure
+
+    if not isinstance(profile.structure, dict) or compare_structure(profile.structure, _structure(sheets)):
+        raise ConfirmationError(
+            "profile_drift",
+            "This file changed since the profile was saved.",
+            409,
+        )
+    decisions = tuple(
+        MappingDecision(
+            sheet_name=mapping.sheet_name,
+            source_field=mapping.source_field,
+            disposition=_text(mapping.disposition),
+            canonical_field=mapping.canonical_field if _text(mapping.disposition) == "map" else None,
+        )
+        for mapping in profile.field_mappings
+    )
+    return confirm_mappings(session, workspace_id, job_id, decisions, allow_partial=False)
 
 
 def save_mapping_profile(

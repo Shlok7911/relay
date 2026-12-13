@@ -105,6 +105,7 @@ def build_preview(
     *,
     entity_cycles: Sequence[Sequence[str]] = (),
     blocked_entities: Sequence[str] = (),
+    omitted_optional_fields: frozenset[tuple[str, str]] = frozenset(),
 ) -> PreviewPlan:
     """Project source rows into canonical records for the current snapshot."""
 
@@ -164,6 +165,7 @@ def build_preview(
                 custom,
                 link_index,
                 present.get(entity.key, set()),
+                omitted_optional_fields,
             )
         )
     _propagate_parents(drafts, relationship_errors)
@@ -223,6 +225,7 @@ def _draft_rows(
     custom: tuple[MappedColumn, ...],
     links: dict[tuple[str, int, str], ResolvedLink],
     existing: set[str],
+    omitted_optional_fields: frozenset[tuple[str, str]] = frozenset(),
 ) -> list[_Draft]:
     by_name = {field.name: field for field in entity.fields}
     ordinals = {name: index for index, name in enumerate(sheet.headers)}
@@ -249,6 +252,7 @@ def _draft_rows(
                     raw,
                     formula,
                     links.get((sheet.name, source_row, field.name)),
+                    omitted=(entity.key, field.name) in omitted_optional_fields,
                 )
                 issues.extend(ref_issues)
                 if parent is not None:
@@ -338,7 +342,27 @@ def _reference(
     raw: str,
     formula: bool,
     link: ResolvedLink | None,
+    *,
+    omitted: bool = False,
 ) -> tuple[str | None, list[PreviewIssue], tuple[str, int, str, str | None] | None]:
+    if link is None and omitted and not field.required:
+        message = f"{field.name} is omitted from this import."
+        if formula:
+            message = f"{message}{_FORMULA_NOTE}"
+        return (
+            None,
+            [
+                PreviewIssue(
+                    severity="warning",
+                    code="relationship_omitted",
+                    message=message,
+                    sheet_name=sheet_name,
+                    source_row=source_row,
+                    field_name=field.name,
+                )
+            ],
+            None,
+        )
     if link is None:
         return (
             None,
@@ -383,7 +407,8 @@ def _propagate_parents(
     rejected = {
         (draft.sheet_name, draft.source_row)
         for draft in drafts
-        if draft.issues or relationship_errors.get((draft.sheet_name, draft.source_row))
+        if any(issue.severity == "error" for issue in draft.issues)
+        or relationship_errors.get((draft.sheet_name, draft.source_row))
     }
     changed = True
     while changed:
@@ -425,8 +450,8 @@ def _finish_row(
     relationship_warnings: dict[tuple[str, int], list[ResolvedIssue]],
 ) -> PreviewRow:
     key = (draft.sheet_name, draft.source_row)
-    errors = bool(draft.issues) or bool(relationship_errors.get(key))
-    warnings = bool(relationship_warnings.get(key))
+    errors = any(issue.severity == "error" for issue in draft.issues) or bool(relationship_errors.get(key))
+    warnings = any(issue.severity == "warning" for issue in draft.issues) or bool(relationship_warnings.get(key))
     if errors:
         action, outcome = "reject", "error"
     elif warnings:
