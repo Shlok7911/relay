@@ -1,0 +1,15 @@
+risk_id,risk_category,description,likelihood,impact,severity,owner,mitigation_plan,status,review_date
+R001,Financial,FX movement may raise supplier cost,Medium,High,High,CFO,Quarterly FX sensitivity and exposure review,Open,2026-12-31
+R002,Vendor,Primary cloud region concentration,Medium,High,High,CTO,Test secondary-provider recovery environment,In progress,2026-12-31
+R003,Procurement,Purchase requests raised after services commence,High,Medium,High,COO,Block invoices without PO except approved emergency,In progress,2026-12-31
+R004,Cybersecurity,Privileged access review evidence incomplete,Medium,High,High,CTO,Quarterly access recertification,Open,2026-12-31
+R005,Operational,Singapore fit-out defects may create remediation cost,Low,Medium,Medium,COO,Close snag list before final acceptance,Monitoring,2026-12-31
+R006,Contractual,Auto-renewal notice date may be missed,Medium,High,High,CFO,120/90/60-day renewal alerts,In progress,2026-12-31
+R007,Continuity,Regional connectivity outage may disrupt support,Medium,High,High,COO,Dual-carrier failover and annual exercise,Open,2026-12-31
+R008,Compliance,Vendor data processing schedules not refreshed,Medium,High,High,General Counsel,Annual privacy review for risk-tiered suppliers,In progress,2026-12-31
+R009,People,Critical engineering roles remain open,High,Medium,High,CPO,Quarterly workforce plan,Open,2026-12-31
+R010,Project,Customer Insight Workspace data model dependency,High,Medium,High,CPO,Architecture decision log and rebaseline,In progress,2026-12-31
+R011,Financial,Campaign attribution may overstate incremental revenue,Medium,Medium,Medium,CRO,Holdout tests and finance review,Monitoring,2026-12-31
+R012,Vendor,APAC logistics SLA performance concern,Medium,Medium,Medium,COO,Monthly service review and corrective plan,Open,2026-12-31
+R013,Procurement,Potential duplicate invoices in AP queue,Medium,Medium,Medium,Controller,"Duplicate check on supplier, amount and date",In progress,2026-12-31
+R014,Operational,Manual intercompany close reconciliations,High,Medium,High,Controller,Automate matching and enforce close calendar,Open,2026-12-31

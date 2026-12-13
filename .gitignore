@@ -11,4 +11,5 @@ dist/
 build/
 .coverage
 htmlcov/
+eval-reports/
 relay_ingestion_foundation_345e271e.plan.md

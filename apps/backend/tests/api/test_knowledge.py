@@ -157,6 +157,7 @@ def test_another_workspace_cannot_list_read_delete_or_retrieve(client, monkeypat
 
 
 def test_a_missing_provider_key_is_reported_and_stores_nothing(client, monkeypatch):
+    monkeypatch.setenv("RAG_EMBEDDING_PROVIDER", "openai")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     get_settings.cache_clear()
     owner = _workspace(client, "Unconfigured")
@@ -196,6 +197,16 @@ def test_questions_cannot_choose_a_workspace(client):
         "/api/v1/assistant/questions",
         headers=_headers(owner),
         json={"question": "Hello", "workspace_id": str(uuid4())},
+    )
+    assert rejected.status_code == 422
+
+
+def test_questions_cannot_enable_retrieval_debug_from_the_browser(client):
+    owner = _workspace(client, "Debug Scope")
+    rejected = client.post(
+        "/api/v1/assistant/questions",
+        headers=_headers(owner),
+        json={"question": "Hello", "rag_debug_retrieval": True, "debug": True},
     )
     assert rejected.status_code == 422
 

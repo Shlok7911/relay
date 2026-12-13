@@ -12,9 +12,11 @@ from relay.core.config import Settings, get_settings
 from relay.core.logging import get_logger
 from relay.ingestion.storage import configured_temp_root
 from relay.knowledge.chunk import chunk_blocks
-from relay.knowledge.embeddings import EmbeddingProvider, build_embedding_provider, require_dimensions
+from relay.knowledge.embeddings import EmbeddingProvider, build_embedding_provider
 from relay.knowledge.errors import KnowledgeConfigError, KnowledgeError
+from relay.knowledge.spaces import assert_can_write, record_space, space_of, write_vector
 from relay.knowledge.extract import extract_blocks
+from relay.knowledge.fields import labels_from_text
 from relay.knowledge.files import (
     content_type_for,
     remove_document_files,
@@ -41,6 +43,8 @@ def ingest_document(
     suffix = validate_document(filename, data, max_bytes=active.upload_max_bytes)
     _ensure_chunk_settings(active)
     provider = embedder if embedder is not None else build_embedding_provider(active)
+    space = space_of(provider)
+    assert_can_write(session, workspace_id, space)
     root = temp_root if temp_root is not None else configured_temp_root()
     document = Document(
         workspace_id=workspace_id,
@@ -56,6 +60,7 @@ def ingest_document(
     try:
         store_document_bytes(root, workspace_id, document.id, suffix, data)
         blocks = extract_blocks(suffix, data)
+        version, effective = labels_from_text("\n".join(block.text for block in blocks))
         drafts = chunk_blocks(
             blocks,
             chunk_size=active.rag_chunk_size,
@@ -66,18 +71,28 @@ def ingest_document(
         vectors = provider.embed_documents([draft.content for draft in drafts])
         if len(vectors) != len(drafts):
             raise KnowledgeError("embedding_unavailable", "The embedding provider returned an incomplete response.")
+        stored: list[DocumentChunk] = []
         for draft, vector in zip(drafts, vectors, strict=True):
-            values = require_dimensions(vector)
-            session.add(
-                DocumentChunk(
-                    workspace_id=workspace_id,
-                    document_id=document.id,
-                    chunk_index=draft.index,
-                    content=draft.content,
-                    chunk_metadata=_metadata(document.filename, draft.page, draft.section, provider),
-                    embedding=values,
-                )
+            chunk = DocumentChunk(
+                workspace_id=workspace_id,
+                document_id=document.id,
+                chunk_index=draft.index,
+                content=draft.content,
+                chunk_metadata=_metadata(
+                    document.filename,
+                    draft.page,
+                    draft.section,
+                    provider,
+                    version,
+                    effective,
+                ),
             )
+            write_vector(chunk, vector, space)
+            session.add(chunk)
+            stored.append(chunk)
+        session.flush()
+        for chunk in stored:
+            record_space(session, chunk, space, replace=False)
         document.status = DocumentStatus.READY.value
         document.error_detail = None
         document.updated_at = datetime.now(timezone.utc)
@@ -163,16 +178,38 @@ def delete_document(
     session.delete(document)
 
 
-def _metadata(filename: str, page: int | None, section: str | None, provider: EmbeddingProvider) -> dict:
+def _metadata(
+    filename: str,
+    page: int | None,
+    section: str | None,
+    provider: EmbeddingProvider,
+    version: str | None = None,
+    effective: str | None = None,
+) -> dict:
+    space = space_of(provider)
     payload: dict[str, object] = {
         "filename": filename,
-        "embedding_provider": provider.provider,
-        "embedding_model": provider.model,
+        "embedding_provider": space.provider,
+        "embedding_model": space.model,
+        "embedding_dimensions": space.dimensions,
+        "embedding_version": space.version,
+        "embedding_spaces": [
+            {
+                "provider": space.provider,
+                "model": space.model,
+                "dimensions": space.dimensions,
+                "version": space.version,
+            }
+        ],
     }
     if page is not None:
         payload["page"] = page
     if section:
         payload["section"] = section
+    if version:
+        payload["version"] = version
+    if effective:
+        payload["effective_date"] = effective
     return payload
 
 

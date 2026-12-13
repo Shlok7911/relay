@@ -1,0 +1,85 @@
+fiscal_year,fiscal_quarter,department,cost_center,department_head,approval_owner,annual_approved_budget,quarterly_allocation,actual_expenditure,remaining_budget,budget_utilization_pct,forecast_expenditure,budget_variance,variance_explanation
+2024,Q1,Engineering,CC-100,Maya Chen,CFO,5200000.0,1248000.0,349433.22,898566.78,28.0,420908.2,898566.78,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Engineering,CC-100,Maya Chen,CFO,5200000.0,1300000.0,381199.88,918800.12,29.32,420908.2,918800.12,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Engineering,CC-100,Maya Chen,CFO,5200000.0,1300000.0,428849.86,871150.14,32.99,420908.2,871150.14,Timing of hiring and vendor milestones deferred spend
+2024,Q4,Engineering,CC-100,Maya Chen,CFO,5200000.0,1352000.0,428849.86,923150.14,31.72,420908.2,923150.14,Timing of hiring and vendor milestones deferred spend
+2024,Q1,Product,CC-200,Daniel Okafor,CFO,2300000.0,552000.0,304587.67,247412.33,55.18,366889.69,247412.33,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Product,CC-200,Daniel Okafor,CFO,2300000.0,575000.0,332277.45,242722.55,57.79,366889.69,242722.55,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Product,CC-200,Daniel Okafor,CFO,2300000.0,575000.0,373812.14,201187.86,65.01,366889.69,201187.86,Timing of hiring and vendor milestones deferred spend
+2024,Q4,Product,CC-200,Daniel Okafor,CFO,2300000.0,598000.0,373812.14,224187.86,62.51,366889.69,224187.86,Timing of hiring and vendor milestones deferred spend
+2024,Q1,Sales,CC-300,Sofia Martinez,CFO,3100000.0,744000.0,439923.93,304076.07,59.13,529908.37,304076.07,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Sales,CC-300,Sofia Martinez,CFO,3100000.0,775000.0,479917.01,295082.99,61.92,529908.37,295082.99,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Sales,CC-300,Sofia Martinez,CFO,3100000.0,775000.0,539906.64,235093.36,69.67,529908.37,235093.36,Timing of hiring and vendor milestones deferred spend
+2024,Q4,Sales,CC-300,Sofia Martinez,CFO,3100000.0,806000.0,539906.64,266093.36,66.99,529908.37,266093.36,Timing of hiring and vendor milestones deferred spend
+2024,Q1,Marketing,CC-400,Ethan Brooks,CFO,1900000.0,456000.0,405204.86,50795.14,88.86,488087.67,50795.14,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Marketing,CC-400,Ethan Brooks,CFO,1900000.0,475000.0,442041.67,32958.33,93.06,488087.67,32958.33,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Marketing,CC-400,Ethan Brooks,CFO,1900000.0,475000.0,497296.88,-22296.88,104.69,488087.67,-22296.88,Hiring and platform scale-up increased spend
+2024,Q4,Marketing,CC-400,Ethan Brooks,CFO,1900000.0,494000.0,497296.88,-3296.88,100.67,488087.67,-3296.88,Hiring and platform scale-up increased spend
+2024,Q1,People & Culture,CC-500,Priya Nair,CFO,1250000.0,300000.0,366263.41,-66263.41,122.09,441180.92,-66263.41,Hiring and platform scale-up increased spend
+2024,Q2,People & Culture,CC-500,Priya Nair,CFO,1250000.0,312500.0,399560.08,-87060.08,127.86,441180.92,-87060.08,Hiring and platform scale-up increased spend
+2024,Q3,People & Culture,CC-500,Priya Nair,CFO,1250000.0,312500.0,449505.09,-137005.09,143.84,441180.92,-137005.09,Hiring and platform scale-up increased spend
+2024,Q4,People & Culture,CC-500,Priya Nair,CFO,1250000.0,325000.0,449505.09,-124505.09,138.31,441180.92,-124505.09,Hiring and platform scale-up increased spend
+2024,Q1,Finance & Legal,CC-600,Oliver Grant,CFO,1650000.0,396000.0,349720.29,46279.71,88.31,421253.98,46279.71,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Finance & Legal,CC-600,Oliver Grant,CFO,1650000.0,412500.0,381513.04,30986.96,92.49,421253.98,30986.96,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Finance & Legal,CC-600,Oliver Grant,CFO,1650000.0,412500.0,429202.17,-16702.17,104.05,421253.98,-16702.17,Hiring and platform scale-up increased spend
+2024,Q4,Finance & Legal,CC-600,Oliver Grant,CFO,1650000.0,429000.0,429202.17,-202.17,100.05,421253.98,-202.17,Hiring and platform scale-up increased spend
+2024,Q1,Operations,CC-700,Amina Rahman,CFO,2750000.0,660000.0,384255.14,275744.86,58.22,462852.78,275744.86,Timing of hiring and vendor milestones deferred spend
+2024,Q2,Operations,CC-700,Amina Rahman,CFO,2750000.0,687500.0,419187.42,268312.58,60.97,462852.78,268312.58,Timing of hiring and vendor milestones deferred spend
+2024,Q3,Operations,CC-700,Amina Rahman,CFO,2750000.0,687500.0,471585.85,215914.15,68.59,462852.78,215914.15,Timing of hiring and vendor milestones deferred spend
+2024,Q4,Operations,CC-700,Amina Rahman,CFO,2750000.0,715000.0,471585.85,243414.15,65.96,462852.78,243414.15,Timing of hiring and vendor milestones deferred spend
+2025,Q1,Engineering,CC-100,Maya Chen,CFO,5512000.0,1322880.0,412196.57,910683.43,31.16,496509.5,910683.43,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Engineering,CC-100,Maya Chen,CFO,5512000.0,1378000.0,449668.98,928331.02,32.63,496509.5,928331.02,Timing of hiring and vendor milestones deferred spend
+2025,Q3,Engineering,CC-100,Maya Chen,CFO,5512000.0,1378000.0,505877.61,872122.39,36.71,496509.5,872122.39,Timing of hiring and vendor milestones deferred spend
+2025,Q4,Engineering,CC-100,Maya Chen,CFO,5512000.0,1433120.0,505877.61,927242.39,35.3,496509.5,927242.39,Timing of hiring and vendor milestones deferred spend
+2025,Q1,Product,CC-200,Daniel Okafor,CFO,2438000.0,585120.0,368736.96,216383.04,63.02,444160.43,216383.04,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Product,CC-200,Daniel Okafor,CFO,2438000.0,609500.0,402258.51,207241.49,66.0,444160.43,207241.49,Timing of hiring and vendor milestones deferred spend
+2025,Q3,Product,CC-200,Daniel Okafor,CFO,2438000.0,609500.0,452540.82,156959.18,74.25,444160.43,156959.18,Timing of hiring and vendor milestones deferred spend
+2025,Q4,Product,CC-200,Daniel Okafor,CFO,2438000.0,633880.0,452540.82,181339.18,71.39,444160.43,181339.18,Timing of hiring and vendor milestones deferred spend
+2025,Q1,Sales,CC-300,Sofia Martinez,CFO,3286000.0,788640.0,395024.04,393615.96,50.09,475824.41,393615.96,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Sales,CC-300,Sofia Martinez,CFO,3286000.0,821500.0,430935.32,390564.68,52.46,475824.41,390564.68,Timing of hiring and vendor milestones deferred spend
+2025,Q3,Sales,CC-300,Sofia Martinez,CFO,3286000.0,821500.0,484802.23,336697.77,59.01,475824.41,336697.77,Timing of hiring and vendor milestones deferred spend
+2025,Q4,Sales,CC-300,Sofia Martinez,CFO,3286000.0,854360.0,484802.23,369557.77,56.74,475824.41,369557.77,Timing of hiring and vendor milestones deferred spend
+2025,Q1,Marketing,CC-400,Ethan Brooks,CFO,2014000.0,483360.0,478526.4,4833.6,99.0,576406.8,4833.6,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Marketing,CC-400,Ethan Brooks,CFO,2014000.0,503500.0,522028.8,-18528.8,103.68,576406.8,-18528.8,Hiring and platform scale-up increased spend
+2025,Q3,Marketing,CC-400,Ethan Brooks,CFO,2014000.0,503500.0,587282.4,-83782.4,116.64,576406.8,-83782.4,Hiring and platform scale-up increased spend
+2025,Q4,Marketing,CC-400,Ethan Brooks,CFO,2014000.0,523640.0,587282.4,-63642.4,112.15,576406.8,-63642.4,Hiring and platform scale-up increased spend
+2025,Q1,People & Culture,CC-500,Priya Nair,CFO,1325000.0,318000.0,296821.86,21178.14,93.34,357535.42,21178.14,Timing of hiring and vendor milestones deferred spend
+2025,Q2,People & Culture,CC-500,Priya Nair,CFO,1325000.0,331250.0,323805.66,7444.34,97.75,357535.42,7444.34,Timing of hiring and vendor milestones deferred spend
+2025,Q3,People & Culture,CC-500,Priya Nair,CFO,1325000.0,331250.0,364281.37,-33031.37,109.97,357535.42,-33031.37,Hiring and platform scale-up increased spend
+2025,Q4,People & Culture,CC-500,Priya Nair,CFO,1325000.0,344500.0,364281.37,-19781.37,105.74,357535.42,-19781.37,Hiring and platform scale-up increased spend
+2025,Q1,Finance & Legal,CC-600,Oliver Grant,CFO,1749000.0,419760.0,314751.13,105008.87,74.98,379132.04,105008.87,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Finance & Legal,CC-600,Oliver Grant,CFO,1749000.0,437250.0,343364.87,93885.13,78.53,379132.04,93885.13,Timing of hiring and vendor milestones deferred spend
+2025,Q3,Finance & Legal,CC-600,Oliver Grant,CFO,1749000.0,437250.0,386285.48,50964.52,88.34,379132.04,50964.52,Timing of hiring and vendor milestones deferred spend
+2025,Q4,Finance & Legal,CC-600,Oliver Grant,CFO,1749000.0,454740.0,386285.48,68454.52,84.95,379132.04,68454.52,Timing of hiring and vendor milestones deferred spend
+2025,Q1,Operations,CC-700,Amina Rahman,CFO,2915000.0,699600.0,399944.18,299655.82,57.17,481750.94,299655.82,Timing of hiring and vendor milestones deferred spend
+2025,Q2,Operations,CC-700,Amina Rahman,CFO,2915000.0,728750.0,436302.74,292447.26,59.87,481750.94,292447.26,Timing of hiring and vendor milestones deferred spend
+2025,Q3,Operations,CC-700,Amina Rahman,CFO,2915000.0,728750.0,490840.58,237909.42,67.35,481750.94,237909.42,Timing of hiring and vendor milestones deferred spend
+2025,Q4,Operations,CC-700,Amina Rahman,CFO,2915000.0,757900.0,490840.58,267059.42,64.76,481750.94,267059.42,Timing of hiring and vendor milestones deferred spend
+2026,Q1,Engineering,CC-100,Maya Chen,CFO,5824000.0,1397760.0,392430.31,1005329.69,28.08,472700.14,1005329.69,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Engineering,CC-100,Maya Chen,CFO,5824000.0,1456000.0,428105.79,1027894.21,29.4,472700.14,1027894.21,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Engineering,CC-100,Maya Chen,CFO,5824000.0,1456000.0,481619.02,974380.98,33.08,472700.14,974380.98,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Engineering,CC-100,Maya Chen,CFO,5824000.0,1514240.0,481619.02,1032620.98,31.81,472700.14,1032620.98,Timing of hiring and vendor milestones deferred spend
+2026,Q1,Product,CC-200,Daniel Okafor,CFO,2576000.0,618240.0,366405.8,251834.2,59.27,441352.45,251834.2,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Product,CC-200,Daniel Okafor,CFO,2576000.0,644000.0,399715.42,244284.58,62.07,441352.45,244284.58,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Product,CC-200,Daniel Okafor,CFO,2576000.0,644000.0,449679.85,194320.15,69.83,441352.45,194320.15,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Product,CC-200,Daniel Okafor,CFO,2576000.0,669760.0,449679.85,220080.15,67.14,441352.45,220080.15,Timing of hiring and vendor milestones deferred spend
+2026,Q1,Sales,CC-300,Sofia Martinez,CFO,3472000.0,833280.0,331880.42,501399.58,39.83,399765.05,501399.58,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Sales,CC-300,Sofia Martinez,CFO,3472000.0,868000.0,362051.37,505948.63,41.71,399765.05,505948.63,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Sales,CC-300,Sofia Martinez,CFO,3472000.0,868000.0,407307.79,460692.21,46.92,399765.05,460692.21,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Sales,CC-300,Sofia Martinez,CFO,3472000.0,902720.0,407307.79,495412.21,45.12,399765.05,495412.21,Timing of hiring and vendor milestones deferred spend
+2026,Q1,Marketing,CC-400,Ethan Brooks,CFO,2128000.0,510720.0,405192.37,105527.63,79.34,488072.63,105527.63,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Marketing,CC-400,Ethan Brooks,CFO,2128000.0,532000.0,442028.04,89971.96,83.09,488072.63,89971.96,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Marketing,CC-400,Ethan Brooks,CFO,2128000.0,532000.0,497281.55,34718.45,93.47,488072.63,34718.45,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Marketing,CC-400,Ethan Brooks,CFO,2128000.0,553280.0,497281.55,55998.45,89.88,488072.63,55998.45,Timing of hiring and vendor milestones deferred spend
+2026,Q1,People & Culture,CC-500,Priya Nair,CFO,1400000.0,336000.0,390226.72,-54226.72,116.14,470045.82,-54226.72,Hiring and platform scale-up increased spend
+2026,Q2,People & Culture,CC-500,Priya Nair,CFO,1400000.0,350000.0,425701.88,-75701.88,121.63,470045.82,-75701.88,Hiring and platform scale-up increased spend
+2026,Q3,People & Culture,CC-500,Priya Nair,CFO,1400000.0,350000.0,478914.61,-128914.61,136.83,470045.82,-128914.61,Hiring and platform scale-up increased spend
+2026,Q4,People & Culture,CC-500,Priya Nair,CFO,1400000.0,364000.0,478914.61,-114914.61,131.57,470045.82,-114914.61,Hiring and platform scale-up increased spend
+2026,Q1,Finance & Legal,CC-600,Oliver Grant,CFO,1848000.0,443520.0,365604.99,77915.01,82.43,440387.83,77915.01,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Finance & Legal,CC-600,Oliver Grant,CFO,1848000.0,462000.0,398841.81,63158.19,86.33,440387.83,63158.19,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Finance & Legal,CC-600,Oliver Grant,CFO,1848000.0,462000.0,448697.04,13302.96,97.12,440387.83,13302.96,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Finance & Legal,CC-600,Oliver Grant,CFO,1848000.0,480480.0,448697.04,31782.96,93.39,440387.83,31782.96,Timing of hiring and vendor milestones deferred spend
+2026,Q1,Operations,CC-700,Amina Rahman,CFO,3080000.0,739200.0,487872.0,251328.0,66.0,587664.0,251328.0,Timing of hiring and vendor milestones deferred spend
+2026,Q2,Operations,CC-700,Amina Rahman,CFO,3080000.0,770000.0,532224.0,237776.0,69.12,587664.0,237776.0,Timing of hiring and vendor milestones deferred spend
+2026,Q3,Operations,CC-700,Amina Rahman,CFO,3080000.0,770000.0,598752.0,171248.0,77.76,587664.0,171248.0,Timing of hiring and vendor milestones deferred spend
+2026,Q4,Operations,CC-700,Amina Rahman,CFO,3080000.0,800800.0,598752.0,202048.0,74.77,587664.0,202048.0,Timing of hiring and vendor milestones deferred spend

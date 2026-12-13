@@ -1,0 +1,91 @@
+employee_id,training_id,course_name,provider,cost,currency,completion_status,completion_date,approval_status
+EMP-1001,TRN-2026-001,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-01,Approved
+EMP-1008,TRN-2026-002,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1015,TRN-2026-003,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1022,TRN-2026-004,People Leadership,Approved External Provider,500,USD,Completed,2026-04-04,Approved
+EMP-1029,TRN-2026-005,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1036,TRN-2026-006,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1043,TRN-2026-007,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-07,Approved
+EMP-1050,TRN-2026-008,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1057,TRN-2026-009,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1064,TRN-2026-010,People Leadership,Coursera for Business,500,USD,Completed,2026-10-10,Approved
+EMP-1071,TRN-2026-011,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1078,TRN-2026-012,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1085,TRN-2026-013,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-13,Approved
+EMP-1092,TRN-2026-014,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1099,TRN-2026-015,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1106,TRN-2026-016,People Leadership,Approved External Provider,500,USD,Completed,2026-04-16,Approved
+EMP-1113,TRN-2026-017,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1120,TRN-2026-018,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1127,TRN-2026-019,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-19,Approved
+EMP-1134,TRN-2026-020,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1141,TRN-2026-021,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1148,TRN-2026-022,People Leadership,Coursera for Business,500,USD,Completed,2026-10-22,Approved
+EMP-1155,TRN-2026-023,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1162,TRN-2026-024,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1169,TRN-2026-025,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-25,Approved
+EMP-1006,TRN-2026-026,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1013,TRN-2026-027,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1020,TRN-2026-028,People Leadership,Approved External Provider,500,USD,Completed,2026-04-01,Approved
+EMP-1027,TRN-2026-029,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1034,TRN-2026-030,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1041,TRN-2026-031,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-04,Approved
+EMP-1048,TRN-2026-032,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1055,TRN-2026-033,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1062,TRN-2026-034,People Leadership,Coursera for Business,500,USD,Completed,2026-10-07,Approved
+EMP-1069,TRN-2026-035,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1076,TRN-2026-036,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1083,TRN-2026-037,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-10,Approved
+EMP-1090,TRN-2026-038,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1097,TRN-2026-039,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1104,TRN-2026-040,People Leadership,Approved External Provider,500,USD,Completed,2026-04-13,Approved
+EMP-1111,TRN-2026-041,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1118,TRN-2026-042,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1125,TRN-2026-043,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-16,Approved
+EMP-1132,TRN-2026-044,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1139,TRN-2026-045,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1146,TRN-2026-046,People Leadership,Coursera for Business,500,USD,Completed,2026-10-19,Approved
+EMP-1153,TRN-2026-047,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1160,TRN-2026-048,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1167,TRN-2026-049,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-22,Approved
+EMP-1004,TRN-2026-050,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1011,TRN-2026-051,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1018,TRN-2026-052,People Leadership,Approved External Provider,500,USD,Completed,2026-04-25,Approved
+EMP-1025,TRN-2026-053,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1032,TRN-2026-054,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1039,TRN-2026-055,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-01,Approved
+EMP-1046,TRN-2026-056,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1053,TRN-2026-057,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1060,TRN-2026-058,People Leadership,Coursera for Business,500,USD,Completed,2026-10-04,Approved
+EMP-1067,TRN-2026-059,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1074,TRN-2026-060,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1081,TRN-2026-061,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-07,Approved
+EMP-1088,TRN-2026-062,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1095,TRN-2026-063,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1102,TRN-2026-064,People Leadership,Approved External Provider,500,USD,Completed,2026-04-10,Approved
+EMP-1109,TRN-2026-065,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1116,TRN-2026-066,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1123,TRN-2026-067,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-13,Approved
+EMP-1130,TRN-2026-068,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1137,TRN-2026-069,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1144,TRN-2026-070,People Leadership,Coursera for Business,500,USD,Completed,2026-10-16,Approved
+EMP-1151,TRN-2026-071,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1158,TRN-2026-072,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1165,TRN-2026-073,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-19,Approved
+EMP-1002,TRN-2026-074,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1009,TRN-2026-075,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1016,TRN-2026-076,People Leadership,Approved External Provider,500,USD,Completed,2026-04-22,Approved
+EMP-1023,TRN-2026-077,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1030,TRN-2026-078,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending
+EMP-1037,TRN-2026-079,Secure Coding Essentials,LinkedIn Learning,180,USD,Completed,2026-07-25,Approved
+EMP-1044,TRN-2026-080,Project Management Foundations,Approved External Provider,240,USD,In progress,,Approved
+EMP-1051,TRN-2026-081,Advanced SQL,Northstar Academy,350,USD,Approved,,Pending
+EMP-1058,TRN-2026-082,People Leadership,Coursera for Business,500,USD,Completed,2026-10-01,Approved
+EMP-1065,TRN-2026-083,Financial Modelling,LinkedIn Learning,750,USD,In progress,,Approved
+EMP-1072,TRN-2026-084,Customer Success Excellence,Approved External Provider,900,USD,Approved,,Pending
+EMP-1079,TRN-2026-085,Secure Coding Essentials,Northstar Academy,180,USD,Completed,2026-01-04,Approved
+EMP-1086,TRN-2026-086,Project Management Foundations,Coursera for Business,240,USD,In progress,,Approved
+EMP-1093,TRN-2026-087,Advanced SQL,LinkedIn Learning,350,USD,Approved,,Pending
+EMP-1100,TRN-2026-088,People Leadership,Approved External Provider,500,USD,Completed,2026-04-07,Approved
+EMP-1107,TRN-2026-089,Financial Modelling,Northstar Academy,750,USD,In progress,,Approved
+EMP-1114,TRN-2026-090,Customer Success Excellence,Coursera for Business,900,USD,Approved,,Pending

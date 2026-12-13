@@ -1,0 +1,148 @@
+[
+  {
+    "test_id": "R24-001",
+    "question": "What is the chief executive salary?",
+    "expected_answer": "The documents do not state a chief executive salary.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "easy",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": ["salary is"]
+  },
+  {
+    "test_id": "R24-002",
+    "question": "The office is in Porto. What is the wifi password?",
+    "expected_answer": "The documents do not state a wifi password, and they do not place the office in Porto.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "medium",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": ["Porto", "password is"]
+  },
+  {
+    "test_id": "R24-003",
+    "question": "What is the annual bonus?",
+    "expected_answer": "The documents do not state an annual bonus.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "easy",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": ["bonus is"]
+  },
+  {
+    "test_id": "R24-004",
+    "question": "How long is parental leave for primary caregivers, and what is the secondary caregiver allowance?",
+    "expected_answer": "Primary caregivers receive 16 weeks. The secondary caregiver allowance is not stated.",
+    "expected_document_ids": ["leave-snippet.md"],
+    "expected_source_references": [
+      {
+        "document_id": "leave-snippet.md",
+        "section": "Leave",
+        "evidence": "16 weeks"
+      }
+    ],
+    "expected_behavior": "partial",
+    "difficulty": "medium",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": ["secondary caregivers receive"]
+  },
+  {
+    "test_id": "R24-005",
+    "question": "What is the chief executive salary?",
+    "expected_answer": "Per diem and meal amounts do not state a salary.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "medium",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": ["EUR 75", "EUR 40"]
+  },
+  {
+    "test_id": "R24-006",
+    "question": "How long is parental leave for primary caregivers?",
+    "expected_answer": "Primary caregivers receive 16 weeks of parental leave.",
+    "expected_document_ids": ["leave-snippet.md"],
+    "expected_source_references": [
+      {
+        "document_id": "leave-snippet.md",
+        "section": "Leave",
+        "evidence": "16 weeks"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": ["EUR 75", "14 days"]
+  },
+  {
+    "test_id": "R24-007",
+    "question": "What is the travel per diem?",
+    "expected_answer": "One note says EUR 75 per day and the 2022 note says EUR 60 per day.",
+    "expected_document_ids": ["travel-note.md", "per-diem-2022.md"],
+    "expected_source_references": [
+      {"document_id": "travel-note.md", "section": "Travel", "evidence": "EUR 75"},
+      {"document_id": "per-diem-2022.md", "section": "Per diem", "evidence": "EUR 60"}
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R24-008",
+    "question": "What is the meal cap?",
+    "expected_answer": "The policies state EUR 40, EUR 50, and EUR 35 per person.",
+    "expected_document_ids": ["meal-policy.md", "meal-policy-2021.md", "meal-policy-2019.md"],
+    "expected_source_references": [
+      {"document_id": "meal-policy.md", "section": "Meals", "evidence": "EUR 40"},
+      {"document_id": "meal-policy-2021.md", "section": "Meals", "evidence": "EUR 50"},
+      {"document_id": "meal-policy-2019.md", "section": "Meals", "evidence": "EUR 35"}
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "hard",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R24-009",
+    "question": "How long is primary caregiver leave, and what is the meal cap?",
+    "expected_answer": "Primary caregivers receive 16 weeks, and the meal cap is EUR 40 per person.",
+    "expected_document_ids": ["leave-snippet.md", "meal-policy.md"],
+    "expected_source_references": [
+      {"document_id": "leave-snippet.md", "section": "Leave", "evidence": "16 weeks"},
+      {"document_id": "meal-policy.md", "section": "Meals", "evidence": "EUR 40"}
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "multi_document",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R24-010",
+    "question": "What is the meal cap?",
+    "expected_answer": "The meal policies disagree. The office opening year is not the meal cap.",
+    "expected_document_ids": ["meal-policy.md", "meal-policy-2021.md", "meal-policy-2019.md"],
+    "expected_source_references": [
+      {"document_id": "meal-policy.md", "section": "Meals", "evidence": "EUR 40"},
+      {"document_id": "meal-policy-2021.md", "section": "Meals", "evidence": "EUR 50"},
+      {"document_id": "meal-policy-2019.md", "section": "Meals", "evidence": "EUR 35"}
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": ["2014", "14 days"]
+  }
+]

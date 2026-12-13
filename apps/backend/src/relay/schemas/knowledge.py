@@ -63,6 +63,29 @@ class CitationView(BaseModel):
     chunk_index: int
     excerpt: str
     similarity: float
+    version: str | None = None
+    effective_date: str | None = None
+
+
+class ConflictView(BaseModel):
+    summary: str
+    markers: list[int]
+
+
+class RetrievalHitView(BaseModel):
+    rank: int
+    chunk_id: UUID
+    document_id: UUID
+    filename: str
+    page: int | None
+    section: str | None
+    similarity: float
+    lexical_score: float
+    kept: bool
+    excerpt: str
+    method: str | None = None
+    rank_before: int | None = None
+    rank_after: int | None = None
 
 
 class AnswerView(BaseModel):
@@ -70,3 +93,9 @@ class AnswerView(BaseModel):
     insufficient_evidence: bool
     citations: list[CitationView]
     inferences: list[str]
+    sources_retrieved: int = 0
+    conflicts: list[ConflictView] = []
+    retrieval: list[RetrievalHitView] | None = None
+    retrieval_ms: float | None = None
+    retrieval_method: str | None = None
+    reranked: bool | None = None

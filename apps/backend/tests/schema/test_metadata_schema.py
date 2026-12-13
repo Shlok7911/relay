@@ -41,6 +41,7 @@ METADATA_TABLES = {
     "import_relationship_definitions",
     "documents",
     "document_chunks",
+    "chunk_embedding_spaces",
 }
 
 OPERATIONAL_TABLES = {
@@ -235,6 +236,17 @@ REVISION_0007_PATH = BACKEND_ROOT / "alembic" / "versions" / "0007_relationship_
 REVISION_0008_PATH = BACKEND_ROOT / "alembic" / "versions" / "0008_knowledge_documents.py"
 
 
+REVISION_0009_PATH = BACKEND_ROOT / "alembic" / "versions" / "0009_embedding_spaces.py"
+
+
+def _revision_0009():
+    spec = importlib.util.spec_from_file_location("revision_0009", REVISION_0009_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _revision_0008():
     spec = importlib.util.spec_from_file_location("revision_0008", REVISION_0008_PATH)
     assert spec is not None and spec.loader is not None
@@ -323,6 +335,7 @@ def test_checked_in_migration_matches_the_metadata_ddl():
         "import_relationship_definitions",
         "documents",
         "document_chunks",
+        "chunk_embedding_spaces",
     }
     for name in baseline_tables:
         assert f"CREATE TABLE {name} " in joined or f"CREATE TABLE {name}(" in joined
@@ -427,3 +440,22 @@ def test_checked_in_migration_matches_the_metadata_ddl():
     assert "DROP TABLE IF EXISTS document_chunks" in downgrade_0008
     assert "DROP TABLE IF EXISTS documents" in downgrade_0008
     assert "import_jobs" not in downgrade_0008
+    revision_0009 = _revision_0009()
+    upgrade_0009 = "\n".join(revision_0009.UPGRADE_STATEMENTS)
+    downgrade_0009 = "\n".join(revision_0009.DOWNGRADE_STATEMENTS)
+    assert revision_0009.revision == "0009_embedding_spaces"
+    assert len(revision_0009.revision) <= 32
+    assert revision_0009.down_revision == "0008_knowledge_documents"
+    assert "ALTER COLUMN embedding DROP NOT NULL" in upgrade_0009
+    assert "ADD COLUMN embedding_384 public.vector(384)" in upgrade_0009
+    assert "public.vector(1536)" not in upgrade_0009
+    assert "CREATE TABLE chunk_embedding_spaces" in upgrade_0009
+    assert "WHERE embedding IS NOT NULL" in upgrade_0009
+    assert "DROP TABLE document_chunks" not in upgrade_0009
+    assert "DROP TABLE documents" not in upgrade_0009
+    assert "cannot downgrade while chunks exist only in the 384-dimensional embedding space" in downgrade_0009
+    assert "DROP COLUMN IF EXISTS embedding_384" in downgrade_0009
+    assert "DROP TABLE IF EXISTS documents" not in downgrade_0009
+    assert "DROP TABLE IF EXISTS document_chunks" not in downgrade_0009
+    assert "chunk_embedding_spaces" in rendered
+    assert "embedding_384" in rendered

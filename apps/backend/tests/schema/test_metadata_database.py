@@ -37,6 +37,7 @@ MIGRATIONS = (
     "0006_mapping_assist.py",
     "0007_relationship_definitions.py",
     "0008_knowledge_documents.py",
+    "0009_embedding_spaces.py",
 )
 
 SHA = "ab" * 32
@@ -318,9 +319,41 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
                 )
             }
         checker.dispose()
-        assert version == "0008_knowledge_documents"
+        assert version == "0009_embedding_spaces"
         assert "documents" in tables
         assert "document_chunks" in tables
+        assert "chunk_embedding_spaces" in tables
+
+        _alembic(disposable_url, "downgrade", "0008_knowledge_documents")
+        checker = create_engine(disposable_url, pool_pre_ping=True, poolclass=NullPool)
+        with checker.connect() as conn:
+            reverted = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+            reverted_columns = {
+                row[0]
+                for row in conn.execute(
+                    text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = 'public' AND table_name = 'document_chunks'"
+                    )
+                )
+            }
+            reverted_tables = {
+                row[0]
+                for row in conn.execute(
+                    text(
+                        "SELECT table_name FROM information_schema.tables "
+                        "WHERE table_schema = 'public' AND table_name <> 'alembic_version'"
+                    )
+                )
+            }
+        checker.dispose()
+        assert reverted == "0008_knowledge_documents"
+        assert "documents" in reverted_tables
+        assert "document_chunks" in reverted_tables
+        assert "chunk_embedding_spaces" not in reverted_tables
+        assert "embedding" in reverted_columns
+        assert "embedding_384" not in reverted_columns
+        _alembic(disposable_url, "upgrade", "head")
         assert "mapping_assist_runs" in tables
         assert "mapping_assist_suggestions" in tables
         assert "import_relationship_detections" in tables
@@ -567,6 +600,109 @@ def _catalog(engine, schema: str) -> dict[str, set[str]]:
             )
         }
     return {"columns": columns, "constraints": constraints, "indexes": indexes}
+
+
+def test_embedding_space_migration_preserves_1536_vectors_and_refuses_to_drop_384_only_chunks():
+    admin_url = get_settings().database_url
+    engine = create_engine(admin_url, pool_pre_ping=True, poolclass=NullPool)
+    try:
+        with engine.connect() as probe:
+            probe.execute(text("SELECT 1"))
+    except OperationalError as exc:
+        engine.dispose()
+        pytest.skip(f"database is not reachable: {exc}")
+
+    schema = "relay_m3_" + uuid.uuid4().hex
+    revision = _load("0009_embedding_spaces.py")
+    vector = "[" + ",".join("1" if index == 0 else "0" for index in range(1536)) + "]"
+    narrow = "[" + ",".join("1" if index == 0 else "0" for index in range(384)) + "]"
+    with engine.connect() as conn:
+        transaction = conn.begin()
+        try:
+            conn.execute(text(f"CREATE SCHEMA {schema}"))
+            conn.execute(text(f"SET LOCAL search_path TO {schema}"))
+            for filename in MIGRATIONS:
+                if filename == "0009_embedding_spaces.py":
+                    break
+                _apply(conn, _load(filename).UPGRADE_STATEMENTS)
+            workspace_id = _workspace(conn, "Preserve")
+            document_id = uuid.uuid4()
+            chunk_id = uuid.uuid4()
+            conn.execute(
+                text(
+                    "INSERT INTO documents ("
+                    "id, workspace_id, filename, content_type, file_size, checksum, status"
+                    ") VALUES ("
+                    ":id, :workspace_id, 'policy.txt', 'text/plain', 24, :checksum, 'ready')"
+                ),
+                {"id": document_id, "workspace_id": workspace_id, "checksum": "ab" * 32},
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO document_chunks ("
+                    "id, workspace_id, document_id, chunk_index, content, embedding"
+                    ") VALUES ("
+                    ":id, :workspace_id, :document_id, 0, 'Keep this text.', "
+                    "CAST(:embedding AS public.vector(1536)))"
+                ),
+                {
+                    "id": chunk_id,
+                    "workspace_id": workspace_id,
+                    "document_id": document_id,
+                    "embedding": vector,
+                },
+            )
+            _apply(conn, revision.UPGRADE_STATEMENTS)
+            upgraded = conn.execute(
+                text(
+                    "SELECT public.vector_dims(embedding), embedding_384 IS NULL, content "
+                    "FROM document_chunks"
+                )
+            ).one()
+            space = conn.execute(
+                text("SELECT provider, model, dimensions, config_version FROM chunk_embedding_spaces")
+            ).one()
+            assert upgraded[0] == 1536
+            assert upgraded[1] is True
+            assert upgraded[2] == "Keep this text."
+            assert space.dimensions == 1536
+            assert space.config_version == "legacy"
+            assert conn.execute(text("SELECT count(*) FROM documents")).scalar_one() == 1
+
+            _apply(conn, revision.DOWNGRADE_STATEMENTS)
+            restored = conn.execute(
+                text("SELECT public.vector_dims(embedding), content FROM document_chunks")
+            ).one()
+            columns = {
+                row[0]
+                for row in conn.execute(
+                    text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = current_schema() AND table_name = 'document_chunks'"
+                    )
+                )
+            }
+            assert restored[0] == 1536
+            assert restored[1] == "Keep this text."
+            assert "embedding_384" not in columns
+            assert conn.execute(text("SELECT count(*) FROM documents")).scalar_one() == 1
+
+            _apply(conn, revision.UPGRADE_STATEMENTS)
+            again = conn.execute(text("SELECT public.vector_dims(embedding), content FROM document_chunks")).one()
+            assert again[0] == 1536
+            assert again[1] == "Keep this text."
+            conn.execute(
+                text(
+                    "UPDATE document_chunks SET embedding = NULL, "
+                    "embedding_384 = CAST(:embedding AS public.vector(384))"
+                ),
+                {"embedding": narrow},
+            )
+            with pytest.raises(Exception, match="384-dimensional"):
+                _apply(conn, revision.DOWNGRADE_STATEMENTS)
+        finally:
+            transaction.rollback()
+    engine.dispose()
 
 
 def _database_url(url: str, database: str) -> str:

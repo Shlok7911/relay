@@ -1,0 +1,171 @@
+employee_id,first_name,last_name,department,job_title,job_level,manager_id,employment_type,office_location,joining_date,employment_status,work_arrangement
+EMP-1001,Aarav,Wilson,Engineering,Software Engineer,L1,,Fixed-term,London,2021-01-01,Active,Hybrid
+EMP-1002,Amelia,Okafor,Product,Product Manager,L2,EMP-1001,Full-time,Doha,2022-02-02,Active,Office-based
+EMP-1003,Arjun,Taylor,Sales,Enterprise Account Director,L3,EMP-1001,Full-time,Singapore,2023-03-03,Active,Remote-approved
+EMP-1004,Aisha,Robinson,Marketing,Demand Generation Manager,L4,EMP-1001,Full-time,Toronto,2024-04-04,Active,Hybrid
+EMP-1005,Benjamin,Singh,People & Culture,People Manager,L5,EMP-1001,Full-time,London,2025-05-05,Active,Office-based
+EMP-1006,Chloe,Grant,Finance & Legal,Financial Analyst,L1,EMP-1001,Full-time,Doha,2021-06-06,Active,Remote-approved
+EMP-1007,Daniel,Walker,Operations,Procurement Specialist,L2,EMP-1001,Full-time,Singapore,2022-07-07,Active,Hybrid
+EMP-1008,Fatima,Brown,Engineering,Senior Software Engineer,L3,EMP-1001,Full-time,Toronto,2023-08-08,Active,Office-based
+EMP-1009,Gabriel,Nair,Product,Product Designer,L4,EMP-1002,Full-time,London,2024-09-09,Active,Remote-approved
+EMP-1010,Hana,Ahmed,Sales,Customer Success Manager,L5,EMP-1003,Full-time,Doha,2025-10-10,Active,Hybrid
+EMP-1011,Ibrahim,Lewis,Marketing,Marketing Specialist,L1,EMP-1004,Full-time,Singapore,2021-11-11,Active,Office-based
+EMP-1012,Isabella,Chen,People & Culture,Talent Acquisition Specialist,L2,EMP-1005,Full-time,Toronto,2022-12-12,Active,Remote-approved
+EMP-1013,Jacob,Brooks,Finance & Legal,Finance Manager,L3,EMP-1006,Fixed-term,London,2023-01-13,Active,Hybrid
+EMP-1014,Jasmine,Thomas,Operations,Service Delivery Lead,L4,EMP-1007,Full-time,Doha,2024-02-14,Active,Office-based
+EMP-1015,Kai,Patel,Engineering,Staff Engineer,L5,EMP-1001,Full-time,Singapore,2025-03-15,Active,Remote-approved
+EMP-1016,Leila,Garcia,Product,Product Analyst,L1,EMP-1002,Full-time,Toronto,2021-04-16,Active,Hybrid
+EMP-1017,Liam,Lee,Sales,Sales Development Representative,L2,EMP-1003,Full-time,London,2022-05-17,Active,Office-based
+EMP-1018,Maya,Clark,Marketing,Content Strategist,L3,EMP-1004,Full-time,Doha,2023-06-18,Active,Remote-approved
+EMP-1019,Noah,Khan,People & Culture,Learning Partner,L4,EMP-1005,Full-time,Singapore,2024-07-19,Active,Hybrid
+EMP-1020,Olivia,Rahman,Finance & Legal,Payroll Specialist,L5,EMP-1006,Full-time,Toronto,2025-08-20,Active,Office-based
+EMP-1021,Omar,Davis,Operations,Operations Analyst,L1,EMP-1007,Full-time,London,2021-09-21,Active,Remote-approved
+EMP-1022,Priya,Shah,Engineering,Engineering Manager,L2,EMP-1001,Full-time,Doha,2022-10-22,Active,Hybrid
+EMP-1023,Ravi,Martin,Product,Senior Product Manager,L3,EMP-1002,Full-time,Singapore,2023-11-23,Active,Office-based
+EMP-1024,Sofia,Tan,Sales,Sales Manager,L4,EMP-1003,Full-time,Toronto,2024-12-24,Active,Remote-approved
+EMP-1025,Theo,Young,Marketing,Brand Manager,L5,EMP-1004,Fixed-term,London,2025-01-25,Active,Hybrid
+EMP-1026,Yasmin,Wilson,People & Culture,People Partner,L1,EMP-1005,Full-time,Doha,2021-02-26,Active,Office-based
+EMP-1027,Zara,Okafor,Finance & Legal,Senior Accountant,L2,EMP-1006,Full-time,Singapore,2022-03-27,Active,Remote-approved
+EMP-1028,Ethan,Taylor,Operations,Facilities Manager,L3,EMP-1007,Full-time,Toronto,2023-04-01,Active,Hybrid
+EMP-1029,Nina,Robinson,Engineering,QA Engineer,L4,EMP-1001,Full-time,London,2024-05-02,Active,Office-based
+EMP-1030,Lucas,Singh,Product,Product Operations Manager,L5,EMP-1002,Full-time,Doha,2025-06-03,Active,Remote-approved
+EMP-1031,Aarav,Grant,Sales,Account Executive,L1,EMP-1003,Full-time,Singapore,2021-07-04,Active,Hybrid
+EMP-1032,Amelia,Walker,Marketing,Growth Manager,L2,EMP-1004,Full-time,Toronto,2022-08-05,Active,Office-based
+EMP-1033,Arjun,Brown,People & Culture,HR Operations Analyst,L3,EMP-1005,Full-time,London,2023-09-06,Active,Remote-approved
+EMP-1034,Aisha,Nair,Finance & Legal,Legal Counsel,L4,EMP-1006,Full-time,Doha,2024-10-07,Active,Hybrid
+EMP-1035,Benjamin,Ahmed,Operations,Operations Manager,L5,EMP-1007,Full-time,Singapore,2025-11-08,Active,Office-based
+EMP-1036,Chloe,Lewis,Engineering,Platform Engineer,L1,EMP-1001,Full-time,Toronto,2021-12-09,Active,Remote-approved
+EMP-1037,Daniel,Chen,Product,Product Manager,L2,EMP-1002,Fixed-term,London,2022-01-10,Active,Hybrid
+EMP-1038,Fatima,Brooks,Sales,Enterprise Account Director,L3,EMP-1003,Full-time,Doha,2023-02-11,Active,Office-based
+EMP-1039,Gabriel,Thomas,Marketing,Demand Generation Manager,L4,EMP-1004,Full-time,Singapore,2024-03-12,Active,Remote-approved
+EMP-1040,Hana,Patel,People & Culture,People Manager,L5,EMP-1005,Full-time,Toronto,2025-04-13,Active,Hybrid
+EMP-1041,Ibrahim,Garcia,Finance & Legal,Financial Analyst,L1,EMP-1006,Full-time,London,2021-05-14,Active,Office-based
+EMP-1042,Isabella,Lee,Operations,Procurement Specialist,L2,EMP-1007,Full-time,Doha,2022-06-15,Active,Remote-approved
+EMP-1043,Jacob,Clark,Engineering,Software Engineer,L3,EMP-1001,Full-time,Singapore,2023-07-16,Active,Hybrid
+EMP-1044,Jasmine,Khan,Product,Product Designer,L4,EMP-1002,Full-time,Toronto,2024-08-17,Active,Office-based
+EMP-1045,Kai,Rahman,Sales,Customer Success Manager,L5,EMP-1003,Full-time,London,2025-09-18,Active,Remote-approved
+EMP-1046,Leila,Davis,Marketing,Marketing Specialist,L1,EMP-1004,Full-time,Doha,2021-10-19,Active,Hybrid
+EMP-1047,Liam,Shah,People & Culture,Talent Acquisition Specialist,L2,EMP-1005,Full-time,Singapore,2022-11-20,Active,Office-based
+EMP-1048,Maya,Martin,Finance & Legal,Finance Manager,L3,EMP-1006,Full-time,Toronto,2023-12-21,Active,Remote-approved
+EMP-1049,Noah,Tan,Operations,Service Delivery Lead,L4,EMP-1007,Fixed-term,London,2024-01-22,Active,Hybrid
+EMP-1050,Olivia,Young,Engineering,Senior Software Engineer,L5,EMP-1001,Full-time,Doha,2025-02-23,Active,Office-based
+EMP-1051,Omar,Wilson,Product,Product Analyst,L1,EMP-1002,Full-time,Singapore,2021-03-24,Active,Remote-approved
+EMP-1052,Priya,Okafor,Sales,Sales Development Representative,L2,EMP-1003,Full-time,Toronto,2022-04-25,Active,Hybrid
+EMP-1053,Ravi,Taylor,Marketing,Content Strategist,L3,EMP-1004,Full-time,London,2023-05-26,Active,Office-based
+EMP-1054,Sofia,Robinson,People & Culture,Learning Partner,L4,EMP-1005,Full-time,Doha,2024-06-27,Active,Remote-approved
+EMP-1055,Theo,Singh,Finance & Legal,Payroll Specialist,L5,EMP-1006,Full-time,Singapore,2025-07-01,Active,Hybrid
+EMP-1056,Yasmin,Grant,Operations,Operations Analyst,L1,EMP-1007,Full-time,Toronto,2021-08-02,Active,Office-based
+EMP-1057,Zara,Walker,Engineering,Staff Engineer,L2,EMP-1001,Full-time,London,2022-09-03,Active,Remote-approved
+EMP-1058,Ethan,Brown,Product,Senior Product Manager,L3,EMP-1002,Full-time,Doha,2023-10-04,Active,Hybrid
+EMP-1059,Nina,Nair,Sales,Sales Manager,L4,EMP-1003,Full-time,Singapore,2024-11-05,Active,Office-based
+EMP-1060,Lucas,Ahmed,Marketing,Brand Manager,L5,EMP-1004,Full-time,Toronto,2025-12-06,Active,Remote-approved
+EMP-1061,Aarav,Lewis,People & Culture,People Partner,L1,EMP-1005,Fixed-term,London,2021-01-07,Active,Hybrid
+EMP-1062,Amelia,Chen,Finance & Legal,Senior Accountant,L2,EMP-1006,Full-time,Doha,2022-02-08,Active,Office-based
+EMP-1063,Arjun,Brooks,Operations,Facilities Manager,L3,EMP-1007,Full-time,Singapore,2023-03-09,Active,Remote-approved
+EMP-1064,Aisha,Thomas,Engineering,Engineering Manager,L4,EMP-1001,Full-time,Toronto,2024-04-10,Active,Hybrid
+EMP-1065,Benjamin,Patel,Product,Product Operations Manager,L5,EMP-1002,Full-time,London,2025-05-11,Active,Office-based
+EMP-1066,Chloe,Garcia,Sales,Account Executive,L1,EMP-1003,Full-time,Doha,2021-06-12,Active,Remote-approved
+EMP-1067,Daniel,Lee,Marketing,Growth Manager,L2,EMP-1004,Full-time,Singapore,2022-07-13,Active,Hybrid
+EMP-1068,Fatima,Clark,People & Culture,HR Operations Analyst,L3,EMP-1005,Full-time,Toronto,2023-08-14,Active,Office-based
+EMP-1069,Gabriel,Khan,Finance & Legal,Legal Counsel,L4,EMP-1006,Full-time,London,2024-09-15,Active,Remote-approved
+EMP-1070,Hana,Rahman,Operations,Operations Manager,L5,EMP-1007,Full-time,Doha,2025-10-16,Active,Hybrid
+EMP-1071,Ibrahim,Davis,Engineering,QA Engineer,L1,EMP-1001,Full-time,Singapore,2021-11-17,Active,Office-based
+EMP-1072,Isabella,Shah,Product,Product Manager,L2,EMP-1002,Full-time,Toronto,2022-12-18,Active,Remote-approved
+EMP-1073,Jacob,Martin,Sales,Enterprise Account Director,L3,EMP-1003,Fixed-term,London,2023-01-19,Active,Hybrid
+EMP-1074,Jasmine,Tan,Marketing,Demand Generation Manager,L4,EMP-1004,Full-time,Doha,2024-02-20,Active,Office-based
+EMP-1075,Kai,Young,People & Culture,People Manager,L5,EMP-1005,Full-time,Singapore,2025-03-21,Active,Remote-approved
+EMP-1076,Leila,Wilson,Finance & Legal,Financial Analyst,L1,EMP-1006,Full-time,Toronto,2021-04-22,Active,Hybrid
+EMP-1077,Liam,Okafor,Operations,Procurement Specialist,L2,EMP-1007,Full-time,London,2022-05-23,Active,Office-based
+EMP-1078,Maya,Taylor,Engineering,Platform Engineer,L3,EMP-1001,Full-time,Doha,2023-06-24,Active,Remote-approved
+EMP-1079,Noah,Robinson,Product,Product Designer,L4,EMP-1002,Full-time,Singapore,2024-07-25,Active,Hybrid
+EMP-1080,Olivia,Singh,Sales,Customer Success Manager,L5,EMP-1003,Full-time,Toronto,2025-08-26,Active,Office-based
+EMP-1081,Omar,Grant,Marketing,Marketing Specialist,L1,EMP-1004,Full-time,London,2021-09-27,Active,Remote-approved
+EMP-1082,Priya,Walker,People & Culture,Talent Acquisition Specialist,L2,EMP-1005,Full-time,Doha,2022-10-01,Active,Hybrid
+EMP-1083,Ravi,Brown,Finance & Legal,Finance Manager,L3,EMP-1006,Full-time,Singapore,2023-11-02,Active,Office-based
+EMP-1084,Sofia,Nair,Operations,Service Delivery Lead,L4,EMP-1007,Full-time,Toronto,2024-12-03,Active,Remote-approved
+EMP-1085,Theo,Ahmed,Engineering,Software Engineer,L5,EMP-1001,Fixed-term,London,2025-01-04,Active,Hybrid
+EMP-1086,Yasmin,Lewis,Product,Product Analyst,L1,EMP-1002,Full-time,Doha,2021-02-05,Active,Office-based
+EMP-1087,Zara,Chen,Sales,Sales Development Representative,L2,EMP-1003,Full-time,Singapore,2022-03-06,Active,Remote-approved
+EMP-1088,Ethan,Brooks,Marketing,Content Strategist,L3,EMP-1004,Full-time,Toronto,2023-04-07,Active,Hybrid
+EMP-1089,Nina,Thomas,People & Culture,Learning Partner,L4,EMP-1005,Full-time,London,2024-05-08,Active,Office-based
+EMP-1090,Lucas,Patel,Finance & Legal,Payroll Specialist,L5,EMP-1006,Full-time,Doha,2025-06-09,Active,Remote-approved
+EMP-1091,Aarav,Garcia,Operations,Operations Analyst,L1,EMP-1007,Full-time,Singapore,2021-07-10,Active,Hybrid
+EMP-1092,Amelia,Lee,Engineering,Senior Software Engineer,L2,EMP-1001,Full-time,Toronto,2022-08-11,Active,Office-based
+EMP-1093,Arjun,Clark,Product,Senior Product Manager,L3,EMP-1002,Full-time,London,2023-09-12,Active,Remote-approved
+EMP-1094,Aisha,Khan,Sales,Sales Manager,L4,EMP-1003,Full-time,Doha,2024-10-13,Active,Hybrid
+EMP-1095,Benjamin,Rahman,Marketing,Brand Manager,L5,EMP-1004,Full-time,Singapore,2025-11-14,Active,Office-based
+EMP-1096,Chloe,Davis,People & Culture,People Partner,L1,EMP-1005,Full-time,Toronto,2021-12-15,Active,Remote-approved
+EMP-1097,Daniel,Shah,Finance & Legal,Senior Accountant,L2,EMP-1006,Fixed-term,London,2022-01-16,Active,Hybrid
+EMP-1098,Fatima,Martin,Operations,Facilities Manager,L3,EMP-1007,Full-time,Doha,2023-02-17,Active,Office-based
+EMP-1099,Gabriel,Tan,Engineering,Staff Engineer,L4,EMP-1001,Full-time,Singapore,2024-03-18,Active,Remote-approved
+EMP-1100,Hana,Young,Product,Product Operations Manager,L5,EMP-1002,Full-time,Toronto,2025-04-19,Active,Hybrid
+EMP-1101,Ibrahim,Wilson,Sales,Account Executive,L1,EMP-1003,Full-time,London,2021-05-20,Active,Office-based
+EMP-1102,Isabella,Okafor,Marketing,Growth Manager,L2,EMP-1004,Full-time,Doha,2022-06-21,Active,Remote-approved
+EMP-1103,Jacob,Taylor,People & Culture,HR Operations Analyst,L3,EMP-1005,Full-time,Singapore,2023-07-22,Active,Hybrid
+EMP-1104,Jasmine,Robinson,Finance & Legal,Legal Counsel,L4,EMP-1006,Full-time,Toronto,2024-08-23,Active,Office-based
+EMP-1105,Kai,Singh,Operations,Operations Manager,L5,EMP-1007,Full-time,London,2025-09-24,Active,Remote-approved
+EMP-1106,Leila,Grant,Engineering,Engineering Manager,L1,EMP-1001,Full-time,Doha,2021-10-25,Active,Hybrid
+EMP-1107,Liam,Walker,Product,Product Manager,L2,EMP-1002,Full-time,Singapore,2022-11-26,Active,Office-based
+EMP-1108,Maya,Brown,Sales,Enterprise Account Director,L3,EMP-1003,Full-time,Toronto,2023-12-27,Active,Remote-approved
+EMP-1109,Noah,Nair,Marketing,Demand Generation Manager,L4,EMP-1004,Fixed-term,London,2024-01-01,Active,Hybrid
+EMP-1110,Olivia,Ahmed,People & Culture,People Manager,L5,EMP-1005,Full-time,Doha,2025-02-02,Active,Office-based
+EMP-1111,Omar,Lewis,Finance & Legal,Financial Analyst,L1,EMP-1006,Full-time,Singapore,2021-03-03,Active,Remote-approved
+EMP-1112,Priya,Chen,Operations,Procurement Specialist,L2,EMP-1007,Full-time,Toronto,2022-04-04,Active,Hybrid
+EMP-1113,Ravi,Brooks,Engineering,QA Engineer,L3,EMP-1001,Full-time,London,2023-05-05,Active,Office-based
+EMP-1114,Sofia,Thomas,Product,Product Designer,L4,EMP-1002,Full-time,Doha,2024-06-06,Active,Remote-approved
+EMP-1115,Theo,Patel,Sales,Customer Success Manager,L5,EMP-1003,Full-time,Singapore,2025-07-07,Active,Hybrid
+EMP-1116,Yasmin,Garcia,Marketing,Marketing Specialist,L1,EMP-1004,Full-time,Toronto,2021-08-08,Active,Office-based
+EMP-1117,Zara,Lee,People & Culture,Talent Acquisition Specialist,L2,EMP-1005,Full-time,London,2022-09-09,Active,Remote-approved
+EMP-1118,Ethan,Clark,Finance & Legal,Finance Manager,L3,EMP-1006,Full-time,Doha,2023-10-10,Active,Hybrid
+EMP-1119,Nina,Khan,Operations,Service Delivery Lead,L4,EMP-1007,Full-time,Singapore,2024-11-11,Active,Office-based
+EMP-1120,Lucas,Rahman,Engineering,Platform Engineer,L5,EMP-1001,Full-time,Toronto,2025-12-12,Active,Remote-approved
+EMP-1121,Aarav,Davis,Product,Product Analyst,L1,EMP-1002,Fixed-term,London,2021-01-13,Active,Hybrid
+EMP-1122,Amelia,Shah,Sales,Sales Development Representative,L2,EMP-1003,Full-time,Doha,2022-02-14,Active,Office-based
+EMP-1123,Arjun,Martin,Marketing,Content Strategist,L3,EMP-1004,Full-time,Singapore,2023-03-15,Active,Remote-approved
+EMP-1124,Aisha,Tan,People & Culture,Learning Partner,L4,EMP-1005,Full-time,Toronto,2024-04-16,Active,Hybrid
+EMP-1125,Benjamin,Young,Finance & Legal,Payroll Specialist,L5,EMP-1006,Full-time,London,2025-05-17,Active,Office-based
+EMP-1126,Chloe,Wilson,Operations,Operations Analyst,L1,EMP-1007,Full-time,Doha,2021-06-18,Active,Remote-approved
+EMP-1127,Daniel,Okafor,Engineering,Software Engineer,L2,EMP-1001,Full-time,Singapore,2022-07-19,Active,Hybrid
+EMP-1128,Fatima,Taylor,Product,Senior Product Manager,L3,EMP-1002,Full-time,Toronto,2023-08-20,Active,Office-based
+EMP-1129,Gabriel,Robinson,Sales,Sales Manager,L4,EMP-1003,Full-time,London,2024-09-21,Active,Remote-approved
+EMP-1130,Hana,Singh,Marketing,Brand Manager,L5,EMP-1004,Full-time,Doha,2025-10-22,Active,Hybrid
+EMP-1131,Ibrahim,Grant,People & Culture,People Partner,L1,EMP-1005,Full-time,Singapore,2021-11-23,Active,Office-based
+EMP-1132,Isabella,Walker,Finance & Legal,Senior Accountant,L2,EMP-1006,Full-time,Toronto,2022-12-24,Active,Remote-approved
+EMP-1133,Jacob,Brown,Operations,Facilities Manager,L3,EMP-1007,Fixed-term,London,2023-01-25,Active,Hybrid
+EMP-1134,Jasmine,Nair,Engineering,Senior Software Engineer,L4,EMP-1001,Full-time,Doha,2024-02-26,Active,Office-based
+EMP-1135,Kai,Ahmed,Product,Product Operations Manager,L5,EMP-1002,Full-time,Singapore,2025-03-27,Active,Remote-approved
+EMP-1136,Leila,Lewis,Sales,Account Executive,L1,EMP-1003,Full-time,Toronto,2021-04-01,Active,Hybrid
+EMP-1137,Liam,Chen,Marketing,Growth Manager,L2,EMP-1004,Full-time,London,2022-05-02,Active,Office-based
+EMP-1138,Maya,Brooks,People & Culture,HR Operations Analyst,L3,EMP-1005,Full-time,Doha,2023-06-03,Active,Remote-approved
+EMP-1139,Noah,Thomas,Finance & Legal,Legal Counsel,L4,EMP-1006,Full-time,Singapore,2024-07-04,Active,Hybrid
+EMP-1140,Olivia,Patel,Operations,Operations Manager,L5,EMP-1007,Full-time,Toronto,2025-08-05,Active,Office-based
+EMP-1141,Omar,Garcia,Engineering,Staff Engineer,L1,EMP-1001,Full-time,London,2021-09-06,Active,Remote-approved
+EMP-1142,Priya,Lee,Product,Product Manager,L2,EMP-1002,Full-time,Doha,2022-10-07,Active,Hybrid
+EMP-1143,Ravi,Clark,Sales,Enterprise Account Director,L3,EMP-1003,Full-time,Singapore,2023-11-08,Active,Office-based
+EMP-1144,Sofia,Khan,Marketing,Demand Generation Manager,L4,EMP-1004,Full-time,Toronto,2024-12-09,Active,Remote-approved
+EMP-1145,Theo,Rahman,People & Culture,People Manager,L5,EMP-1005,Fixed-term,London,2025-01-10,Active,Hybrid
+EMP-1146,Yasmin,Davis,Finance & Legal,Financial Analyst,L1,EMP-1006,Full-time,Doha,2021-02-11,Active,Office-based
+EMP-1147,Zara,Shah,Operations,Procurement Specialist,L2,EMP-1007,Full-time,Singapore,2022-03-12,Active,Remote-approved
+EMP-1148,Ethan,Martin,Engineering,Engineering Manager,L3,EMP-1001,Full-time,Toronto,2023-04-13,Active,Hybrid
+EMP-1149,Nina,Tan,Product,Product Designer,L4,EMP-1002,Full-time,London,2024-05-14,Active,Office-based
+EMP-1150,Lucas,Young,Sales,Customer Success Manager,L5,EMP-1003,Full-time,Doha,2025-06-15,Active,Remote-approved
+EMP-1151,Aarav,Wilson,Marketing,Marketing Specialist,L1,EMP-1004,Full-time,Singapore,2021-07-16,Active,Hybrid
+EMP-1152,Amelia,Okafor,People & Culture,Talent Acquisition Specialist,L2,EMP-1005,Full-time,Toronto,2022-08-17,Active,Office-based
+EMP-1153,Arjun,Taylor,Finance & Legal,Finance Manager,L3,EMP-1006,Full-time,London,2023-09-18,Active,Remote-approved
+EMP-1154,Aisha,Robinson,Operations,Service Delivery Lead,L4,EMP-1007,Full-time,Doha,2024-10-19,Active,Hybrid
+EMP-1155,Benjamin,Singh,Engineering,QA Engineer,L5,EMP-1001,Full-time,Singapore,2025-11-20,Active,Office-based
+EMP-1156,Chloe,Grant,Product,Product Analyst,L1,EMP-1002,Full-time,Toronto,2021-12-21,Active,Remote-approved
+EMP-1157,Daniel,Walker,Sales,Sales Development Representative,L2,EMP-1003,Fixed-term,London,2022-01-22,Active,Hybrid
+EMP-1158,Fatima,Brown,Marketing,Content Strategist,L3,EMP-1004,Full-time,Doha,2023-02-23,Active,Office-based
+EMP-1159,Gabriel,Nair,People & Culture,Learning Partner,L4,EMP-1005,Full-time,Singapore,2024-03-24,Active,Remote-approved
+EMP-1160,Hana,Ahmed,Finance & Legal,Payroll Specialist,L5,EMP-1006,Full-time,Toronto,2025-04-25,Active,Hybrid
+EMP-1161,Ibrahim,Lewis,Operations,Operations Analyst,L1,EMP-1007,Full-time,London,2021-05-26,Active,Office-based
+EMP-1162,Isabella,Chen,Engineering,Platform Engineer,L2,EMP-1001,Full-time,Doha,2022-06-27,Active,Remote-approved
+EMP-1163,Jacob,Brooks,Product,Senior Product Manager,L3,EMP-1002,Full-time,Singapore,2023-07-01,Active,Hybrid
+EMP-1164,Jasmine,Thomas,Sales,Sales Manager,L4,EMP-1003,Full-time,Toronto,2024-08-02,Active,Office-based
+EMP-1165,Kai,Patel,Marketing,Brand Manager,L5,EMP-1004,Full-time,London,2025-09-03,Active,Remote-approved
+EMP-1166,Leila,Garcia,People & Culture,People Partner,L1,EMP-1005,Full-time,Doha,2021-10-04,Active,Hybrid
+EMP-1167,Liam,Lee,Finance & Legal,Senior Accountant,L2,EMP-1006,Full-time,Singapore,2022-11-05,Active,Office-based
+EMP-1168,Maya,Clark,Operations,Facilities Manager,L3,EMP-1007,Full-time,Toronto,2023-12-06,Active,Remote-approved
+EMP-1169,Noah,Khan,Engineering,Software Engineer,L4,EMP-1001,Fixed-term,London,2024-01-07,Active,Hybrid
+EMP-1170,Olivia,Rahman,Product,Product Operations Manager,L5,EMP-1002,Full-time,Doha,2025-02-08,Active,Office-based

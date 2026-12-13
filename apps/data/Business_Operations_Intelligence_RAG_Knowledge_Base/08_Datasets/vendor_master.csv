@@ -1,0 +1,41 @@
+vendor_id,legal_name,industry,service_category,country,contact_role,contract_start_date,contract_end_date,payment_terms,annual_contract_value,currency,renewal_status,relationship_owner,vendor_status,risk_rating,performance_rating
+V001,AetherCloud Hosting Ltd,Cloud,Cloud,United Kingdom,Account Director,2023-01-01,2026-12-31,Net 30,22000,USD,Auto-renewal,Maya Chen,Active,Low,3.1
+V002,BluePeak Data Services Pte Ltd,Cloud,Cloud,Singapore,Client Partner,2024-02-01,2027-12-31,Net 45,28137,USD,Manual renewal,Daniel Okafor,Active,Medium,3.2
+V003,OrbitDesk Software Inc,Software,Software,United States,Service Manager,2025-03-01,2026-12-31,Net 60,34274,USD,Manual renewal,Sofia Martinez,Active,High,3.3
+V004,LedgerLeaf Technologies Ltd,Software,Software,United Kingdom,Account Director,2023-04-01,2027-12-31,Net 30,40411,USD,Manual renewal,Ethan Brooks,Active,Low,3.4
+V005,Meridian CRM Systems GmbH,Software,Software,Germany,Client Partner,2024-05-01,2026-12-31,Net 45,46548,USD,Auto-renewal,Priya Nair,Active,Medium,3.5
+V006,Brightline Creative Agency,Marketing,Marketing,United Kingdom,Service Manager,2025-06-01,2027-12-31,Net 60,52685,USD,Manual renewal,Oliver Grant,Active,High,3.6
+V007,Copper Kite Media WLL,Marketing,Marketing,Qatar,Account Director,2023-07-01,2026-12-31,Net 30,58822,USD,Manual renewal,Amina Rahman,Active,Low,3.7
+V008,Northbank Strategy Partners,Consulting,Consulting,Canada,Client Partner,2024-08-01,2027-12-31,Net 45,64959,USD,Manual renewal,Maya Chen,Active,Medium,3.8
+V009,Redwood Advisory Group Ltd,Consulting,Consulting,United Kingdom,Service Manager,2025-09-01,2026-12-31,Net 60,71096,USD,Auto-renewal,Daniel Okafor,Active,High,3.9
+V010,Cedar & Finch Legal LLP,Legal,Legal,United Kingdom,Account Director,2023-10-01,2027-12-31,Net 30,77233,USD,Manual renewal,Sofia Martinez,Active,Low,4.0
+V011,Al Safa Legal Consultants WLL,Legal,Legal,Qatar,Client Partner,2024-11-01,2026-12-31,Net 45,83370,USD,Manual renewal,Ethan Brooks,Active,Medium,4.1
+V012,PeopleBridge Talent Ltd,Recruitment,Recruitment,United Kingdom,Service Manager,2025-12-01,2027-12-31,Net 60,89507,USD,Manual renewal,Priya Nair,Active,High,4.2
+V013,Kiteworks Logistics Pte Ltd,Logistics,Logistics,Singapore,Account Director,2023-01-01,2026-12-31,Net 30,95644,USD,Auto-renewal,Oliver Grant,Active,Low,4.3
+V014,GulfRoute Freight WLL,Logistics,Logistics,Qatar,Client Partner,2024-02-01,2027-12-31,Net 45,101781,USD,Manual renewal,Amina Rahman,Active,Medium,4.4
+V015,Workplace One Facilities Ltd,Facilities,Facilities,United Kingdom,Service Manager,2025-03-01,2026-12-31,Net 60,107918,USD,Manual renewal,Maya Chen,Active,High,4.5
+V016,Doha Office Services WLL,Facilities,Facilities,Qatar,Account Director,2023-04-01,2027-12-31,Net 30,114055,USD,Manual renewal,Daniel Okafor,Active,Low,4.6
+V017,VectorPoint Hardware Inc,Hardware,Hardware,United States,Client Partner,2024-05-01,2026-12-31,Net 45,120192,USD,Auto-renewal,Sofia Martinez,Active,Medium,4.7
+V018,MapleCore Systems Ltd,Hardware,Hardware,Canada,Service Manager,2025-06-01,2027-12-31,Net 60,126329,USD,Manual renewal,Ethan Brooks,Active,High,4.8
+V019,HarborShield Insurance plc,Insurance,Insurance,United Kingdom,Account Director,2023-07-01,2026-12-31,Net 30,132466,USD,Manual renewal,Priya Nair,Active,Low,3.1
+V020,SummitRisk Assurance Pte Ltd,Insurance,Insurance,Singapore,Client Partner,2024-08-01,2027-12-31,Net 45,138603,USD,Manual renewal,Oliver Grant,Active,Medium,3.2
+V021,ClearPath Learning Ltd,Training,Training,United Kingdom,Service Manager,2025-09-01,2026-12-31,Net 60,144740,USD,Auto-renewal,Amina Rahman,Active,High,3.3
+V022,NimblePay Payments Ltd,Payments,Payments,United Kingdom,Account Director,2023-10-01,2027-12-31,Net 30,150877,USD,Manual renewal,Maya Chen,Active,Low,3.4
+V023,SignalFrame Research GmbH,Research,Research,Germany,Client Partner,2024-11-01,2026-12-31,Net 45,157014,USD,Manual renewal,Daniel Okafor,Active,Medium,3.5
+V024,Atlas Travel Management Ltd,Travel,Travel,United Kingdom,Service Manager,2025-12-01,2027-12-31,Net 60,163151,USD,Manual renewal,Sofia Martinez,Active,High,3.6
+V025,Crescent Hospitality WLL,Travel,Travel,Qatar,Account Director,2023-01-01,2026-12-31,Net 30,169288,USD,Auto-renewal,Ethan Brooks,Active,Low,3.7
+V026,GreenGrid Utilities Ltd,Utilities,Utilities,United Kingdom,Client Partner,2024-02-01,2027-12-31,Net 45,175425,USD,Manual renewal,Priya Nair,Active,Medium,3.8
+V027,MetroFiber Networks WLL,Telecom,Telecom,Qatar,Service Manager,2025-03-01,2026-12-31,Net 60,181562,USD,Manual renewal,Oliver Grant,Active,High,3.9
+V028,SecureStack Cybersecurity Inc,Security,Security,United States,Account Director,2023-04-01,2027-12-31,Net 30,27699,USD,Manual renewal,Amina Rahman,Active,Low,4.0
+V029,Papertrail Records Ltd,Records,Records,United Kingdom,Client Partner,2024-05-01,2026-12-31,Net 45,33836,USD,Auto-renewal,Maya Chen,Active,Medium,4.1
+V030,Blue Dhow Catering WLL,Facilities,Facilities,Qatar,Service Manager,2025-06-01,2027-12-31,Net 60,39973,USD,Manual renewal,Daniel Okafor,Active,High,4.2
+V031,Westward Engineering Services,Professional,Professional,Canada,Account Director,2023-07-01,2026-12-31,Net 30,46110,USD,Manual renewal,Sofia Martinez,Active,Low,4.3
+V032,Pioneer Tax & Audit LLP,Audit,Audit,United Kingdom,Client Partner,2024-08-01,2027-12-31,Net 45,52247,USD,Manual renewal,Ethan Brooks,Active,Medium,4.4
+V033,CloudHarbor Backup Pte Ltd,Cloud,Cloud,Singapore,Service Manager,2025-09-01,2026-12-31,Net 60,58384,USD,Auto-renewal,Priya Nair,Active,High,4.5
+V034,Evergreen Mobility WLL,Travel,Travel,Qatar,Account Director,2023-10-01,2027-12-31,Net 30,64521,USD,Manual renewal,Oliver Grant,Active,Low,4.6
+V035,Studio Arc Workplace Design,Facilities,Facilities,Singapore,Client Partner,2024-11-01,2026-12-31,Net 45,70658,USD,Manual renewal,Amina Rahman,Active,Medium,4.7
+V036,OldTown Printworks Ltd,Inactive,Inactive,United Kingdom,Service Manager,2025-12-01,2027-12-31,Net 60,76795,USD,No active contract,Maya Chen,Inactive,Legacy,4.8
+V037,LegacyPath Consulting Inc,Inactive,Inactive,United States,Account Director,2023-01-01,2026-12-31,Net 30,82932,USD,No active contract,Daniel Okafor,Inactive,Legacy,3.1
+V038,RapidHire Solutions WLL,Inactive,Inactive,Qatar,Client Partner,2024-02-01,2027-12-31,Net 45,89069,USD,No active contract,Sofia Martinez,Inactive,Legacy,3.2
+V039,Cobalt Telecom Services Ltd,Inactive,Inactive,Canada,Service Manager,2025-03-01,2026-12-31,Net 60,95206,USD,No active contract,Ethan Brooks,Inactive,Legacy,3.3
+V040,First Meridian Office Supplies,Inactive,Inactive,United Kingdom,Account Director,2023-04-01,2027-12-31,Net 30,101343,USD,No active contract,Priya Nair,Inactive,Legacy,3.4

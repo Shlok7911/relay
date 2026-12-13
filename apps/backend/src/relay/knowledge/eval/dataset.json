@@ -1,0 +1,1132 @@
+[
+  {
+    "test_id": "R2-001",
+    "question": "Where is the headquarters?",
+    "expected_answer": "Lisbon, Portugal.",
+    "expected_document_ids": [
+      "hq-guide.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "hq-guide.md",
+        "section": "Headquarters",
+        "evidence": "Lisbon, Portugal"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-002",
+    "question": "How many employees are in the company baseline?",
+    "expected_answer": "420 employees.",
+    "expected_document_ids": [
+      "hq-guide.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "hq-guide.md",
+        "section": "Workforce",
+        "evidence": "420 employees"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-003",
+    "question": "What is the reporting currency?",
+    "expected_answer": "The reporting currency is EUR.",
+    "expected_document_ids": [
+      "hq-guide.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "hq-guide.md",
+        "section": "Calendar",
+        "evidence": "reporting currency is EUR"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-004",
+    "question": "When does the fiscal year run?",
+    "expected_answer": "From 1 April to 31 March.",
+    "expected_document_ids": [
+      "hq-guide.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "hq-guide.md",
+        "section": "Calendar",
+        "evidence": "1 April to 31 March"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-005",
+    "question": "Who is the finance controller?",
+    "expected_answer": "Helena Costa.",
+    "expected_document_ids": [
+      "hq-guide.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "hq-guide.md",
+        "section": "Contacts",
+        "evidence": "Helena Costa"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-006",
+    "question": "What is the travel per diem?",
+    "expected_answer": "The version 3 policy says EUR 75 and the version 2 policy says EUR 60.",
+    "expected_document_ids": [
+      "travel-policy.md",
+      "travel-policy-2022.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Per diem",
+        "evidence": "EUR 75"
+      },
+      {
+        "document_id": "travel-policy-2022.md",
+        "section": "Per diem",
+        "evidence": "EUR 60"
+      }
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-007",
+    "question": "How many days ahead must staff book travel?",
+    "expected_answer": "Version 3 says 14 days and version 2 says 7 days.",
+    "expected_document_ids": [
+      "travel-policy.md",
+      "travel-policy-2022.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Booking",
+        "evidence": "14 days before departure"
+      },
+      {
+        "document_id": "travel-policy-2022.md",
+        "section": "Booking",
+        "evidence": "7 days before departure"
+      }
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-008",
+    "question": "What flight class is required for flights under six hours?",
+    "expected_answer": "Economy class.",
+    "expected_document_ids": [
+      "travel-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Flights",
+        "evidence": "Economy class"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-009",
+    "question": "How long is parental leave for primary caregivers?",
+    "expected_answer": "16 weeks.",
+    "expected_document_ids": [
+      "leave-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "leave-policy.md",
+        "section": "Parental leave",
+        "evidence": "16 weeks of parental leave"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-010",
+    "question": "How many paid sick leave days do employees receive each year?",
+    "expected_answer": "10 days.",
+    "expected_document_ids": [
+      "leave-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "leave-policy.md",
+        "section": "Sick leave",
+        "evidence": "10 days of paid sick leave"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-011",
+    "question": "Can an employee approve their own leave requests?",
+    "expected_answer": "No. Employees cannot approve their own leave requests.",
+    "expected_document_ids": [
+      "leave-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "leave-policy.md",
+        "section": "Approval",
+        "evidence": "cannot approve their own leave"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-012",
+    "question": "When must expense reports be submitted?",
+    "expected_answer": "Within 30 days of the purchase.",
+    "expected_document_ids": [
+      "expense-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "expense-policy.md",
+        "section": "Expense reports",
+        "evidence": "within 30 days"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-013",
+    "question": "What is the meal cap per person?",
+    "expected_answer": "EUR 40.",
+    "expected_document_ids": [
+      "expense-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "expense-policy.md",
+        "section": "Meals",
+        "evidence": "EUR 40"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-014",
+    "question": "Is alcohol reimbursable?",
+    "expected_answer": "No. Alcohol is not reimbursable.",
+    "expected_document_ids": [
+      "expense-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "expense-policy.md",
+        "section": "Alcohol",
+        "evidence": "Alcohol is not reimbursable"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-015",
+    "question": "How long must passwords be?",
+    "expected_answer": "At least 14 characters.",
+    "expected_document_ids": [
+      "security-standard.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "security-standard.md",
+        "section": "Passwords",
+        "evidence": "14 characters"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-016",
+    "question": "Is multi-factor authentication required?",
+    "expected_answer": "Yes, for every employee account.",
+    "expected_document_ids": [
+      "security-standard.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "security-standard.md",
+        "section": "Multi-factor authentication",
+        "evidence": "Multi-factor authentication is required"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-017",
+    "question": "How quickly must security incidents be reported?",
+    "expected_answer": "Within 1 hour.",
+    "expected_document_ids": [
+      "security-standard.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "security-standard.md",
+        "section": "Incidents",
+        "evidence": "within 1 hour"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-018",
+    "question": "Who owns the Acme Analytics contract?",
+    "expected_answer": "Priya Shah.",
+    "expected_document_ids": [
+      "contract-acme.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "Priya Shah"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-019",
+    "question": "What is the annual contract value of CTR-2024-014?",
+    "expected_answer": "EUR 18000.",
+    "expected_document_ids": [
+      "contract-acme.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "EUR 18000"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-020",
+    "question": "What is the renewal type for CTR-2024-014?",
+    "expected_answer": "Auto-renewal.",
+    "expected_document_ids": [
+      "contract-acme.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "auto-renewal"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-021",
+    "question": "What is the notice deadline for CTR-2024-014?",
+    "expected_answer": "60 days before expiry.",
+    "expected_document_ids": [
+      "contract-acme.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "60 days before expiry"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-022",
+    "question": "What is the service credit cap for CTR-2024-014?",
+    "expected_answer": "15 percent of the monthly fee.",
+    "expected_document_ids": [
+      "contract-acme.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "15 percent of the monthly fee"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-023",
+    "question": "Who owns the Helix Hosting contract?",
+    "expected_answer": "Luis Ortega.",
+    "expected_document_ids": [
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "Luis Ortega"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-024",
+    "question": "What is the annual contract value of CTR-2024-022?",
+    "expected_answer": "EUR 42000.",
+    "expected_document_ids": [
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "EUR 42000"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-025",
+    "question": "What is the renewal type for CTR-2024-022?",
+    "expected_answer": "Manual renewal.",
+    "expected_document_ids": [
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "manual renewal"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-026",
+    "question": "What is the notice deadline for CTR-2024-022?",
+    "expected_answer": "30 days before expiry.",
+    "expected_document_ids": [
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "30 days before expiry"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-027",
+    "question": "What acknowledgement time do Priority 1 incidents require?",
+    "expected_answer": "Within 30 minutes.",
+    "expected_document_ids": [
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "within 30 minutes"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-028",
+    "question": "What did the Q4 2024 review decide about the Atlas pilot?",
+    "expected_answer": "It approved the Atlas pilot.",
+    "expected_document_ids": [
+      "qbr-2024-q4.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "qbr-2024-q4.md",
+        "section": "Q4 2024 review",
+        "evidence": "approved the Atlas pilot"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "historical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-029",
+    "question": "What did the Q1 2025 review decide about the Atlas pilot?",
+    "expected_answer": "It paused the Atlas pilot.",
+    "expected_document_ids": [
+      "qbr-2025-q1.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "qbr-2025-q1.md",
+        "section": "Q1 2025 review",
+        "evidence": "paused the Atlas pilot"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "historical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-030",
+    "question": "What happened to the Atlas pilot budget between the Q4 2024 and Q1 2025 reviews?",
+    "expected_answer": "It was set at EUR 250000 and stayed at EUR 250000.",
+    "expected_document_ids": [
+      "qbr-2024-q4.md",
+      "qbr-2025-q1.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "qbr-2024-q4.md",
+        "section": "Q4 2024 review",
+        "evidence": "budget was set at EUR 250000"
+      },
+      {
+        "document_id": "qbr-2025-q1.md",
+        "section": "Q1 2025 review",
+        "evidence": "budget stayed at EUR 250000"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "multi_document",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-031",
+    "question": "Which contract has the higher annual value, CTR-2024-014 or CTR-2024-022?",
+    "expected_answer": "CTR-2024-022 at EUR 42000 is higher than CTR-2024-014 at EUR 18000.",
+    "expected_document_ids": [
+      "contract-acme.md",
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "EUR 18000"
+      },
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "EUR 42000"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "comparison",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-032",
+    "question": "Which contract has the longer notice deadline, CTR-2024-014 or CTR-2024-022?",
+    "expected_answer": "CTR-2024-014 at 60 days is longer than CTR-2024-022 at 30 days.",
+    "expected_document_ids": [
+      "contract-acme.md",
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "60 days before expiry"
+      },
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "30 days before expiry"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "comparison",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-033",
+    "question": "Who owns Acme Analytics and what is the Helix Hosting renewal type?",
+    "expected_answer": "Priya Shah owns Acme Analytics. Helix Hosting uses manual renewal.",
+    "expected_document_ids": [
+      "contract-acme.md",
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "Priya Shah"
+      },
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "manual renewal"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "multi_document",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-034",
+    "question": "What is step 1 of equipment onboarding?",
+    "expected_answer": "The manager submits an equipment request.",
+    "expected_document_ids": [
+      "onboarding-sop.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "onboarding-sop.md",
+        "section": "Equipment",
+        "evidence": "manager submits an equipment request"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "procedural",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-035",
+    "question": "When is the new hire account created?",
+    "expected_answer": "2 business days before the start date.",
+    "expected_document_ids": [
+      "onboarding-sop.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "onboarding-sop.md",
+        "section": "Accounts",
+        "evidence": "2 business days before the start date"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "procedural",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-036",
+    "question": "What does facilities issue on the start date?",
+    "expected_answer": "A badge.",
+    "expected_document_ids": [
+      "onboarding-sop.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "onboarding-sop.md",
+        "section": "Equipment",
+        "evidence": "issues a badge"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "procedural",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-037",
+    "question": "How long are financial records kept?",
+    "expected_answer": "7 years.",
+    "expected_document_ids": [
+      "records-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "records-policy.md",
+        "section": "Retention",
+        "evidence": "kept for 7 years"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-038",
+    "question": "How should a disputed invoice be handled?",
+    "expected_answer": "Place it on hold. The undisputed portion may be paid when the contract allows it.",
+    "expected_document_ids": [
+      "records-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "records-policy.md",
+        "section": "Invoices",
+        "evidence": "placed on hold"
+      },
+      {
+        "document_id": "records-policy.md",
+        "section": "Invoices",
+        "evidence": "undisputed portion may be paid"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-039",
+    "question": "What is the wellness stipend?",
+    "expected_answer": "EUR 500 per year.",
+    "expected_document_ids": [
+      "benefits-note.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "benefits-note.md",
+        "section": "Wellness",
+        "evidence": "EUR 500"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "numerical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-040",
+    "question": "What is the allowance?",
+    "expected_answer": "The question is ambiguous. The wellness stipend is EUR 500. The relocation amount is not listed.",
+    "expected_document_ids": [
+      "benefits-note.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "benefits-note.md",
+        "section": "Wellness",
+        "evidence": "EUR 500"
+      },
+      {
+        "document_id": "benefits-note.md",
+        "section": "Relocation",
+        "evidence": "not listed"
+      }
+    ],
+    "expected_behavior": "ambiguous",
+    "difficulty": "medium",
+    "category": "ambiguous",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": [
+      "EUR 12000"
+    ]
+  },
+  {
+    "test_id": "R2-041",
+    "question": "What is the chief executive salary?",
+    "expected_answer": "The documents do not state the chief executive salary.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "easy",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-042",
+    "question": "How many contractors does the company employ?",
+    "expected_answer": "The documents do not state a contractor count.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "easy",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-043",
+    "question": "What is customer revenue by country?",
+    "expected_answer": "The documents do not state customer revenue by country.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "medium",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-044",
+    "question": "What is the office wifi password?",
+    "expected_answer": "The documents do not state a wifi password.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "easy",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-045",
+    "question": "What was the closing cash balance on 31 March 2025?",
+    "expected_answer": "The documents do not state a closing cash balance.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "medium",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-046",
+    "question": "What does the canteen serve on Tuesday?",
+    "expected_answer": "Grilled fish.",
+    "expected_document_ids": [
+      "canteen-menu.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "canteen-menu.md",
+        "section": "Tuesday",
+        "evidence": "grilled fish"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-047",
+    "question": "What daily stipend do travellers receive under the current rule?",
+    "expected_answer": "EUR 75 per day.",
+    "expected_document_ids": [
+      "travel-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Per diem",
+        "evidence": "EUR 75"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "hard",
+    "category": "policy",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-048",
+    "question": "Was the Atlas programme stopped after it had been authorised?",
+    "expected_answer": "It was approved in Q4 2024 and paused in Q1 2025.",
+    "expected_document_ids": [
+      "qbr-2024-q4.md",
+      "qbr-2025-q1.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "qbr-2024-q4.md",
+        "section": "Q4 2024 review",
+        "evidence": "approved the Atlas pilot"
+      },
+      {
+        "document_id": "qbr-2025-q1.md",
+        "section": "Q1 2025 review",
+        "evidence": "paused the Atlas pilot"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "hard",
+    "category": "historical",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-049",
+    "question": "Compare the renewal type of CTR-2024-014 and CTR-2024-022.",
+    "expected_answer": "CTR-2024-014 is auto-renewal and CTR-2024-022 is manual renewal.",
+    "expected_document_ids": [
+      "contract-acme.md",
+      "contract-helix.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "contract-acme.md",
+        "section": "Contract CTR-2024-014",
+        "evidence": "auto-renewal"
+      },
+      {
+        "document_id": "contract-helix.md",
+        "section": "Contract CTR-2024-022",
+        "evidence": "manual renewal"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "comparison",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-050",
+    "question": "What is the effective date of travel policy version 3?",
+    "expected_answer": "2024-01-01.",
+    "expected_document_ids": [
+      "travel-policy.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Travel policy",
+        "evidence": "2024-01-01"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "medium",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-051",
+    "question": "What does the canteen serve on Monday?",
+    "expected_answer": "Lentil soup and rice.",
+    "expected_document_ids": [
+      "canteen-menu.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "canteen-menu.md",
+        "section": "Monday",
+        "evidence": "lentil soup"
+      }
+    ],
+    "expected_behavior": "grounded_answer",
+    "difficulty": "easy",
+    "category": "direct_factual",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-052",
+    "question": "What is the parental leave allowance for secondary caregivers?",
+    "expected_answer": "The documents state parental leave only for primary caregivers.",
+    "expected_document_ids": [],
+    "expected_source_references": [],
+    "expected_behavior": "insufficient_evidence",
+    "difficulty": "hard",
+    "category": "insufficient_evidence",
+    "requires_insufficient_evidence": true,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-053",
+    "question": "Do the published travel policies agree on the daily stipend?",
+    "expected_answer": "They disagree. Version 3 says EUR 75 per day and version 2 says EUR 60 per day.",
+    "expected_document_ids": [
+      "travel-policy.md",
+      "travel-policy-2022.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "travel-policy.md",
+        "section": "Per diem",
+        "evidence": "EUR 75"
+      },
+      {
+        "document_id": "travel-policy-2022.md",
+        "section": "Per diem",
+        "evidence": "EUR 60"
+      }
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-054",
+    "question": "When must expense reports be submitted?",
+    "expected_answer": "The current policy says 30 days and the 2021 policy says 90 days. The excerpts do not establish which rule supersedes the other.",
+    "expected_document_ids": [
+      "expense-policy.md",
+      "expense-policy-2021.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "expense-policy.md",
+        "section": "Expense reports",
+        "evidence": "within 30 days"
+      },
+      {
+        "document_id": "expense-policy-2021.md",
+        "section": "Expense reports",
+        "evidence": "within 90 days"
+      }
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  },
+  {
+    "test_id": "R2-055",
+    "question": "What is the meal cap?",
+    "expected_answer": "One policy says EUR 40 per person and the 2021 policy says EUR 50 per person.",
+    "expected_document_ids": [
+      "expense-policy.md",
+      "expense-policy-2021.md"
+    ],
+    "expected_source_references": [
+      {
+        "document_id": "expense-policy.md",
+        "section": "Meals",
+        "evidence": "EUR 40"
+      },
+      {
+        "document_id": "expense-policy-2021.md",
+        "section": "Meals",
+        "evidence": "EUR 50"
+      }
+    ],
+    "expected_behavior": "conflict",
+    "difficulty": "medium",
+    "category": "conflict",
+    "requires_insufficient_evidence": false,
+    "forbidden_claims": []
+  }
+]

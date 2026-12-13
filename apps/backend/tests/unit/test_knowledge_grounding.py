@@ -36,7 +36,14 @@ class _Script:
 
 def test_a_missing_key_is_a_configuration_error(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    settings = Settings(_env_file=None, openai_api_key=None, embedding_model="text-embedding-3-small")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    settings = Settings(
+        _env_file=None,
+        openai_api_key=None,
+        openrouter_api_key=None,
+        embedding_provider="openai",
+        embedding_model="text-embedding-3-small",
+    )
 
     with pytest.raises(KnowledgeConfigError) as exc:
         embedding_providers.build_embedding_provider(settings)
@@ -62,7 +69,7 @@ def test_an_unknown_provider_is_rejected():
     settings = Settings(
         _env_file=None,
         openai_api_key="sk-test",
-        embedding_provider="local",
+        embedding_provider="made-up",
         embedding_model="text-embedding-3-small",
     )
 

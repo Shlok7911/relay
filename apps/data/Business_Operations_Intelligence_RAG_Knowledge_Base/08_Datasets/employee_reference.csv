@@ -1,0 +1,171 @@
+employee_ref,department,cost_center,role_family,office,status
+EMP-1001,Engineering,CC-100,Analyst,London,Active
+EMP-1002,Product,CC-200,Manager,Doha,Active
+EMP-1003,Sales,CC-300,Specialist,Singapore,Active
+EMP-1004,Marketing,CC-400,Director,Toronto,Active
+EMP-1005,People & Culture,CC-500,Engineer,London,Active
+EMP-1006,Finance & Legal,CC-600,Analyst,Doha,Active
+EMP-1007,Operations,CC-700,Manager,Singapore,Active
+EMP-1008,Engineering,CC-100,Specialist,Toronto,Active
+EMP-1009,Product,CC-200,Director,London,Active
+EMP-1010,Sales,CC-300,Engineer,Doha,Active
+EMP-1011,Marketing,CC-400,Analyst,Singapore,Active
+EMP-1012,People & Culture,CC-500,Manager,Toronto,Active
+EMP-1013,Finance & Legal,CC-600,Specialist,London,Active
+EMP-1014,Operations,CC-700,Director,Doha,Active
+EMP-1015,Engineering,CC-100,Engineer,Singapore,Active
+EMP-1016,Product,CC-200,Analyst,Toronto,Active
+EMP-1017,Sales,CC-300,Manager,London,Active
+EMP-1018,Marketing,CC-400,Specialist,Doha,Active
+EMP-1019,People & Culture,CC-500,Director,Singapore,Active
+EMP-1020,Finance & Legal,CC-600,Engineer,Toronto,Active
+EMP-1021,Operations,CC-700,Analyst,London,Active
+EMP-1022,Engineering,CC-100,Manager,Doha,Active
+EMP-1023,Product,CC-200,Specialist,Singapore,Active
+EMP-1024,Sales,CC-300,Director,Toronto,Active
+EMP-1025,Marketing,CC-400,Engineer,London,Active
+EMP-1026,People & Culture,CC-500,Analyst,Doha,Active
+EMP-1027,Finance & Legal,CC-600,Manager,Singapore,Active
+EMP-1028,Operations,CC-700,Specialist,Toronto,Active
+EMP-1029,Engineering,CC-100,Director,London,Active
+EMP-1030,Product,CC-200,Engineer,Doha,Active
+EMP-1031,Sales,CC-300,Analyst,Singapore,Active
+EMP-1032,Marketing,CC-400,Manager,Toronto,Active
+EMP-1033,People & Culture,CC-500,Specialist,London,Active
+EMP-1034,Finance & Legal,CC-600,Director,Doha,Active
+EMP-1035,Operations,CC-700,Engineer,Singapore,Active
+EMP-1036,Engineering,CC-100,Analyst,Toronto,Active
+EMP-1037,Product,CC-200,Manager,London,Active
+EMP-1038,Sales,CC-300,Specialist,Doha,Active
+EMP-1039,Marketing,CC-400,Director,Singapore,Active
+EMP-1040,People & Culture,CC-500,Engineer,Toronto,Active
+EMP-1041,Finance & Legal,CC-600,Analyst,London,Active
+EMP-1042,Operations,CC-700,Manager,Doha,Active
+EMP-1043,Engineering,CC-100,Specialist,Singapore,Active
+EMP-1044,Product,CC-200,Director,Toronto,Active
+EMP-1045,Sales,CC-300,Engineer,London,Active
+EMP-1046,Marketing,CC-400,Analyst,Doha,Active
+EMP-1047,People & Culture,CC-500,Manager,Singapore,Active
+EMP-1048,Finance & Legal,CC-600,Specialist,Toronto,Active
+EMP-1049,Operations,CC-700,Director,London,Active
+EMP-1050,Engineering,CC-100,Engineer,Doha,Active
+EMP-1051,Product,CC-200,Analyst,Singapore,Active
+EMP-1052,Sales,CC-300,Manager,Toronto,Active
+EMP-1053,Marketing,CC-400,Specialist,London,Active
+EMP-1054,People & Culture,CC-500,Director,Doha,Active
+EMP-1055,Finance & Legal,CC-600,Engineer,Singapore,Active
+EMP-1056,Operations,CC-700,Analyst,Toronto,Active
+EMP-1057,Engineering,CC-100,Manager,London,Active
+EMP-1058,Product,CC-200,Specialist,Doha,Active
+EMP-1059,Sales,CC-300,Director,Singapore,Active
+EMP-1060,Marketing,CC-400,Engineer,Toronto,Active
+EMP-1061,People & Culture,CC-500,Analyst,London,Active
+EMP-1062,Finance & Legal,CC-600,Manager,Doha,Active
+EMP-1063,Operations,CC-700,Specialist,Singapore,Active
+EMP-1064,Engineering,CC-100,Director,Toronto,Active
+EMP-1065,Product,CC-200,Engineer,London,Active
+EMP-1066,Sales,CC-300,Analyst,Doha,Active
+EMP-1067,Marketing,CC-400,Manager,Singapore,Active
+EMP-1068,People & Culture,CC-500,Specialist,Toronto,Active
+EMP-1069,Finance & Legal,CC-600,Director,London,Active
+EMP-1070,Operations,CC-700,Engineer,Doha,Active
+EMP-1071,Engineering,CC-100,Analyst,Singapore,Active
+EMP-1072,Product,CC-200,Manager,Toronto,Active
+EMP-1073,Sales,CC-300,Specialist,London,Active
+EMP-1074,Marketing,CC-400,Director,Doha,Active
+EMP-1075,People & Culture,CC-500,Engineer,Singapore,Active
+EMP-1076,Finance & Legal,CC-600,Analyst,Toronto,Active
+EMP-1077,Operations,CC-700,Manager,London,Active
+EMP-1078,Engineering,CC-100,Specialist,Doha,Active
+EMP-1079,Product,CC-200,Director,Singapore,Active
+EMP-1080,Sales,CC-300,Engineer,Toronto,Active
+EMP-1081,Marketing,CC-400,Analyst,London,Active
+EMP-1082,People & Culture,CC-500,Manager,Doha,Active
+EMP-1083,Finance & Legal,CC-600,Specialist,Singapore,Active
+EMP-1084,Operations,CC-700,Director,Toronto,Active
+EMP-1085,Engineering,CC-100,Engineer,London,Active
+EMP-1086,Product,CC-200,Analyst,Doha,Active
+EMP-1087,Sales,CC-300,Manager,Singapore,Active
+EMP-1088,Marketing,CC-400,Specialist,Toronto,Active
+EMP-1089,People & Culture,CC-500,Director,London,Active
+EMP-1090,Finance & Legal,CC-600,Engineer,Doha,Active
+EMP-1091,Operations,CC-700,Analyst,Singapore,Active
+EMP-1092,Engineering,CC-100,Manager,Toronto,Active
+EMP-1093,Product,CC-200,Specialist,London,Active
+EMP-1094,Sales,CC-300,Director,Doha,Active
+EMP-1095,Marketing,CC-400,Engineer,Singapore,Active
+EMP-1096,People & Culture,CC-500,Analyst,Toronto,Active
+EMP-1097,Finance & Legal,CC-600,Manager,London,Active
+EMP-1098,Operations,CC-700,Specialist,Doha,Active
+EMP-1099,Engineering,CC-100,Director,Singapore,Active
+EMP-1100,Product,CC-200,Engineer,Toronto,Active
+EMP-1101,Sales,CC-300,Analyst,London,Active
+EMP-1102,Marketing,CC-400,Manager,Doha,Active
+EMP-1103,People & Culture,CC-500,Specialist,Singapore,Active
+EMP-1104,Finance & Legal,CC-600,Director,Toronto,Active
+EMP-1105,Operations,CC-700,Engineer,London,Active
+EMP-1106,Engineering,CC-100,Analyst,Doha,Active
+EMP-1107,Product,CC-200,Manager,Singapore,Active
+EMP-1108,Sales,CC-300,Specialist,Toronto,Active
+EMP-1109,Marketing,CC-400,Director,London,Active
+EMP-1110,People & Culture,CC-500,Engineer,Doha,Active
+EMP-1111,Finance & Legal,CC-600,Analyst,Singapore,Active
+EMP-1112,Operations,CC-700,Manager,Toronto,Active
+EMP-1113,Engineering,CC-100,Specialist,London,Active
+EMP-1114,Product,CC-200,Director,Doha,Active
+EMP-1115,Sales,CC-300,Engineer,Singapore,Active
+EMP-1116,Marketing,CC-400,Analyst,Toronto,Active
+EMP-1117,People & Culture,CC-500,Manager,London,Active
+EMP-1118,Finance & Legal,CC-600,Specialist,Doha,Active
+EMP-1119,Operations,CC-700,Director,Singapore,Active
+EMP-1120,Engineering,CC-100,Engineer,Toronto,Active
+EMP-1121,Product,CC-200,Analyst,London,Active
+EMP-1122,Sales,CC-300,Manager,Doha,Active
+EMP-1123,Marketing,CC-400,Specialist,Singapore,Active
+EMP-1124,People & Culture,CC-500,Director,Toronto,Active
+EMP-1125,Finance & Legal,CC-600,Engineer,London,Active
+EMP-1126,Operations,CC-700,Analyst,Doha,Active
+EMP-1127,Engineering,CC-100,Manager,Singapore,Active
+EMP-1128,Product,CC-200,Specialist,Toronto,Active
+EMP-1129,Sales,CC-300,Director,London,Active
+EMP-1130,Marketing,CC-400,Engineer,Doha,Active
+EMP-1131,People & Culture,CC-500,Analyst,Singapore,Active
+EMP-1132,Finance & Legal,CC-600,Manager,Toronto,Active
+EMP-1133,Operations,CC-700,Specialist,London,Active
+EMP-1134,Engineering,CC-100,Director,Doha,Active
+EMP-1135,Product,CC-200,Engineer,Singapore,Active
+EMP-1136,Sales,CC-300,Analyst,Toronto,Active
+EMP-1137,Marketing,CC-400,Manager,London,Active
+EMP-1138,People & Culture,CC-500,Specialist,Doha,Active
+EMP-1139,Finance & Legal,CC-600,Director,Singapore,Active
+EMP-1140,Operations,CC-700,Engineer,Toronto,Active
+EMP-1141,Engineering,CC-100,Analyst,London,Active
+EMP-1142,Product,CC-200,Manager,Doha,Active
+EMP-1143,Sales,CC-300,Specialist,Singapore,Active
+EMP-1144,Marketing,CC-400,Director,Toronto,Active
+EMP-1145,People & Culture,CC-500,Engineer,London,Active
+EMP-1146,Finance & Legal,CC-600,Analyst,Doha,Active
+EMP-1147,Operations,CC-700,Manager,Singapore,Active
+EMP-1148,Engineering,CC-100,Specialist,Toronto,Active
+EMP-1149,Product,CC-200,Director,London,Active
+EMP-1150,Sales,CC-300,Engineer,Doha,Active
+EMP-1151,Marketing,CC-400,Analyst,Singapore,Active
+EMP-1152,People & Culture,CC-500,Manager,Toronto,Active
+EMP-1153,Finance & Legal,CC-600,Specialist,London,Active
+EMP-1154,Operations,CC-700,Director,Doha,Active
+EMP-1155,Engineering,CC-100,Engineer,Singapore,Active
+EMP-1156,Product,CC-200,Analyst,Toronto,Active
+EMP-1157,Sales,CC-300,Manager,London,Active
+EMP-1158,Marketing,CC-400,Specialist,Doha,Active
+EMP-1159,People & Culture,CC-500,Director,Singapore,Active
+EMP-1160,Finance & Legal,CC-600,Engineer,Toronto,Active
+EMP-1161,Operations,CC-700,Analyst,London,Active
+EMP-1162,Engineering,CC-100,Manager,Doha,Active
+EMP-1163,Product,CC-200,Specialist,Singapore,Active
+EMP-1164,Sales,CC-300,Director,Toronto,Active
+EMP-1165,Marketing,CC-400,Engineer,London,Active
+EMP-1166,People & Culture,CC-500,Analyst,Doha,Active
+EMP-1167,Finance & Legal,CC-600,Manager,Singapore,Active
+EMP-1168,Operations,CC-700,Specialist,Toronto,Active
+EMP-1169,Engineering,CC-100,Director,London,Active
+EMP-1170,Product,CC-200,Engineer,Doha,Active

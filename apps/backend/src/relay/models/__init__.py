@@ -1,7 +1,7 @@
 """SQLAlchemy models for workspace ingestion metadata and operational records."""
 
 from relay.models.base import Base
-from relay.models.knowledge import Document, DocumentChunk
+from relay.models.knowledge import ChunkEmbeddingSpace, Document, DocumentChunk
 from relay.models.operational import (
     Approval,
     Client,
@@ -41,6 +41,7 @@ from relay.models.tables import (
 __all__ = [
     "Approval",
     "Base",
+    "ChunkEmbeddingSpace",
     "Client",
     "ClientTicket",
     "ColumnProfile",

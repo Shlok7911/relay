@@ -8,6 +8,29 @@ export type Citation = {
   chunk_index: number;
   excerpt: string;
   similarity: number;
+  version?: string | null;
+  effective_date?: string | null;
+};
+
+export type SourceConflict = {
+  summary: string;
+  markers: number[];
+};
+
+export type RetrievalHit = {
+  rank: number;
+  chunk_id: string;
+  document_id: string;
+  filename: string;
+  page: number | null;
+  section: string | null;
+  similarity: number;
+  lexical_score: number;
+  kept: boolean;
+  excerpt: string;
+  method?: string | null;
+  rank_before?: number | null;
+  rank_after?: number | null;
 };
 
 export type AssistantAnswer = {
@@ -15,6 +38,12 @@ export type AssistantAnswer = {
   insufficient_evidence: boolean;
   citations: Citation[];
   inferences: string[];
+  sources_retrieved?: number | null;
+  conflicts?: SourceConflict[];
+  retrieval?: RetrievalHit[] | null;
+  retrieval_ms?: number | null;
+  retrieval_method?: string | null;
+  reranked?: boolean | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,11 +64,21 @@ export function parseAnswer(value: unknown): AssistantAnswer | null {
     if (!citation) return null;
     citations.push(citation);
   }
+  const conflicts = parseConflicts(record.conflicts);
+  if (!conflicts) return null;
+  const retrieval = parseRetrieval(record.retrieval);
+  if (retrieval === undefined) return null;
   return {
     answer: record.answer,
     insufficient_evidence: record.insufficient_evidence,
     citations,
     inferences,
+    sources_retrieved: parseCount(record.sources_retrieved),
+    conflicts,
+    retrieval,
+    retrieval_ms: typeof record.retrieval_ms === "number" && Number.isFinite(record.retrieval_ms) ? record.retrieval_ms : null,
+    retrieval_method: typeof record.retrieval_method === "string" && record.retrieval_method.trim() ? record.retrieval_method.trim() : null,
+    reranked: typeof record.reranked === "boolean" ? record.reranked : null,
   };
 }
 
@@ -60,7 +99,13 @@ export function citationLabel(citation: Citation): string {
   const parts = [citation.filename];
   if (citation.page !== null) parts.push(`page ${citation.page}`);
   if (citation.section) parts.push(citation.section);
+  if (citation.version) parts.push(`version ${citation.version}`);
+  if (citation.effective_date) parts.push(`effective ${citation.effective_date}`);
   return parts.join(", ");
+}
+
+export function sourceCountLabel(count: number): string {
+  return `${count} ${count === 1 ? "source" : "sources"} retrieved`;
 }
 
 function parseCitation(value: unknown): Citation | null {
@@ -83,7 +128,69 @@ function parseCitation(value: unknown): Citation | null {
     chunk_index: record.chunk_index,
     excerpt: record.excerpt,
     similarity: record.similarity,
+    version: typeof record.version === "string" && record.version.trim() ? record.version.trim() : null,
+    effective_date: typeof record.effective_date === "string" && record.effective_date.trim() ? record.effective_date.trim() : null,
   };
+}
+
+function parseConflicts(value: unknown): SourceConflict[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return null;
+  const conflicts: SourceConflict[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") return null;
+    const record = item as Record<string, unknown>;
+    if (typeof record.summary !== "string" || !record.summary.trim() || !Array.isArray(record.markers)) return null;
+    const markers = record.markers.filter((marker) => isCount(marker) && marker > 0);
+    if (markers.length !== record.markers.length || markers.length < 2) return null;
+    conflicts.push({ summary: record.summary.trim(), markers });
+  }
+  return conflicts;
+}
+
+function parseRetrieval(value: unknown): RetrievalHit[] | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (!Array.isArray(value)) return undefined;
+  const hits: RetrievalHit[] = [];
+  for (const item of value) {
+    const hit = parseRetrievalHit(item);
+    if (!hit) return undefined;
+    hits.push(hit);
+  }
+  return hits;
+}
+
+function parseRetrievalHit(value: unknown): RetrievalHit | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (!isUuid(record.document_id) || !isUuid(record.chunk_id)) return null;
+  if (typeof record.filename !== "string" || !record.filename.trim()) return null;
+  if (typeof record.excerpt !== "string" || !record.excerpt.trim()) return null;
+  if (!isCount(record.rank) || record.rank < 1) return null;
+  if (record.page !== null && !isCount(record.page)) return null;
+  if (record.section !== null && typeof record.section !== "string") return null;
+  if (typeof record.similarity !== "number" || Number.isNaN(record.similarity)) return null;
+  if (typeof record.lexical_score !== "number" || Number.isNaN(record.lexical_score)) return null;
+  if (typeof record.kept !== "boolean") return null;
+  return {
+    rank: record.rank,
+    chunk_id: record.chunk_id,
+    document_id: record.document_id,
+    filename: record.filename,
+    page: record.page,
+    section: typeof record.section === "string" && record.section.trim() ? record.section : null,
+    similarity: record.similarity,
+    lexical_score: record.lexical_score,
+    kept: record.kept,
+    excerpt: record.excerpt,
+    method: typeof record.method === "string" && record.method.trim() ? record.method.trim() : null,
+    rank_before: isCount(record.rank_before) && record.rank_before > 0 ? record.rank_before : null,
+    rank_after: isCount(record.rank_after) && record.rank_after > 0 ? record.rank_after : null,
+  };
+}
+
+function parseCount(value: unknown): number | null {
+  return isCount(value) ? value : null;
 }
 
 function isUuid(value: unknown): value is string {

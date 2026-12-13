@@ -1,0 +1,141 @@
+department,job_family,job_level,minimum_salary,midpoint_salary,maximum_salary,currency,applicable_location
+Engineering,Engineering,L1,33600,42000,50400,GBP,London
+Engineering,Engineering,L2,44800,56000,67200,GBP,London
+Engineering,Engineering,L3,59200,74000,88800,GBP,London
+Engineering,Engineering,L4,76800,96000,115200,GBP,London
+Engineering,Engineering,L5,100000,125000,150000,GBP,London
+Engineering,Engineering,L1,122320,152900,183480,QAR,Doha
+Engineering,Engineering,L2,163040,203800,244560,QAR,Doha
+Engineering,Engineering,L3,215520,269400,323280,QAR,Doha
+Engineering,Engineering,L4,279520,349400,419280,QAR,Doha
+Engineering,Engineering,L5,364000,455000,546000,QAR,Doha
+Engineering,Engineering,L1,45360,56700,68040,SGD,Singapore
+Engineering,Engineering,L2,60480,75600,90720,SGD,Singapore
+Engineering,Engineering,L3,79920,99900,119880,SGD,Singapore
+Engineering,Engineering,L4,103680,129600,155520,SGD,Singapore
+Engineering,Engineering,L5,135040,168800,202560,SGD,Singapore
+Engineering,Engineering,L1,45680,57100,68520,CAD,Toronto
+Engineering,Engineering,L2,60960,76200,91440,CAD,Toronto
+Engineering,Engineering,L3,80480,100600,120720,CAD,Toronto
+Engineering,Engineering,L4,104480,130600,156720,CAD,Toronto
+Engineering,Engineering,L5,136000,170000,204000,CAD,Toronto
+Product,Product,L1,33600,42000,50400,GBP,London
+Product,Product,L2,44800,56000,67200,GBP,London
+Product,Product,L3,59200,74000,88800,GBP,London
+Product,Product,L4,76800,96000,115200,GBP,London
+Product,Product,L5,100000,125000,150000,GBP,London
+Product,Product,L1,122320,152900,183480,QAR,Doha
+Product,Product,L2,163040,203800,244560,QAR,Doha
+Product,Product,L3,215520,269400,323280,QAR,Doha
+Product,Product,L4,279520,349400,419280,QAR,Doha
+Product,Product,L5,364000,455000,546000,QAR,Doha
+Product,Product,L1,45360,56700,68040,SGD,Singapore
+Product,Product,L2,60480,75600,90720,SGD,Singapore
+Product,Product,L3,79920,99900,119880,SGD,Singapore
+Product,Product,L4,103680,129600,155520,SGD,Singapore
+Product,Product,L5,135040,168800,202560,SGD,Singapore
+Product,Product,L1,45680,57100,68520,CAD,Toronto
+Product,Product,L2,60960,76200,91440,CAD,Toronto
+Product,Product,L3,80480,100600,120720,CAD,Toronto
+Product,Product,L4,104480,130600,156720,CAD,Toronto
+Product,Product,L5,136000,170000,204000,CAD,Toronto
+Sales,Sales,L1,33600,42000,50400,GBP,London
+Sales,Sales,L2,44800,56000,67200,GBP,London
+Sales,Sales,L3,59200,74000,88800,GBP,London
+Sales,Sales,L4,76800,96000,115200,GBP,London
+Sales,Sales,L5,100000,125000,150000,GBP,London
+Sales,Sales,L1,122320,152900,183480,QAR,Doha
+Sales,Sales,L2,163040,203800,244560,QAR,Doha
+Sales,Sales,L3,215520,269400,323280,QAR,Doha
+Sales,Sales,L4,279520,349400,419280,QAR,Doha
+Sales,Sales,L5,364000,455000,546000,QAR,Doha
+Sales,Sales,L1,45360,56700,68040,SGD,Singapore
+Sales,Sales,L2,60480,75600,90720,SGD,Singapore
+Sales,Sales,L3,79920,99900,119880,SGD,Singapore
+Sales,Sales,L4,103680,129600,155520,SGD,Singapore
+Sales,Sales,L5,135040,168800,202560,SGD,Singapore
+Sales,Sales,L1,45680,57100,68520,CAD,Toronto
+Sales,Sales,L2,60960,76200,91440,CAD,Toronto
+Sales,Sales,L3,80480,100600,120720,CAD,Toronto
+Sales,Sales,L4,104480,130600,156720,CAD,Toronto
+Sales,Sales,L5,136000,170000,204000,CAD,Toronto
+Marketing,Marketing,L1,33600,42000,50400,GBP,London
+Marketing,Marketing,L2,44800,56000,67200,GBP,London
+Marketing,Marketing,L3,59200,74000,88800,GBP,London
+Marketing,Marketing,L4,76800,96000,115200,GBP,London
+Marketing,Marketing,L5,100000,125000,150000,GBP,London
+Marketing,Marketing,L1,122320,152900,183480,QAR,Doha
+Marketing,Marketing,L2,163040,203800,244560,QAR,Doha
+Marketing,Marketing,L3,215520,269400,323280,QAR,Doha
+Marketing,Marketing,L4,279520,349400,419280,QAR,Doha
+Marketing,Marketing,L5,364000,455000,546000,QAR,Doha
+Marketing,Marketing,L1,45360,56700,68040,SGD,Singapore
+Marketing,Marketing,L2,60480,75600,90720,SGD,Singapore
+Marketing,Marketing,L3,79920,99900,119880,SGD,Singapore
+Marketing,Marketing,L4,103680,129600,155520,SGD,Singapore
+Marketing,Marketing,L5,135040,168800,202560,SGD,Singapore
+Marketing,Marketing,L1,45680,57100,68520,CAD,Toronto
+Marketing,Marketing,L2,60960,76200,91440,CAD,Toronto
+Marketing,Marketing,L3,80480,100600,120720,CAD,Toronto
+Marketing,Marketing,L4,104480,130600,156720,CAD,Toronto
+Marketing,Marketing,L5,136000,170000,204000,CAD,Toronto
+People & Culture,People & Culture,L1,33600,42000,50400,GBP,London
+People & Culture,People & Culture,L2,44800,56000,67200,GBP,London
+People & Culture,People & Culture,L3,59200,74000,88800,GBP,London
+People & Culture,People & Culture,L4,76800,96000,115200,GBP,London
+People & Culture,People & Culture,L5,100000,125000,150000,GBP,London
+People & Culture,People & Culture,L1,122320,152900,183480,QAR,Doha
+People & Culture,People & Culture,L2,163040,203800,244560,QAR,Doha
+People & Culture,People & Culture,L3,215520,269400,323280,QAR,Doha
+People & Culture,People & Culture,L4,279520,349400,419280,QAR,Doha
+People & Culture,People & Culture,L5,364000,455000,546000,QAR,Doha
+People & Culture,People & Culture,L1,45360,56700,68040,SGD,Singapore
+People & Culture,People & Culture,L2,60480,75600,90720,SGD,Singapore
+People & Culture,People & Culture,L3,79920,99900,119880,SGD,Singapore
+People & Culture,People & Culture,L4,103680,129600,155520,SGD,Singapore
+People & Culture,People & Culture,L5,135040,168800,202560,SGD,Singapore
+People & Culture,People & Culture,L1,45680,57100,68520,CAD,Toronto
+People & Culture,People & Culture,L2,60960,76200,91440,CAD,Toronto
+People & Culture,People & Culture,L3,80480,100600,120720,CAD,Toronto
+People & Culture,People & Culture,L4,104480,130600,156720,CAD,Toronto
+People & Culture,People & Culture,L5,136000,170000,204000,CAD,Toronto
+Finance & Legal,Finance & Legal,L1,33600,42000,50400,GBP,London
+Finance & Legal,Finance & Legal,L2,44800,56000,67200,GBP,London
+Finance & Legal,Finance & Legal,L3,59200,74000,88800,GBP,London
+Finance & Legal,Finance & Legal,L4,76800,96000,115200,GBP,London
+Finance & Legal,Finance & Legal,L5,100000,125000,150000,GBP,London
+Finance & Legal,Finance & Legal,L1,122320,152900,183480,QAR,Doha
+Finance & Legal,Finance & Legal,L2,163040,203800,244560,QAR,Doha
+Finance & Legal,Finance & Legal,L3,215520,269400,323280,QAR,Doha
+Finance & Legal,Finance & Legal,L4,279520,349400,419280,QAR,Doha
+Finance & Legal,Finance & Legal,L5,364000,455000,546000,QAR,Doha
+Finance & Legal,Finance & Legal,L1,45360,56700,68040,SGD,Singapore
+Finance & Legal,Finance & Legal,L2,60480,75600,90720,SGD,Singapore
+Finance & Legal,Finance & Legal,L3,79920,99900,119880,SGD,Singapore
+Finance & Legal,Finance & Legal,L4,103680,129600,155520,SGD,Singapore
+Finance & Legal,Finance & Legal,L5,135040,168800,202560,SGD,Singapore
+Finance & Legal,Finance & Legal,L1,45680,57100,68520,CAD,Toronto
+Finance & Legal,Finance & Legal,L2,60960,76200,91440,CAD,Toronto
+Finance & Legal,Finance & Legal,L3,80480,100600,120720,CAD,Toronto
+Finance & Legal,Finance & Legal,L4,104480,130600,156720,CAD,Toronto
+Finance & Legal,Finance & Legal,L5,136000,170000,204000,CAD,Toronto
+Operations,Operations,L1,33600,42000,50400,GBP,London
+Operations,Operations,L2,44800,56000,67200,GBP,London
+Operations,Operations,L3,59200,74000,88800,GBP,London
+Operations,Operations,L4,76800,96000,115200,GBP,London
+Operations,Operations,L5,100000,125000,150000,GBP,London
+Operations,Operations,L1,122320,152900,183480,QAR,Doha
+Operations,Operations,L2,163040,203800,244560,QAR,Doha
+Operations,Operations,L3,215520,269400,323280,QAR,Doha
+Operations,Operations,L4,279520,349400,419280,QAR,Doha
+Operations,Operations,L5,364000,455000,546000,QAR,Doha
+Operations,Operations,L1,45360,56700,68040,SGD,Singapore
+Operations,Operations,L2,60480,75600,90720,SGD,Singapore
+Operations,Operations,L3,79920,99900,119880,SGD,Singapore
+Operations,Operations,L4,103680,129600,155520,SGD,Singapore
+Operations,Operations,L5,135040,168800,202560,SGD,Singapore
+Operations,Operations,L1,45680,57100,68520,CAD,Toronto
+Operations,Operations,L2,60960,76200,91440,CAD,Toronto
+Operations,Operations,L3,80480,100600,120720,CAD,Toronto
+Operations,Operations,L4,104480,130600,156720,CAD,Toronto
+Operations,Operations,L5,136000,170000,204000,CAD,Toronto

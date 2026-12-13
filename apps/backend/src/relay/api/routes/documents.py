@@ -129,6 +129,8 @@ def _view(document, chunk_count: int) -> DocumentView:
 
 
 def _api_error(exc: KnowledgeError) -> APIError:
+    if exc.code == "embedding_space_incompatible":
+        return APIError(409, exc.code, exc.message)
     if isinstance(exc, KnowledgeConfigError):
         return APIError(503, exc.code, exc.message)
     if exc.code == "too_large":

@@ -1,0 +1,49 @@
+question_id,question,expected_answer,question_type,supporting_documents,supporting_record_ids
+RAG-001,What is NSG's reporting currency and fiscal year?,USD; 1 January to 31 December.,Direct lookup,company_overview.md,CORP-001
+RAG-002,Who owns Engineering and what is its cost centre?,Maya Chen; CC-100.,Direct lookup,company_overview.md;department_master.csv,D01
+RAG-003,Which city is headquarters?,"London, United Kingdom.",Direct lookup,company_overview.md,LOC-01
+RAG-004,How many employees and departments are in the company baseline?,960 employees across seven departments.,Direct lookup,company_overview.md,CORP-001
+RAG-005,How many active vendors are listed?,35 active vendors.,Direct lookup,vendor_master.csv,V001–V035
+RAG-006,Which supplier is V028?,SecureStack Cybersecurity Inc.,Direct lookup,vendor_master.csv,V028
+RAG-007,"What is the procurement sourcing rule above USD 25,000?",At least three written bids and a documented scoring matrix where market conditions permit.,Policy lookup,procurement_and_purchasing_policy.md,PROC-POL-001
+RAG-008,"What approvals are needed for a USD 40,000 commitment?",Department head and Finance Controller; Procurement sourcing controls also apply.,Multi-document,financial_management_policy.md;procurement_and_purchasing_policy.md,FIN-POL-001;PROC-POL-001
+RAG-009,What is the records retention period?,Seven years.,Policy lookup,financial_management_policy.md;procurement_and_purchasing_policy.md,FIN-POL-001;PROC-POL-001
+RAG-010,"What are the emergency purchase rules up to USD 25,000?",Executive sponsor approval; CFO notification within one business day; retrospective PO/exception record within three business days.,Policy lookup,financial_management_policy.md,FIN-POL-001
+RAG-011,How many expense transaction records exist?,"1,200.",Direct lookup,expense_transactions.csv,EXP-00001–EXP-01200
+RAG-012,How many purchase orders and invoices exist?,120 POs and 120 corresponding invoices.,Direct lookup,purchase_orders.csv;invoices.csv,PO-2026-0001–0120
+RAG-013,What is project P009 and its status?,Singapore Office Fit-out; Completed.,Direct lookup,project_register.csv,P009
+RAG-014,Which project is cancelled?,P013 Legal Entity Simplification.,Direct lookup,project_register.csv,P013
+RAG-015,Which risk relates to auto-renewal notice deadlines?,R006.,Direct lookup,risk_register.csv,R006
+RAG-016,What is the FY2026 revenue? ,"USD 41,200,000.00.",Financial calculation,financial_quarterly_summary.csv;annual_financial_reports_FY2024-FY2026.md,FY2026 Q1–Q4
+RAG-017,What is FY2026 EBITDA? ,"USD -2,266,000.00.",Financial calculation,financial_quarterly_summary.csv,FY2026 Q1–Q4
+RAG-018,What is the FY2026 Operations annual budget and total quarterly actual?,"Budget USD 3,080,000.00; actual USD 2,217,600.00.",Financial calculation,department_budgets_quarterly.csv,FY2026 Operations Q1–Q4
+RAG-019,Which department is deliberately over budget in FY2025?,"Marketing, at 108% of annual approved budget.",Historical,departmental_budgeting_guide.md;department_budgets_quarterly.csv,FY2025 Marketing
+RAG-020,What was the Q2 2025 decision on Singapore fit-out?,Rebaseline it and retain final payment pending defects closure.,Historical decision,qbr_q2_2025.md;project_register.csv,QBR-2025-Q2;P009
+RAG-021,What was the Q2 2026 Customer Insight Workspace decision?,Continue on revised dependency plan; no budget increase until architecture decision.,Historical decision,qbr_q2_2026.md;project_register.csv,QBR-2026-Q2;P004
+RAG-022,What is P009's approved budget versus actual?,"Approved USD 195,000; actual USD 214,500; overrun USD 19,500.",Calculation,project_register.csv,P009
+RAG-023,What is the standard Priority 1 SLA?,Acknowledgement within 30 minutes; workaround or recovery target within four hours.,Contract lookup,contract_CTR-2026-001.md,CTR-2026-001
+RAG-024,What is the maximum service credit in the sample contract?,20% of that month's service fee.,Contract lookup,contract_CTR-2026-001.md,CTR-2026-001
+RAG-025,Who owns V001 and what is its ACV?,"Maya Chen; USD 22,000.00.",Multi-document,vendor_master.csv;contract_CTR-2026-001.md,V001;CTR-2026-001
+RAG-026,What are the notice deadline and renewal type for CTR-2026-001?,Auto-renewal; notice deadline 2026-10-03.,Contract lookup,contract_CTR-2026-001.md;contract_register.md,CTR-2026-001
+RAG-027,Which invoices are flagged for duplicate review?,NSG-INV-2026-0018 and NSG-INV-2026-0064.,Direct lookup,invoices.csv,NSG-INV-2026-0018;NSG-INV-2026-0064
+RAG-028,How should AP handle a disputed invoice?,Place it on hold; undisputed portion may be paid if contract permits.,Policy reasoning,procurement_and_purchasing_policy.md;ops-sop-005_invoice_processing.md,PROC-POL-001;OPS-SOP-005
+RAG-029,When are monthly management reports due?,By working day 7.,Direct lookup,financial_management_policy.md,FIN-POL-001
+RAG-030,What are the fixed QAR and SGD USD conversion assumptions?,QAR 0.2747; SGD 0.744 USD per unit.,Direct lookup,company_overview.md,CORP-001
+RAG-031,What evidence makes a three-way match?,"Approved PO, receipt/acceptance evidence and supplier invoice.",Policy lookup,procurement_and_purchasing_policy.md,PROC-POL-001
+RAG-032,Can an employee approve their own expense?,"No, self-approval is prohibited.",Policy lookup,financial_management_policy.md;expense_approval_sop.md,FIN-POL-001;OPS-SOP-004
+RAG-033,Which project is over budget among completed projects?,"P009 Singapore Office Fit-out; actual USD 214,500 vs approved USD 195,000.",Comparison,project_register.csv;qbr_q2_2025.md,P009;QBR-2025-Q2
+RAG-034,What is the FY2026 Operations remaining budget?,"Sum quarterly allocations less actuals: USD 862,400.00.",Calculation,department_budgets_quarterly.csv;departmental_budgeting_guide.md,FY2026 Operations Q1–Q4
+RAG-035,What is the exact customer-level revenue by country?,Not provided. Only planning mix percentages are present; exact customer-level audited regional revenue is insufficiently evidenced.,Insufficient evidence,company_overview.md;annual_financial_reports_FY2024-FY2026.md,CORP-001;FIN-REP-001
+RAG-036,Does the repository prove every active vendor passed a current security assessment?,No. The vendor master does not include assessment completion dates or evidence.,Insufficient evidence,vendor_master.csv;vendor_management_procedure.md,V001–V035
+RAG-037,What was cash balance at 31 December 2026?,"Not provided; cash from operations is available, but closing cash balance is not.",Insufficient evidence,financial_quarterly_summary.csv,FY2026 Q4
+RAG-038,Who submitted PO-2026-0001?,"Employee reference EMP-1001; employee_reference.csv provides department and office, not a person's name.",Cross-dataset,purchase_orders.csv;employee_reference.csv,PO-2026-0001
+RAG-039,What risk ID concerns duplicate AP invoices?,R013.,Direct lookup,risk_register.csv,R013
+RAG-040,What is the standard auto-renewal alert cadence?,"120, 90 and 60 days before expiry.",Policy lookup,vendor_management_procedure.md;contract_renewal_sop.md,VEND-SOP-001;OPS-SOP-008
+RAG-041,What is the contract termination cure period for material breach?,30 days after written notice.,Contract lookup,contract_CTR-2026-001.md,CTR-2026-001
+RAG-042,How many contracts are provided?,18 synthetic vendor contracts.,Direct lookup,contract_register.md,CTR-2026-001–018
+RAG-043,Which QBR approved pausing low-attribution paid media?,Q3 2025.,Historical,qbr_q3_2025.md,QBR-2025-Q3
+RAG-044,What is the approved budget for P003 Orion Data Foundation?,"USD 610,000.",Direct lookup,project_register.csv,P003
+RAG-045,What is the FY2024 revenue?,"USD 28,500,000.00.",Calculation,financial_quarterly_summary.csv;annual_financial_reports_FY2024-FY2026.md,FY2024 Q1–Q4
+RAG-046,How many SOPs are included?,13 SOPs.,Direct lookup,05_Operations_SOPs,OPS-SOP-001–013
+RAG-047,What is the annual budget transfer threshold without CFO approval?,Transfers up to 10% of annual budget; above 10% requires CFO approval.,Policy lookup,financial_management_policy.md,FIN-POL-001
+RAG-048,Does the quarterly finance dataset provide a full balance sheet?,"No. It provides selected P&L, CapEx and cash-from-operations measures, not a complete balance sheet.",Insufficient evidence,financial_quarterly_summary.csv;quarterly_financial_reporting_notes.md,FY2024–FY2026

@@ -1,0 +1,8 @@
+department_id,department,cost_center,department_head,business_unit,headcount
+D01,Engineering,CC-100,Maya Chen,Technology,310
+D02,Product,CC-200,Daniel Okafor,Technology,105
+D03,Sales,CC-300,Sofia Martinez,Commercial,170
+D04,Marketing,CC-400,Ethan Brooks,Commercial,85
+D05,People & Culture,CC-500,Priya Nair,Corporate,45
+D06,Finance & Legal,CC-600,Oliver Grant,Corporate,70
+D07,Operations,CC-700,Amina Rahman,Corporate,175

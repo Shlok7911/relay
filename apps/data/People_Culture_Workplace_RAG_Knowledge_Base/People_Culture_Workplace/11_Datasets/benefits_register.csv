@@ -1,0 +1,681 @@
+employee_id,benefit_type,eligibility_status,benefit_limit,currency,enrollment_status
+EMP-1001,Health insurance,Eligible after 90 days,Core plan,GBP,Pending
+EMP-1001,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Pending
+EMP-1001,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Pending
+EMP-1001,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Pending
+EMP-1002,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1002,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1002,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1002,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1003,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1003,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1003,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1003,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1004,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1004,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1004,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1004,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1005,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1005,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1005,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1005,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1006,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1006,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1006,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1006,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1007,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1007,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1007,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1007,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1008,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1008,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1008,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1008,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1009,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1009,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1009,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1009,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1010,Health insurance,Eligible,Core plan,QAR,Pending
+EMP-1010,Wellness allowance,Eligible,USD 500 equivalent,QAR,Pending
+EMP-1010,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Pending
+EMP-1010,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Pending
+EMP-1011,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1011,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1011,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1011,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1012,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1012,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1012,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1012,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1013,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1013,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1013,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1013,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1014,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1014,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1014,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1014,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1015,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1015,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1015,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1015,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1016,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1016,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1016,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1016,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1017,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1017,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1017,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1017,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1018,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1018,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1018,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1018,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1019,Health insurance,Eligible,Core plan,SGD,Pending
+EMP-1019,Wellness allowance,Eligible,USD 500 equivalent,SGD,Pending
+EMP-1019,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Pending
+EMP-1019,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Pending
+EMP-1020,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1020,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1020,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1020,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1021,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1021,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1021,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1021,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1022,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1022,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1022,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1022,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1023,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1023,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1023,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1023,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1024,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1024,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1024,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1024,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1025,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1025,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1025,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1025,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1026,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1026,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1026,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1026,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1027,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1027,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1027,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1027,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1028,Health insurance,Eligible,Core plan,CAD,Pending
+EMP-1028,Wellness allowance,Eligible,USD 500 equivalent,CAD,Pending
+EMP-1028,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Pending
+EMP-1028,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Pending
+EMP-1029,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1029,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1029,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1029,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1030,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1030,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1030,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1030,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1031,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1031,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1031,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1031,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1032,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1032,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1032,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1032,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1033,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1033,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1033,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1033,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1034,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1034,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1034,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1034,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1035,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1035,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1035,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1035,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1036,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1036,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1036,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1036,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1037,Health insurance,Eligible after 90 days,Core plan,GBP,Pending
+EMP-1037,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Pending
+EMP-1037,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Pending
+EMP-1037,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Pending
+EMP-1038,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1038,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1038,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1038,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1039,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1039,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1039,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1039,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1040,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1040,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1040,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1040,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1041,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1041,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1041,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1041,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1042,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1042,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1042,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1042,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1043,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1043,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1043,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1043,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1044,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1044,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1044,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1044,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1045,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1045,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1045,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1045,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1046,Health insurance,Eligible,Core plan,QAR,Pending
+EMP-1046,Wellness allowance,Eligible,USD 500 equivalent,QAR,Pending
+EMP-1046,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Pending
+EMP-1046,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Pending
+EMP-1047,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1047,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1047,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1047,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1048,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1048,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1048,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1048,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1049,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1049,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1049,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1049,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1050,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1050,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1050,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1050,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1051,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1051,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1051,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1051,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1052,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1052,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1052,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1052,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1053,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1053,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1053,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1053,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1054,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1054,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1054,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1054,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1055,Health insurance,Eligible,Core plan,SGD,Pending
+EMP-1055,Wellness allowance,Eligible,USD 500 equivalent,SGD,Pending
+EMP-1055,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Pending
+EMP-1055,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Pending
+EMP-1056,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1056,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1056,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1056,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1057,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1057,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1057,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1057,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1058,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1058,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1058,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1058,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1059,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1059,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1059,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1059,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1060,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1060,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1060,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1060,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1061,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1061,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1061,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1061,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1062,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1062,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1062,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1062,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1063,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1063,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1063,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1063,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1064,Health insurance,Eligible,Core plan,CAD,Pending
+EMP-1064,Wellness allowance,Eligible,USD 500 equivalent,CAD,Pending
+EMP-1064,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Pending
+EMP-1064,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Pending
+EMP-1065,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1065,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1065,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1065,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1066,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1066,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1066,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1066,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1067,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1067,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1067,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1067,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1068,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1068,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1068,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1068,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1069,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1069,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1069,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1069,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1070,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1070,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1070,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1070,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1071,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1071,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1071,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1071,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1072,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1072,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1072,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1072,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1073,Health insurance,Eligible after 90 days,Core plan,GBP,Pending
+EMP-1073,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Pending
+EMP-1073,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Pending
+EMP-1073,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Pending
+EMP-1074,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1074,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1074,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1074,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1075,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1075,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1075,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1075,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1076,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1076,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1076,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1076,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1077,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1077,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1077,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1077,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1078,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1078,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1078,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1078,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1079,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1079,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1079,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1079,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1080,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1080,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1080,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1080,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1081,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1081,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1081,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1081,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1082,Health insurance,Eligible,Core plan,QAR,Pending
+EMP-1082,Wellness allowance,Eligible,USD 500 equivalent,QAR,Pending
+EMP-1082,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Pending
+EMP-1082,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Pending
+EMP-1083,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1083,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1083,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1083,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1084,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1084,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1084,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1084,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1085,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1085,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1085,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1085,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1086,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1086,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1086,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1086,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1087,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1087,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1087,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1087,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1088,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1088,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1088,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1088,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1089,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1089,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1089,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1089,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1090,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1090,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1090,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1090,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1091,Health insurance,Eligible,Core plan,SGD,Pending
+EMP-1091,Wellness allowance,Eligible,USD 500 equivalent,SGD,Pending
+EMP-1091,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Pending
+EMP-1091,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Pending
+EMP-1092,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1092,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1092,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1092,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1093,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1093,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1093,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1093,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1094,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1094,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1094,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1094,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1095,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1095,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1095,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1095,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1096,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1096,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1096,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1096,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1097,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1097,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1097,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1097,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1098,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1098,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1098,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1098,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1099,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1099,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1099,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1099,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1100,Health insurance,Eligible,Core plan,CAD,Pending
+EMP-1100,Wellness allowance,Eligible,USD 500 equivalent,CAD,Pending
+EMP-1100,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Pending
+EMP-1100,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Pending
+EMP-1101,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1101,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1101,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1101,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1102,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1102,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1102,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1102,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1103,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1103,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1103,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1103,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1104,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1104,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1104,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1104,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1105,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1105,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1105,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1105,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1106,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1106,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1106,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1106,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1107,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1107,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1107,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1107,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1108,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1108,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1108,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1108,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1109,Health insurance,Eligible after 90 days,Core plan,GBP,Pending
+EMP-1109,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Pending
+EMP-1109,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Pending
+EMP-1109,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Pending
+EMP-1110,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1110,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1110,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1110,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1111,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1111,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1111,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1111,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1112,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1112,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1112,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1112,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1113,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1113,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1113,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1113,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1114,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1114,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1114,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1114,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1115,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1115,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1115,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1115,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1116,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1116,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1116,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1116,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1117,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1117,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1117,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1117,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1118,Health insurance,Eligible,Core plan,QAR,Pending
+EMP-1118,Wellness allowance,Eligible,USD 500 equivalent,QAR,Pending
+EMP-1118,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Pending
+EMP-1118,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Pending
+EMP-1119,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1119,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1119,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1119,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1120,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1120,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1120,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1120,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1121,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1121,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1121,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1121,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1122,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1122,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1122,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1122,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1123,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1123,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1123,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1123,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1124,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1124,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1124,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1124,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1125,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1125,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1125,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1125,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1126,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1126,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1126,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1126,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1127,Health insurance,Eligible,Core plan,SGD,Pending
+EMP-1127,Wellness allowance,Eligible,USD 500 equivalent,SGD,Pending
+EMP-1127,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Pending
+EMP-1127,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Pending
+EMP-1128,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1128,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1128,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1128,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1129,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1129,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1129,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1129,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1130,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1130,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1130,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1130,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1131,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1131,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1131,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1131,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1132,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1132,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1132,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1132,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1133,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1133,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1133,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1133,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1134,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1134,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1134,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1134,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1135,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1135,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1135,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1135,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1136,Health insurance,Eligible,Core plan,CAD,Pending
+EMP-1136,Wellness allowance,Eligible,USD 500 equivalent,CAD,Pending
+EMP-1136,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Pending
+EMP-1136,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Pending
+EMP-1137,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1137,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1137,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1137,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1138,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1138,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1138,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1138,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1139,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1139,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1139,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1139,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1140,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1140,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1140,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1140,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1141,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1141,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1141,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1141,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1142,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1142,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1142,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1142,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1143,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1143,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1143,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1143,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1144,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1144,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1144,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1144,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1145,Health insurance,Eligible after 90 days,Core plan,GBP,Pending
+EMP-1145,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Pending
+EMP-1145,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Pending
+EMP-1145,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Pending
+EMP-1146,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1146,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1146,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1146,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1147,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1147,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1147,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1147,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1148,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1148,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1148,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1148,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1149,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1149,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1149,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1149,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1150,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1150,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1150,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1150,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1151,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1151,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1151,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1151,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1152,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1152,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1152,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1152,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1153,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1153,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1153,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1153,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1154,Health insurance,Eligible,Core plan,QAR,Pending
+EMP-1154,Wellness allowance,Eligible,USD 500 equivalent,QAR,Pending
+EMP-1154,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Pending
+EMP-1154,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Pending
+EMP-1155,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1155,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1155,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1155,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1156,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1156,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1156,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1156,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1157,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1157,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1157,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1157,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1158,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1158,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1158,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1158,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1159,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1159,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1159,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1159,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1160,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1160,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1160,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1160,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1161,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1161,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1161,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1161,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1162,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1162,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1162,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1162,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1163,Health insurance,Eligible,Core plan,SGD,Pending
+EMP-1163,Wellness allowance,Eligible,USD 500 equivalent,SGD,Pending
+EMP-1163,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Pending
+EMP-1163,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Pending
+EMP-1164,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1164,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1164,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1164,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1165,Health insurance,Eligible,Core plan,GBP,Enrolled
+EMP-1165,Wellness allowance,Eligible,USD 500 equivalent,GBP,Enrolled
+EMP-1165,Learning allowance,Eligible,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1165,Internet allowance,Eligible,USD 40 equivalent/month,GBP,Enrolled
+EMP-1166,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1166,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1166,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1166,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled
+EMP-1167,Health insurance,Eligible,Core plan,SGD,Enrolled
+EMP-1167,Wellness allowance,Eligible,USD 500 equivalent,SGD,Enrolled
+EMP-1167,Learning allowance,Eligible,"USD 1,200 equivalent",SGD,Enrolled
+EMP-1167,Internet allowance,Eligible,USD 40 equivalent/month,SGD,Enrolled
+EMP-1168,Health insurance,Eligible,Core plan,CAD,Enrolled
+EMP-1168,Wellness allowance,Eligible,USD 500 equivalent,CAD,Enrolled
+EMP-1168,Learning allowance,Eligible,"USD 1,200 equivalent",CAD,Enrolled
+EMP-1168,Internet allowance,Eligible,USD 40 equivalent/month,CAD,Enrolled
+EMP-1169,Health insurance,Eligible after 90 days,Core plan,GBP,Enrolled
+EMP-1169,Wellness allowance,Eligible after 90 days,USD 500 equivalent,GBP,Enrolled
+EMP-1169,Learning allowance,Eligible after 90 days,"USD 1,200 equivalent",GBP,Enrolled
+EMP-1169,Internet allowance,Eligible after 90 days,USD 40 equivalent/month,GBP,Enrolled
+EMP-1170,Health insurance,Eligible,Core plan,QAR,Enrolled
+EMP-1170,Wellness allowance,Eligible,USD 500 equivalent,QAR,Enrolled
+EMP-1170,Learning allowance,Eligible,"USD 1,200 equivalent",QAR,Enrolled
+EMP-1170,Internet allowance,Eligible,USD 40 equivalent/month,QAR,Enrolled

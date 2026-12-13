@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { answerSegments, citationLabel, type AssistantAnswer, type Citation } from "@/lib/assistant/answer";
+import {
+  answerSegments,
+  citationLabel,
+  sourceCountLabel,
+  type AssistantAnswer,
+  type Citation,
+  type RetrievalHit,
+} from "@/lib/assistant/answer";
 
 export type ChatMessage =
   | { id: string; role: "user"; text: string }
@@ -45,12 +52,16 @@ function AssistantMessage({ result }: { result: AssistantAnswer }) {
       <section role="status" className="max-w-3xl rounded-xl border border-info-border bg-info-background px-4 py-4">
         <h2 className="text-h4 text-foreground">Not enough information</h2>
         <p className="mt-2 whitespace-pre-wrap text-body text-foreground">{result.answer}</p>
+        <SourceSummary result={result} />
+        <RetrievalInspection result={result} />
       </section>
     );
   }
   const citations = new Map(result.citations.map((citation) => [citation.marker, citation]));
+  const conflicts = result.conflicts ?? [];
   return (
     <article className="max-w-3xl rounded-xl border border-card-border bg-card px-4 py-4 shadow-sm">
+      <SourceSummary result={result} />
       <p className="whitespace-pre-wrap text-body text-foreground">
         {answerSegments(result.answer).map((segment, index) => {
           if (segment.kind === "text") return <span key={index}>{segment.text}</span>;
@@ -76,6 +87,18 @@ function AssistantMessage({ result }: { result: AssistantAnswer }) {
           <p className="mt-1 text-caption text-muted-foreground">These points go beyond a direct quotation.</p>
         </div>
       ) : null}
+      {conflicts.length > 0 ? (
+        <section className="mt-4 rounded-lg border border-warning-border bg-warning-subtle px-3 py-3" role="status">
+          <h3 className="text-label text-muted-foreground uppercase">Conflicting sources</h3>
+          <ul className="mt-2 flex flex-col gap-1">
+            {conflicts.map((conflict) => (
+              <li key={conflict.summary} className="text-body-sm text-foreground">
+                {conflict.summary}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div className="mt-4 border-t border-border pt-3">
         <h3 className="text-label text-muted-foreground uppercase">Sources</h3>
         <ul className="mt-2 flex flex-col gap-2">
@@ -86,7 +109,69 @@ function AssistantMessage({ result }: { result: AssistantAnswer }) {
           ))}
         </ul>
       </div>
+      <RetrievalInspection result={result} />
     </article>
+  );
+}
+
+function SourceSummary({ result }: { result: AssistantAnswer }) {
+  if (typeof result.sources_retrieved !== "number") return null;
+  const names = [...new Set(result.citations.map((citation) => citation.filename))];
+  return (
+    <p className="mb-2 text-caption text-muted-foreground">
+      {sourceCountLabel(result.sources_retrieved)}
+      {names.length > 0 ? ` from ${names.join(", ")}` : ""}
+    </p>
+  );
+}
+
+function RetrievalInspection({ result }: { result: AssistantAnswer }) {
+  const hits = result.retrieval ?? [];
+  if (hits.length === 0) return null;
+  const method = result.retrieval_method ? ` using ${result.retrieval_method}` : "";
+  const reranked = result.reranked ? ", reranked" : "";
+  const latency =
+    typeof result.retrieval_ms === "number" ? ` in ${Math.round(result.retrieval_ms)} ms` : "";
+  return (
+    <details className="mt-4 rounded-lg border border-border bg-surface-secondary px-3 py-2">
+      <summary className="cursor-pointer text-body-sm text-foreground">Retrieval inspection</summary>
+      <p className="mt-2 text-caption text-muted-foreground">
+        Developer retrieval trace{method}
+        {reranked}
+        {latency}.
+      </p>
+      <ol className="mt-2 flex flex-col gap-3">
+        {hits.map((hit) => (
+          <li key={`${hit.rank}-${hit.chunk_id}`}>
+            <RetrievalRow hit={hit} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function RetrievalRow({ hit }: { hit: RetrievalHit }) {
+  const place = [hit.page !== null ? `page ${hit.page}` : null, hit.section].filter(Boolean).join(", ");
+  const ranks =
+    hit.rank_before && hit.rank_after && hit.rank_before !== hit.rank_after
+      ? `Rank ${hit.rank_before} before rerank, ${hit.rank_after} after.`
+      : null;
+  return (
+    <div>
+      <p className="text-body-sm text-foreground">
+        {hit.rank}. {hit.filename}
+        {place ? `, ${place}` : ""}
+      </p>
+      <p className="text-caption text-muted-foreground">
+        {hit.method ? `${hit.method}. ` : ""}
+        Similarity {hit.similarity.toFixed(2)}
+        {hit.lexical_score > 0 ? `, keyword score ${hit.lexical_score.toFixed(2)}` : ""}
+        {hit.kept ? ". Passed the similarity threshold." : ". Below the similarity threshold."}
+        {ranks ? ` ${ranks}` : ""}
+      </p>
+      <p className="mt-1 whitespace-pre-wrap text-body-sm text-foreground">{hit.excerpt}</p>
+    </div>
   );
 }
 

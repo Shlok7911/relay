@@ -1,0 +1,171 @@
+employee_id,review_period,reviewer_role,overall_rating,goal_completion,strengths,development_areas,promotion_recommendation,review_status
+EMP-1001,FY2025,Line manager,Exceeds expectations,65%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1002,FY2025,Line manager,Meets expectations,72%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1003,FY2025,Line manager,Partially meets expectations,79%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1004,FY2025,Line manager,Outstanding,86%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1005,FY2025,Line manager,Exceeds expectations,93%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1006,FY2025,Line manager,Meets expectations,100%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1007,FY2025,Line manager,Partially meets expectations,71%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1008,FY2025,Line manager,Outstanding,78%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1009,FY2025,Line manager,Exceeds expectations,85%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1010,FY2025,Line manager,Meets expectations,92%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1011,FY2025,Line manager,Partially meets expectations,99%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1012,FY2025,Line manager,Outstanding,70%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1013,FY2025,Line manager,Exceeds expectations,77%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1014,FY2025,Line manager,Meets expectations,84%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1015,FY2025,Line manager,Partially meets expectations,91%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1016,FY2025,Line manager,Outstanding,98%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1017,FY2025,Line manager,Exceeds expectations,69%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1018,FY2025,Line manager,Meets expectations,76%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1019,FY2025,Line manager,Partially meets expectations,83%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1020,FY2025,Line manager,Outstanding,90%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1021,FY2025,Line manager,Exceeds expectations,97%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1022,FY2025,Line manager,Meets expectations,68%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1023,FY2025,Line manager,Partially meets expectations,75%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1024,FY2025,Line manager,Outstanding,82%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1025,FY2025,Line manager,Exceeds expectations,89%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1026,FY2025,Line manager,Meets expectations,96%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1027,FY2025,Line manager,Partially meets expectations,67%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1028,FY2025,Line manager,Outstanding,74%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1029,FY2025,Line manager,Exceeds expectations,81%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1030,FY2025,Line manager,Meets expectations,88%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1031,FY2025,Line manager,Partially meets expectations,95%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1032,FY2025,Line manager,Outstanding,66%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1033,FY2025,Line manager,Exceeds expectations,73%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1034,FY2025,Line manager,Meets expectations,80%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1035,FY2025,Line manager,Partially meets expectations,87%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1036,FY2025,Line manager,Outstanding,94%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1037,FY2025,Line manager,Exceeds expectations,65%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1038,FY2025,Line manager,Meets expectations,72%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1039,FY2025,Line manager,Partially meets expectations,79%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1040,FY2025,Line manager,Outstanding,86%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1041,FY2025,Line manager,Exceeds expectations,93%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1042,FY2025,Line manager,Meets expectations,100%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1043,FY2025,Line manager,Partially meets expectations,71%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1044,FY2025,Line manager,Outstanding,78%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1045,FY2025,Line manager,Exceeds expectations,85%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1046,FY2025,Line manager,Meets expectations,92%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1047,FY2025,Line manager,Partially meets expectations,99%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1048,FY2025,Line manager,Outstanding,70%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1049,FY2025,Line manager,Exceeds expectations,77%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1050,FY2025,Line manager,Meets expectations,84%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1051,FY2025,Line manager,Partially meets expectations,91%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1052,FY2025,Line manager,Outstanding,98%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1053,FY2025,Line manager,Exceeds expectations,69%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1054,FY2025,Line manager,Meets expectations,76%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1055,FY2025,Line manager,Partially meets expectations,83%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1056,FY2025,Line manager,Outstanding,90%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1057,FY2025,Line manager,Exceeds expectations,97%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1058,FY2025,Line manager,Meets expectations,68%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1059,FY2025,Line manager,Partially meets expectations,75%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1060,FY2025,Line manager,Outstanding,82%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1061,FY2025,Line manager,Exceeds expectations,89%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1062,FY2025,Line manager,Meets expectations,96%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1063,FY2025,Line manager,Partially meets expectations,67%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1064,FY2025,Line manager,Outstanding,74%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1065,FY2025,Line manager,Exceeds expectations,81%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1066,FY2025,Line manager,Meets expectations,88%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1067,FY2025,Line manager,Partially meets expectations,95%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1068,FY2025,Line manager,Outstanding,66%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1069,FY2025,Line manager,Exceeds expectations,73%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1070,FY2025,Line manager,Meets expectations,80%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1071,FY2025,Line manager,Partially meets expectations,87%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1072,FY2025,Line manager,Outstanding,94%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1073,FY2025,Line manager,Exceeds expectations,65%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1074,FY2025,Line manager,Meets expectations,72%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1075,FY2025,Line manager,Partially meets expectations,79%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1076,FY2025,Line manager,Outstanding,86%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1077,FY2025,Line manager,Exceeds expectations,93%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1078,FY2025,Line manager,Meets expectations,100%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1079,FY2025,Line manager,Partially meets expectations,71%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1080,FY2025,Line manager,Outstanding,78%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1081,FY2025,Line manager,Exceeds expectations,85%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1082,FY2025,Line manager,Meets expectations,92%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1083,FY2025,Line manager,Partially meets expectations,99%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1084,FY2025,Line manager,Outstanding,70%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1085,FY2025,Line manager,Exceeds expectations,77%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1086,FY2025,Line manager,Meets expectations,84%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1087,FY2025,Line manager,Partially meets expectations,91%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1088,FY2025,Line manager,Outstanding,98%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1089,FY2025,Line manager,Exceeds expectations,69%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1090,FY2025,Line manager,Meets expectations,76%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1091,FY2025,Line manager,Partially meets expectations,83%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1092,FY2025,Line manager,Outstanding,90%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1093,FY2025,Line manager,Exceeds expectations,97%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1094,FY2025,Line manager,Meets expectations,68%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1095,FY2025,Line manager,Partially meets expectations,75%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1096,FY2025,Line manager,Outstanding,82%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1097,FY2025,Line manager,Exceeds expectations,89%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1098,FY2025,Line manager,Meets expectations,96%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1099,FY2025,Line manager,Partially meets expectations,67%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1100,FY2025,Line manager,Outstanding,74%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1101,FY2025,Line manager,Exceeds expectations,81%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1102,FY2025,Line manager,Meets expectations,88%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1103,FY2025,Line manager,Partially meets expectations,95%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1104,FY2025,Line manager,Outstanding,66%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1105,FY2025,Line manager,Exceeds expectations,73%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1106,FY2025,Line manager,Meets expectations,80%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1107,FY2025,Line manager,Partially meets expectations,87%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1108,FY2025,Line manager,Outstanding,94%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1109,FY2025,Line manager,Exceeds expectations,65%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1110,FY2025,Line manager,Meets expectations,72%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1111,FY2025,Line manager,Partially meets expectations,79%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1112,FY2025,Line manager,Outstanding,86%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1113,FY2025,Line manager,Exceeds expectations,93%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1114,FY2025,Line manager,Meets expectations,100%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1115,FY2025,Line manager,Partially meets expectations,71%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1116,FY2025,Line manager,Outstanding,78%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1117,FY2025,Line manager,Exceeds expectations,85%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1118,FY2025,Line manager,Meets expectations,92%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1119,FY2025,Line manager,Partially meets expectations,99%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1120,FY2025,Line manager,Outstanding,70%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1121,FY2025,Line manager,Exceeds expectations,77%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1122,FY2025,Line manager,Meets expectations,84%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1123,FY2025,Line manager,Partially meets expectations,91%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1124,FY2025,Line manager,Outstanding,98%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1125,FY2025,Line manager,Exceeds expectations,69%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1126,FY2025,Line manager,Meets expectations,76%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1127,FY2025,Line manager,Partially meets expectations,83%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1128,FY2025,Line manager,Outstanding,90%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1129,FY2025,Line manager,Exceeds expectations,97%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1130,FY2025,Line manager,Meets expectations,68%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1131,FY2025,Line manager,Partially meets expectations,75%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1132,FY2025,Line manager,Outstanding,82%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1133,FY2025,Line manager,Exceeds expectations,89%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1134,FY2025,Line manager,Meets expectations,96%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1135,FY2025,Line manager,Partially meets expectations,67%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1136,FY2025,Line manager,Outstanding,74%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1137,FY2025,Line manager,Exceeds expectations,81%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1138,FY2025,Line manager,Meets expectations,88%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1139,FY2025,Line manager,Partially meets expectations,95%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1140,FY2025,Line manager,Outstanding,66%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1141,FY2025,Line manager,Exceeds expectations,73%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1142,FY2025,Line manager,Meets expectations,80%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1143,FY2025,Line manager,Partially meets expectations,87%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1144,FY2025,Line manager,Outstanding,94%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1145,FY2025,Line manager,Exceeds expectations,65%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1146,FY2025,Line manager,Meets expectations,72%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1147,FY2025,Line manager,Partially meets expectations,79%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1148,FY2025,Line manager,Outstanding,86%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1149,FY2025,Line manager,Exceeds expectations,93%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1150,FY2025,Line manager,Meets expectations,100%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1151,FY2025,Line manager,Partially meets expectations,71%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1152,FY2025,Line manager,Outstanding,78%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1153,FY2025,Line manager,Exceeds expectations,85%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1154,FY2025,Line manager,Meets expectations,92%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1155,FY2025,Line manager,Partially meets expectations,99%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1156,FY2025,Line manager,Outstanding,70%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1157,FY2025,Line manager,Exceeds expectations,77%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1158,FY2025,Line manager,Meets expectations,84%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1159,FY2025,Line manager,Partially meets expectations,91%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1160,FY2025,Line manager,Outstanding,98%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1161,FY2025,Line manager,Exceeds expectations,69%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1162,FY2025,Line manager,Meets expectations,76%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1163,FY2025,Line manager,Partially meets expectations,83%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1164,FY2025,Line manager,Outstanding,90%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1165,FY2025,Line manager,Exceeds expectations,97%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1166,FY2025,Line manager,Meets expectations,68%,Customer focus; clear communication,Delegation and coaching,No,Completed
+EMP-1167,FY2025,Line manager,Partially meets expectations,75%,Technical depth; problem solving,Stakeholder communication,Consider next cycle,Completed
+EMP-1168,FY2025,Line manager,Outstanding,82%,Ownership; cross-functional influence,Technical documentation,Yes — subject to calibration,Completed
+EMP-1169,FY2025,Line manager,Exceeds expectations,89%,Reliable delivery; strong collaboration,Prioritisation and planning,No,Completed
+EMP-1170,FY2025,Line manager,Meets expectations,96%,Customer focus; clear communication,Delegation and coaching,No,Completed
