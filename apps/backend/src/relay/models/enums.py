@@ -128,6 +128,49 @@ class DocumentStatus(str, Enum):
     FAILED = "failed"
 
 
+class StructuredDatasetStatus(str, Enum):
+    """Structured-dataset version lifecycle. The upload response returns the final state."""
+
+    PROCESSING = "processing"
+    PROFILING = "profiling"
+    VALIDATING = "validating"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class StructuredFileType(str, Enum):
+    CSV = "csv"
+    XLSX = "xlsx"
+
+
+class InferredDataType(str, Enum):
+    STRING = "string"
+    INTEGER = "integer"
+    DECIMAL = "decimal"
+    BOOLEAN = "boolean"
+    DATE = "date"
+    DATETIME = "datetime"
+    UNKNOWN = "unknown"
+
+
+class SemanticOrigin(str, Enum):
+    SYSTEM = "system"
+    USER = "user"
+    UNRESOLVED = "unresolved"
+
+
+class CurrencyProvenance(str, Enum):
+    SOURCE_COLUMN = "source_column"
+    MANUAL_ADMIN = "manual_admin"
+    INTEGRATION = "integration"
+
+
+class ColumnValidationStatus(str, Enum):
+    INFERRED = "inferred"
+    CONFIRMED = "confirmed"
+    UNRESOLVED = "unresolved"
+
+
 def value_enum(enum_cls: type[Enum], name: str) -> SqlEnum:
     """Persist enum values in a varchar check constraint, not a native PG type."""
 

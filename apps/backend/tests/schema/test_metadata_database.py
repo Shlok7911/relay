@@ -38,6 +38,12 @@ MIGRATIONS = (
     "0007_relationship_definitions.py",
     "0008_knowledge_documents.py",
     "0009_embedding_spaces.py",
+    "0010_structured_datasets.py",
+    "0011_workspace_governance.py",
+    "0012_fx_reporting.py",
+    "0013_fx_provider_gov.py",
+    "0014_fx_valuation.py",
+    "0015_governed_relationships.py",
 )
 
 SHA = "ab" * 32
@@ -318,8 +324,23 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
                     )
                 )
             }
+            policy_columns = {
+                row[0]
+                for row in conn.execute(
+                    text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = 'public' AND table_name = 'workspace_fx_policies'"
+                    )
+                )
+            }
         checker.dispose()
-        assert version == "0009_embedding_spaces"
+        assert version == "0015_governed_relationships"
+        assert "governed_relationships" in tables
+        assert "default_valuation_purpose" in policy_columns
+        assert "accounting_configured" in policy_columns
+        assert "ck_exchange_rates_rate_type_known" in constraints
+        assert "fx_ingestion_runs" in tables
+        assert "workspace_fx_policies" in tables
         assert "documents" in tables
         assert "document_chunks" in tables
         assert "chunk_embedding_spaces" in tables
@@ -351,6 +372,8 @@ def test_alembic_upgrade_and_downgrade_on_a_disposable_database():
         assert "documents" in reverted_tables
         assert "document_chunks" in reverted_tables
         assert "chunk_embedding_spaces" not in reverted_tables
+        assert "structured_datasets" not in reverted_tables
+        assert "structured_records" not in reverted_tables
         assert "embedding" in reverted_columns
         assert "embedding_384" not in reverted_columns
         _alembic(disposable_url, "upgrade", "head")

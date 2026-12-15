@@ -1,0 +1,4 @@
+reimbursement_id,employee_id,expense_date,amount,currency,reimbursement_status
+R-1,E-1001,2026-02-01,120.50,AED,submitted
+R-2,E-1002,2026-13-40,80,EUR,paid
+R-2,E-1003,2026-02-02,15,USD,submitted

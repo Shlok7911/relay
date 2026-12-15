@@ -157,7 +157,7 @@ def test_nexora_workbook_previews_and_commits(client, session, temp_dir):
     )
     if not backend_sample.is_file():
         pytest.skip("Nexora workbook is not in the repository")
-    owner = _workspace(client, "Nexora")
+    owner = _workspace(client, "Northstar")
     created = _upload(client, owner, backend_sample.read_bytes(), backend_sample.name)
     assert _classified_entities(created) == {entity.key for entity in get_registry().entities}
     decisions = _legal_decisions(created)
@@ -198,7 +198,7 @@ def test_mutated_nexora_workbook_maps_renames_and_round_trips(client, session, t
     )
     if not mutated.is_file():
         pytest.skip("Mutated Nexora workbook is not in the repository")
-    owner = _workspace(client, "Nexora Mutated")
+    owner = _workspace(client, "Northstar Mutated")
     created = _upload(client, owner, mutated.read_bytes(), mutated.name)
 
     assert _classified_entities(created) == {entity.key for entity in get_registry().entities}

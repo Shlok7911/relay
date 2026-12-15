@@ -38,13 +38,13 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/data",
     label: "Data Explorer",
-    description: "Workspace records will appear here.",
+    description: "Upload CSV and Excel datasets, inspect schemas, and review data quality.",
     icon: Database,
   },
   {
     href: "/assistant",
     label: "AI Assistant",
-    description: "Ask a question about the documents in this workspace.",
+    description: "Ask questions naturally. Relay searches documents and business data automatically.",
     icon: Sparkles,
   },
   {
@@ -68,5 +68,6 @@ export function titleForPath(pathname: string): string {
   if (exact) return exact.label;
   if (pathname === "/imports/new" || pathname.startsWith("/imports/")) return "Imports";
   if (pathname.startsWith("/knowledge/")) return "Knowledge";
+  if (pathname.startsWith("/data/")) return "Data Explorer";
   return "Not found";
 }

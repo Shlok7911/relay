@@ -136,7 +136,7 @@ function SaveProfile({ jobId }: { jobId: string }) {
           className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface px-3 text-body text-foreground"
           value={name}
           maxLength={200}
-          placeholder="Nexora operations"
+          placeholder="Northstar operations"
           onChange={(event) => setName(event.target.value)}
         />
         <button

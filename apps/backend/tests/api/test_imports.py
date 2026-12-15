@@ -230,7 +230,7 @@ def test_profile_from_another_workspace_is_not_visible(client, session: Session)
 def test_sample_workbook_upload_is_workspace_scoped(client):
     if not SAMPLE.is_file():
         pytest.skip("sample workbook is not in sample_data")
-    owner = _workspace(client, "Nexora")
+    owner = _workspace(client, "Northstar")
     other = _workspace(client, "Elsewhere")
     payload = SAMPLE.read_bytes()
     expected = analyze_upload(payload, ".xlsx", SAMPLE.stem)

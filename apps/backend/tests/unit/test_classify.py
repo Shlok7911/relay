@@ -8,7 +8,7 @@ def _sheet(name: str, headers: list[str]) -> DiscoveredSheet:
     return DiscoveredSheet(name=name, header_row=0, headers=tuple(headers), rows=())
 
 
-def test_employee_headers_classify_without_nexora_sheet_names():
+def test_employee_headers_classify_without_company_sheet_names():
     profile = profile_sheets(
         [_sheet("People", ["Staff Code", "Grade", "Reporting To", "Org Unit"])]
     )[0]

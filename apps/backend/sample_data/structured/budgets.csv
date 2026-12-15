@@ -1,0 +1,5 @@
+department_id,department,budget_period,budget_amount,currency
+D-1,Finance,FY2026,2400000,AED
+D-2,Engineering,FY2026,5100000,EUR
+D-1,Finance,FY2026,100,USD
+D-3,Operations,FY2026,,AED

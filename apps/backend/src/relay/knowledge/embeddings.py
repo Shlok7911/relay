@@ -6,10 +6,12 @@ Callers depend on the protocol. A missing key, a credit error, or a vector
 of the wrong width is a configuration failure, not a hash vector.
 """
 
+import time
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 
 from relay.core.config import Settings
+from relay.core.llm_pace import before_model_request, retry_delay_seconds
 from relay.core.logging import get_logger
 from relay.knowledge.errors import KnowledgeConfigError, KnowledgeError
 from relay.models.knowledge import EMBEDDING_DIMENSIONS, SUPPORTED_EMBEDDING_DIMENSIONS
@@ -68,7 +70,9 @@ class OpenAIEmbeddingProvider:
         attempts = max(0, self._settings.llm_max_retries) + 1
         last_error: KnowledgeError | None = None
         response = None
+        started = time.monotonic()
         for attempt in range(1, attempts + 1):
+            before_model_request(self._settings)
             try:
                 response = client.embeddings.create(**body)
                 break
@@ -76,6 +80,11 @@ class OpenAIEmbeddingProvider:
                 last_error = _error_for_exception(exc)
                 if attempt >= attempts or not _retryable(exc):
                     raise last_error from exc
+                delay = retry_delay_seconds(self._settings, exc, attempt, started)
+                if delay is None:
+                    raise last_error from exc
+                if delay > 0:
+                    time.sleep(delay)
         if response is None:
             raise last_error or KnowledgeError("embedding_unavailable", "The embedding provider is unavailable.")
         return _vectors_from_response(response, expected=len(texts), dimensions=self.dimensions)

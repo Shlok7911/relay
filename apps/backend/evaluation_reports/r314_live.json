@@ -1,0 +1,274 @@
+{
+  "decisions": [
+    {
+      "id": "0502a397-906d-4ae6-bf0a-e3e2a3aa16e9",
+      "kind": "po_vendor",
+      "source": "purchase_orders.vendor_id",
+      "target": "vendor_master.vendor_id",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "35",
+      "null_rate": "0.0000",
+      "fan_out": "controlled",
+      "versions": "37186685-3694-4293-b6cf-b775c71b7117 -> 5609c64c-1eb4-4e45-8152-8494c57e5731",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "0ed73524-08e5-402b-b57a-70f284a87205",
+      "kind": "invoice_project",
+      "source": "invoices.project_id",
+      "target": "project_register.project_id",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "21",
+      "null_rate": "0.4417",
+      "fan_out": "controlled",
+      "versions": "6c97319f-7cf6-4f1d-b6cd-8e6f234a555c -> fa5a1acd-3fd7-4129-83e3-64d0c4332d12",
+      "decision": "left_pending",
+      "reason": "Same project-id shape as purchase orders, left pending so an unapproved path cannot be executed. Coverage alone is not approval."
+    },
+    {
+      "id": "20b3aeb0-6177-4fbd-aa22-99836776174f",
+      "kind": "po_invoice",
+      "source": "purchase_orders.po_number",
+      "target": "invoices.po_number",
+      "cardinality": "one_to_one",
+      "coverage": "1.0000",
+      "overlap": "120",
+      "null_rate": "0.0000",
+      "fan_out": "none",
+      "versions": "37186685-3694-4293-b6cf-b775c71b7117 -> 6c97319f-7cf6-4f1d-b6cd-8e6f234a555c",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "218b8cea-7397-4bd9-ba92-7854787ec4f5",
+      "kind": "employee_department",
+      "source": "employee_directory.department",
+      "target": "department_master.department",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "controlled",
+      "versions": "632334f6-982f-44d3-bfae-2e268354ecf6 -> 2d96469f-1ccf-42f2-b63f-03be6f3542b2",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "624341cf-ff38-4cb0-a37f-489507c1ed68",
+      "kind": "project_department",
+      "source": "project_register.department",
+      "target": "department_budgets_quarterly.department",
+      "cardinality": "many_to_many",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "unsafe",
+      "versions": "fa5a1acd-3fd7-4129-83e3-64d0c4332d12 -> d6db18cf-a2a9-45dd-ab53-79d1d32089e4",
+      "decision": "not_approved",
+      "reason": "relationship_unsafe: This relationship can fan out or is many-to-many, so it cannot be approved for execution."
+    },
+    {
+      "id": "62dc810c-9fbd-42be-949e-1faaf420c868",
+      "kind": "project_department",
+      "source": "project_register.department",
+      "target": "department_master.department",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "controlled",
+      "versions": "fa5a1acd-3fd7-4129-83e3-64d0c4332d12 -> 2d96469f-1ccf-42f2-b63f-03be6f3542b2",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "635f4bbb-0b13-40c9-a56e-6dc305a393e0",
+      "kind": "employee_department",
+      "source": "employee_reference.department",
+      "target": "department_master.department",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "controlled",
+      "versions": "3e80ea3c-a832-4dad-9d76-f6f7aac32b66 -> 2d96469f-1ccf-42f2-b63f-03be6f3542b2",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "80a7102a-ad32-4fe4-9359-061e18d92537",
+      "kind": "employee_department",
+      "source": "employee_directory.department",
+      "target": "department_budgets_quarterly.department",
+      "cardinality": "many_to_many",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "unsafe",
+      "versions": "632334f6-982f-44d3-bfae-2e268354ecf6 -> d6db18cf-a2a9-45dd-ab53-79d1d32089e4",
+      "decision": "not_approved",
+      "reason": "relationship_unsafe: This relationship can fan out or is many-to-many, so it cannot be approved for execution."
+    },
+    {
+      "id": "c7297c04-56a3-4114-853e-1888ee7b4550",
+      "kind": "employee_department",
+      "source": "employee_reference.department",
+      "target": "department_budgets_quarterly.department",
+      "cardinality": "many_to_many",
+      "coverage": "1.0000",
+      "overlap": "7",
+      "null_rate": "0.0000",
+      "fan_out": "unsafe",
+      "versions": "3e80ea3c-a832-4dad-9d76-f6f7aac32b66 -> d6db18cf-a2a9-45dd-ab53-79d1d32089e4",
+      "decision": "not_approved",
+      "reason": "relationship_unsafe: This relationship can fan out or is many-to-many, so it cannot be approved for execution."
+    },
+    {
+      "id": "c77b37ed-7c50-4ebc-97be-b79cccd951c8",
+      "kind": "po_project",
+      "source": "purchase_orders.project_id",
+      "target": "project_register.project_id",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "21",
+      "null_rate": "0.4417",
+      "fan_out": "controlled",
+      "versions": "37186685-3694-4293-b6cf-b775c71b7117 -> fa5a1acd-3fd7-4129-83e3-64d0c4332d12",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    },
+    {
+      "id": "e9df811f-6371-48b4-a836-1f7c159d7f58",
+      "kind": "invoice_vendor",
+      "source": "invoices.vendor_id",
+      "target": "vendor_master.vendor_id",
+      "cardinality": "many_to_one",
+      "coverage": "1.0000",
+      "overlap": "35",
+      "null_rate": "0.0000",
+      "fan_out": "controlled",
+      "versions": "6c97319f-7cf6-4f1d-b6cd-8e6f234a555c -> 5609c64c-1eb4-4e45-8152-8494c57e5731",
+      "decision": "already_approved",
+      "reason": "Current approval still matches the executable checks."
+    }
+  ],
+  "cases": [
+    {
+      "id": "po-by-vendor",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Across 120 matched purchase-order records for 35 vendors, the highest USD total shown is Workplace One Facilities Ltd (V015) at 160404.04 USD, followed by Kiteworks Logistics Pte Ltd (V013) at 140762.09 USD and Cedar & Finch Legal LLP (V010) at 138305.73 USD. Other totals shown are MetroFiber Networks WLL (V027) 119871.71 USD, Studio Arc Workplace Design (V035) 118411.34 USD, Northbank Strategy Partners (V008) 113829.43 USD, GulfRoute Freight WLL (V014) 109896.84 USD, Papertrail Records Ltd (V029) 104914.9 USD, Meridian CRM Systems GmbH (V005) 103086.93 USD, AetherCloud Hosting Ltd (V001) 99834.45 USD, BluePeak Data Services Pte Ltd (V002) 94885.15 USD, SignalFrame Research GmbH (V023) 93863.28 USD, HarborShield Insurance plc (V019) 91024.63 USD, MapleCore Systems Ltd (V018) 90292.88 USD, and LedgerLeaf Technologies Ltd (V004) 87855.73 USD. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor_id=V010, vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73 | vendor_id=V027, vendor=MetroFiber Networks WLL, currency_code=USD, total_amount=119871.71 | vendor_id=V035, vendor=Studio Arc Workplace Design, currency_code=USD, total_amount=118411",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "invoices-by-vendor",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Invoice totals by vendor in USD were calculated from 120 matched records covering 35 vendors, with no rows excluded. The vendors shown are Workplace One Facilities Ltd (V015): 160404.04 USD; Kiteworks Logistics Pte Ltd (V013): 140762.09 USD; Cedar & Finch Legal LLP (V010): 138305.73 USD; MetroFiber Networks WLL (V027): 119871.71 USD; Studio Arc Workplace Design (V035): 118411.34 USD; Northbank Strategy Partners (V008): 113829.43 USD; GulfRoute Freight WLL (V014): 109896.84 USD; Papertrail Records Ltd (V029): 104914.9 USD; Meridian CRM Systems GmbH (V005): 103086.93 USD; AetherCloud Hosting Ltd (V001): 99834.45 USD; BluePeak Data Services Pte Ltd (V002): 94885.15 USD; SignalFrame Research GmbH (V023): 93863.28 USD; HarborShield Insurance plc (V019): 91024.63 USD; MapleCore Systems Ltd (V018): 90292.88 USD; LedgerLeaf Technologies Ltd (V004): 87855.73 USD. Join path: invoices v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, e9df811f-6371-48b4-a836-1f7c159d7f58). Aggregation grain: invoices.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor_id=V010, vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73 | vendor_id=V027, vendor=MetroFiber Networks WLL, currency_code=USD, total_amount=119871.71 | vendor_id=V035, vendor=Studio Arc Workplace Design, currency_code=USD, total_amount=118411",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "po-by-project",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Total purchase order value in USD is $1,363,516.27 for the null project, $213,368.72 for Global Learning Framework (P014), $156,755.23 for Revenue Operations Automation (P010), $144,474.96 for Enterprise Contract Repository (P017), and $144,139.64 for Demand Generation Experiment (P019). Other shown projects are Toronto Network Refresh (P022) $119,258.28, Product Usage Telemetry (P012) $115,959.35, Atlas Customer Platform (P001) $113,756.03, Singapore Office Fit-out (P009) $103,216.9, Supplier Risk Portal (P011) $81,529.2, Unified Billing Modernisation (P002) $71,547.02, Qatar Partner Enablement (P018) $70,948.62, People Analytics Rollout (P007) $69,614.47, Business Continuity Upgrade (P020) $42,283.46, and Doha Market Expansion (P005) $38,879.2. The result covers 120 matched records across 22 rows with 0 excluded, although blank project keys were excluded from the join (source null rate 44.17%). Join path: purchase_orders v1.project_id -> project_register v1.project_id (many_to_one, c77b37ed-7c50-4ebc-97be-b79cccd951c8). Aggregation grain: purchase_orders.total_amount. Values: currency_code=USD, total_amount=1363516.27 | project_id=P014, project=Global Learning Framework, currency_code=USD, total_amount=213368.72 | project_id=P010, project=Revenue Operations Automation, currency_code=USD, total_amount=156755.23 | project_id=P017, project=Enterprise Contract Repository, currency_code=USD, total_amount=144474.96 | project_id=P019, project=Demand Generation Experiment, currency",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "headcount-by-department",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Employee headcount by department: Engineering 25, Product 25, Sales 24, People & Culture 24, Operations 24, Finance & Legal 24, and Marketing 24 (170 total). The datasets employees and nexora_operations were excluded from querying, with 0 rows excluded. Join path: employee_directory v1.department -> department_master v1.department (many_to_one, 218b8cea-7397-4bd9-ba92-7854787ec4f5). Aggregation grain: employee_directory.row count. Values: department_id=Engineering, department=Engineering, record_count=25 | department_id=Product, department=Product, record_count=25 | department_id=Sales, department=Sales, record_count=24 | department_id=People & Culture, department=People & Culture, record_count=24 | department_id=Operations, department=Operations, record_count=24 | department_id=Finance & Legal, department=Finance & Legal, record_count=24 | department_id=Marketing, department=Marketing, record_count=24.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "projects-by-department",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "There are 22 projects across 7 departments. Engineering: 5, Operations: 4, Finance & Legal: 3, Product: 3, Sales: 3, Marketing: 2, and People & Culture: 2. Join path: project_register v1.department -> department_master v1.department (many_to_one, 62dc810c-9fbd-42be-949e-1faaf420c868). Aggregation grain: project_register.row count. Values: department_id=Engineering, department=Engineering, record_count=5 | department_id=Operations, department=Operations, record_count=4 | department_id=Finance & Legal, department=Finance & Legal, record_count=3 | department_id=Product, department=Product, record_count=3 | department_id=Sales, department=Sales, record_count=3 | department_id=Marketing, department=Marketing, record_count=2 | department_id=People & Culture, department=People & Culture, record_count=2.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "alongside-vendor-totals",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Purchase-order totals and invoice totals were aggregated separately on their own rows, then aligned by vendor id and currency. The fact tables were not joined, and the two amounts were not added into one expenditure. Vendor legal names use the approved vendor relationship.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "pending-invoice-project",
+      "passed": true,
+      "status": "clarification_needed",
+      "mismatches": [],
+      "answer": "A relationship candidate exists, but it is not approved. Approval is required before this query can run. Pending relationships are not used. The approved relationship does not run from this fact toward a unique dimension key. Relay will not reverse it, because that would multiply rows.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "invalid-join-key",
+      "passed": true,
+      "status": "clarification_needed",
+      "mismatches": [],
+      "answer": "The requested join key 'invoice_reference' is not an approved relationship. Relay will not substitute a different key.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "fan-out-contract-value",
+      "passed": true,
+      "status": "clarification_needed",
+      "mismatches": [],
+      "answer": "Annual contract value is a vendor-level amount. Summing it once per purchase order would repeat the vendor amount. Relay will not apply DISTINCT to that amount.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "two-fact-sum",
+      "passed": true,
+      "status": "unsupported",
+      "mismatches": [],
+      "answer": "Purchase-order totals and invoice totals are separate fact grains. Relay will not sum them from rows joined on a repeated business key. Ask for the two totals alongside each other and each amount will be aggregated on its own grain.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "mixed-currency",
+      "passed": true,
+      "status": "unsupported",
+      "mismatches": [],
+      "answer": "Amounts in different currencies are not added together. Ask for each currency separately, or name one reporting currency using the existing conversion rules.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "settlement",
+      "passed": true,
+      "status": "unsupported",
+      "mismatches": [],
+      "answer": "Accounting and settlement conversions are not available, and currencies are not triangulated across providers. This query was not executed.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "stale-relationship",
+      "passed": true,
+      "status": "clarification_needed",
+      "mismatches": [],
+      "answer": "The relationship is stale because a dataset version changed. Revalidate it and approve it again before a query can use it. The approved relationship does not run from this fact toward a unique dimension key. Relay will not reverse it, because that would multiply rows.",
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "follow-up-top-three",
+      "passed": true,
+      "status": "answered",
+      "mismatches": [],
+      "answer": "Workplace One Facilities Ltd USD had the highest value at 160404.04. Source: purchase_orders version 1; vendor_master version 1. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73.",
+      "scope": "cross_dataset"
+    }
+  ],
+  "failed": 0,
+  "passed": 14
+}

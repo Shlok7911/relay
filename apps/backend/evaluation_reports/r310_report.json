@@ -1,0 +1,123 @@
+{
+  "benchmark": "r3.10",
+  "evaluated": 7,
+  "passed": 7,
+  "failed": 0,
+  "failures": [],
+  "turns": [
+    {
+      "case_id": "FX-2025-USD",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Historical Frankfurter conversion of ledger amounts to USD.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Partial converted USD total for Transaction expenditure was USD 3977351.96. This is not the complete expenditure total. Completeness: partial converted total, not complete expenditure. Source rows 400; converted rows 299; excluded rows 101. Missing rates were not treated as zero. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-24. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09 (excluded from the converted total); SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23. FX limitations: QAR: No QAR/USD reference rate is available on 2025-12-28 or within the previous 7 days. No later observation was used."
+    },
+    {
+      "case_id": "FX-2025-Q-USD",
+      "turn": 0,
+      "question": "Break 2025 expenditure into quarters in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Historical conversion grouped by transaction quarter.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Partial converted USD total for Transaction expenditure was 2025-Q1: USD 840980.36; 2025-Q2: USD 1072629.95; 2025-Q3: USD 1172578.71; 2025-Q4: USD 891162.95. This is not the complete expenditure total. Completeness: partial converted total, not complete expenditure. Source rows 400; converted rows 299; excluded rows 101. Missing rates were not treated as zero. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-24. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; grouped by quarter; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09 (excluded from the converted total); SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23. FX limitations: QAR: No QAR/USD reference rate is available on 2025-12-28 or within the previous 7 days. No later observation was used."
+    },
+    {
+      "case_id": "FX-2025-DEPT-USD",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure by department in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Historical conversion grouped by department.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Partial converted USD total for Transaction expenditure was Engineering: USD 588956.95; Finance & Legal: USD 468435.12; Marketing: USD 574445.07; Operations: USD 644583.06; People & Culture: USD 454709.96; Product: USD 585924.65; Sales: USD 660297.16. This is not the complete expenditure total. Completeness: partial converted total, not complete expenditure. Source rows 400; converted rows 299; excluded rows 101. Missing rates were not treated as zero. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-24. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; grouped by department; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09 (excluded from the converted total); SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23. FX limitations: QAR: No QAR/USD reference rate is available on 2025-12-10 or within the previous 7 days. No later observation was used."
+    },
+    {
+      "case_id": "FX-2025-ENG-USD",
+      "turn": 0,
+      "question": "Show 2025 Engineering transaction expenditure in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Filtered Engineering ledger converted historically to USD.",
+      "matched_record_count": 57,
+      "ok": true,
+      "answer": "Partial converted USD total for Engineering transaction expenditure was USD 588956.95. This is not the complete expenditure total. Completeness: partial converted total, not complete expenditure. Source rows 57; converted rows 44; excluded rows 13. Missing rates were not treated as zero. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2025-01-13 to 2025-12-11. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; Engineering filter applied; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: CAD 90038.83, converted USD 64315.19; EUR 47415.91, converted USD 51276.32; GBP 217028.23, converted USD 287034.09; QAR 810422.61 (excluded from the converted total); SGD 186987.74, converted USD 144275.63; USD 42055.71, converted USD 42055.71. FX limitations: QAR: No QAR/USD reference rate is available on 2025-12-27 or within the previous 7 days. No later observation was used."
+    },
+    {
+      "case_id": "FX-OPEX-EUR",
+      "turn": 0,
+      "question": "Show 2025 operating expenses in EUR.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Operating expenses recorded in USD converted on quarter-end reference rates.",
+      "matched_record_count": 4,
+      "ok": true,
+      "answer": "Converted EUR total for Operating expenses was EUR 22933694.83. Completeness: all 4 source rows were converted to EUR. Converted rows 4. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2025-03-31 to 2025-12-31. Methodology: source financial quarterly summary version 1; date basis fiscal_year/fiscal_quarter; conversion historical daily reference rates; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency EUR; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: USD 26372000.00, converted EUR 22933694.83."
+    },
+    {
+      "case_id": "FX-BUDGET-QAR",
+      "turn": 0,
+      "question": "What is the Engineering quarterly budget in QAR?",
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "methodology": "Budget currency is unknown; FX cannot invent it.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "The department budgets quarterly does not record a currency, so I can't convert this answer to QAR. I won't assume one."
+    },
+    {
+      "case_id": "FX-QAR-SPOT",
+      "turn": 0,
+      "question": "What is QAR 100000 in USD today?",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "Frankfurter does not publish QAR.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "No current QAR/USD reference rate is stored, and none was substituted. Different providers were not combined. Cross-provider triangulation is not available."
+    }
+  ],
+  "cases": [
+    {
+      "id": "FX-2025-USD",
+      "question": "Show 2025 transaction expenditure in USD.",
+      "status": "answered"
+    },
+    {
+      "id": "FX-2025-Q-USD",
+      "question": "Break 2025 expenditure into quarters in USD.",
+      "status": "answered"
+    },
+    {
+      "id": "FX-2025-DEPT-USD",
+      "question": "Show 2025 transaction expenditure by department in USD.",
+      "status": "answered"
+    },
+    {
+      "id": "FX-2025-ENG-USD",
+      "question": "Show 2025 Engineering transaction expenditure in USD.",
+      "status": "answered"
+    },
+    {
+      "id": "FX-OPEX-EUR",
+      "question": "Show 2025 operating expenses in EUR.",
+      "status": "answered"
+    },
+    {
+      "id": "FX-BUDGET-QAR",
+      "question": "What is the Engineering quarterly budget in QAR?",
+      "status": "clarification_needed"
+    },
+    {
+      "id": "FX-QAR-SPOT",
+      "question": "What is QAR 100000 in USD today?",
+      "status": "unsupported"
+    }
+  ]
+}

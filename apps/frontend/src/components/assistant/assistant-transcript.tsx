@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { StructuredAnswer } from "@/components/assistant/structured-answer";
+import { UnifiedAnswer } from "@/components/assistant/unified-answer";
 import {
   answerSegments,
   citationLabel,
@@ -7,17 +9,31 @@ import {
   type Citation,
   type RetrievalHit,
 } from "@/lib/assistant/answer";
+import type { UnifiedAssistantResponse } from "@/lib/assistant/query";
+import type { StructuredQueryResult } from "@/lib/assistant/structured";
 
 export type ChatMessage =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; result: AssistantAnswer }
-  | { id: string; role: "error"; message: string };
+  | { id: string; role: "unified"; result: UnifiedAssistantResponse }
+  | { id: string; role: "structured"; result: StructuredQueryResult }
+  | { id: string; role: "error"; message: string; retryQuestion?: string };
 
-export function AssistantTranscript({ messages }: { messages: ChatMessage[] }) {
+export function AssistantTranscript({
+  messages,
+  onClarificationSelect,
+  onRetry,
+  onUnifiedClarification,
+}: {
+  messages: ChatMessage[];
+  onClarificationSelect?: (option: string, originalQuestion: string) => void;
+  onRetry?: (question: string) => void;
+  onUnifiedClarification?: (option: string) => void;
+}) {
   if (messages.length === 0) {
     return (
       <p className="text-body text-muted-foreground">
-        Ask a question about the policies and vendor documents in this workspace.
+        Ask a question about this workspace. Relay searches documents and business data automatically.
       </p>
     );
   }
@@ -27,10 +43,33 @@ export function AssistantTranscript({ messages }: { messages: ChatMessage[] }) {
         <li key={message.id}>
           {message.role === "user" ? <UserMessage text={message.text} /> : null}
           {message.role === "assistant" ? <AssistantMessage result={message.result} /> : null}
+          {message.role === "unified" ? (
+            <UnifiedAnswer
+              result={message.result}
+              onClarificationSelect={onUnifiedClarification}
+              onRetry={
+                message.result.status === "provider_error"
+                  ? () => onRetry?.(message.result.conversation_context.original_question ?? message.result.question)
+                  : undefined
+              }
+            />
+          ) : null}
+          {message.role === "structured" ? (
+            <StructuredAnswer result={message.result} onClarificationSelect={onClarificationSelect} />
+          ) : null}
           {message.role === "error" ? (
-            <p role="alert" className="rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-body text-foreground">
-              {message.message}
-            </p>
+            <div role="alert" className="rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-body text-foreground">
+              <p>{message.message}</p>
+              {message.retryQuestion && onRetry ? (
+                <button
+                  type="button"
+                  onClick={() => onRetry(message.retryQuestion!)}
+                  className="mt-2 rounded-lg border border-border bg-card px-3 py-1.5 text-body-sm text-foreground hover:bg-surface-secondary"
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </li>
       ))}

@@ -1,0 +1,594 @@
+{
+  "benchmark_version": "r3.8",
+  "question_count": 51,
+  "numerical_case_count": 40,
+  "evaluated_at": "2026-12-14T19:58:40.021446+00:00",
+  "workspace": "Northstar Systems Group",
+  "intent_accuracy": {
+    "passed": 57,
+    "applicable": 57
+  },
+  "metric_accuracy": {
+    "passed": 52,
+    "applicable": 52
+  },
+  "dataset_accuracy": {
+    "passed": 45,
+    "applicable": 45
+  },
+  "temporal_accuracy": {
+    "passed": 31,
+    "applicable": 31
+  },
+  "filter_accuracy": {
+    "passed": 10,
+    "applicable": 10
+  },
+  "clarification_accuracy": {
+    "passed": 10,
+    "applicable": 10
+  },
+  "abstention_accuracy": {
+    "passed": 2,
+    "applicable": 2
+  },
+  "follow_up_continuity": {
+    "passed": 6,
+    "applicable": 6
+  },
+  "plan_correctness": {
+    "passed": 51,
+    "failed": 0,
+    "total": 51
+  },
+  "categories": {
+    "A": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    "B": {
+      "passed": 6,
+      "failed": 0,
+      "total": 6
+    },
+    "C": {
+      "passed": 9,
+      "failed": 0,
+      "total": 9
+    },
+    "D": {
+      "passed": 6,
+      "failed": 0,
+      "total": 6
+    },
+    "E": {
+      "passed": 5,
+      "failed": 0,
+      "total": 5
+    },
+    "F": {
+      "passed": 5,
+      "failed": 0,
+      "total": 5
+    },
+    "G": {
+      "passed": 6,
+      "failed": 0,
+      "total": 6
+    },
+    "H": {
+      "passed": 5,
+      "failed": 0,
+      "total": 5
+    }
+  },
+  "plan_failures": [],
+  "numerical_execution": {
+    "evaluated": 45,
+    "passed_turns": 45,
+    "failed_cases": 0,
+    "failed_turns": 0
+  },
+  "final_answer": {
+    "synthesis_failures": 0
+  },
+  "failure_attribution": [],
+  "turns": [
+    {
+      "case_id": "BQ-A-001",
+      "turn": 0,
+      "question": "What was our transaction expenditure in 2025?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2025.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2025: CAD 562959.67; EUR 132603.47; GBP 1592537.01; QAR 4022379.09; SGD 1353555.97; USD 281757.23. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-A-003",
+      "turn": 0,
+      "question": "How many employees are in the company?",
+      "expected_status": "answered",
+      "actual_status": "clarification_needed",
+      "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "More than one dataset can answer employee count. Which one should I use?"
+    },
+    {
+      "case_id": "BQ-A-004",
+      "turn": 0,
+      "question": "What is the total value of our invoices?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. All invoice years.",
+      "matched_record_count": 120,
+      "ok": true,
+      "answer": "Invoice total: USD 3017946.00. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-A-005",
+      "turn": 0,
+      "question": "Which department has the highest approved budget?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Maximum annual approved budget by department. The repeated quarterly value is not summed. No currency is recorded.",
+      "matched_record_count": 84,
+      "ok": true,
+      "answer": "Engineering had the highest Not recorded department budget at 5824000.00. Source: department budgets quarterly version 1. Currencies were not combined. No currency is recorded on this dataset, and none was inferred."
+    },
+    {
+      "case_id": "BQ-A-006",
+      "turn": 0,
+      "question": "What was our transaction expenditure in 2024?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2024.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2024: CAD 396611.61; EUR 152143.11; GBP 1610459.59; QAR 3912451.43; SGD 1541568.41; USD 303524.40. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-A-007",
+      "turn": 0,
+      "question": "What were our reported operating expenses in 2025?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of financial_quarterly_summary.operating_expenses_usd. The source column is USD. This is not the transaction ledger. Fiscal year 2025.",
+      "matched_record_count": 4,
+      "ok": true,
+      "answer": "Operating expenses 2025: USD 26372000.00. Figures are in USD as recorded on the source column, not converted. Calculation: sum of operating_expenses_usd; period columns fiscal_year. Source: financial quarterly summary version 1."
+    },
+    {
+      "case_id": "BQ-A-008",
+      "turn": 0,
+      "question": "How many employees are in the Engineering department?",
+      "expected_status": "answered",
+      "actual_status": "clarification_needed",
+      "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend. Department filter Engineering.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "More than one dataset can answer employee count. Which one should I use?"
+    },
+    {
+      "case_id": "BQ-A-009",
+      "turn": 0,
+      "question": "What is the total invoice value in 2026?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Invoice year 2026.",
+      "matched_record_count": 120,
+      "ok": true,
+      "answer": "Invoice total 2026: USD 3017946.00. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-B-001",
+      "turn": 0,
+      "question": "Show Engineering expenditure above 10000 QAR.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Filters: department Engineering, currency QAR, amount greater than 10000. Rows are not summed.",
+      "matched_record_count": 40,
+      "ok": true,
+      "answer": "There are 40 transaction expenditure records above 10000, QAR, for Engineering. They are listed below and were not summed. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-B-002",
+      "turn": 0,
+      "question": "Show paid invoices in 2026.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. payment_status Paid and invoice year 2026.",
+      "matched_record_count": 24,
+      "ok": true,
+      "answer": "Invoice total paid, 2026: USD 497185.96. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-B-003",
+      "turn": 0,
+      "question": "Show invoices for Northwind during 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Vendor equality Northwind and invoice year 2025. The source has no such rows.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "No invoice total records matched vendor Northwind, 2025. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-B-004",
+      "turn": 0,
+      "question": "Show transaction expenditure for Engineering in 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2025.",
+      "matched_record_count": 57,
+      "ok": true,
+      "answer": "Transaction expenditure for Engineering, 2025: CAD 90038.83; EUR 47415.91; GBP 217028.23; QAR 810422.61; SGD 186987.74; USD 42055.71. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-B-005",
+      "turn": 0,
+      "question": "What is the total invoice value in 2025?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Invoice year 2025. The source invoices are in 2026, so the total is empty.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "No invoice total records matched 2025. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-B-006",
+      "turn": 0,
+      "question": "Show Engineering expenditure above 100000000 QAR.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Engineering, QAR, amount greater than 100000000. No row meets the threshold.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "No transaction expenditure records matched above 100000000, QAR, for Engineering. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-C-001",
+      "turn": 0,
+      "question": "Show transaction expenditure by quarter.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Grouped by transaction_date quarter and currency.",
+      "matched_record_count": 1200,
+      "ok": true,
+      "answer": "Transaction expenditure: 2024-Q1 CAD 51288.80; 2024-Q1 EUR 21272.98; 2024-Q1 GBP 425912.21; 2024-Q1 QAR 608621.80; 2024-Q1 SGD 375001.57; 2024-Q1 USD 109900.72; 2024-Q2 CAD 205928.33; 2024-Q2 EUR 39063.55; 2024-Q2 GBP 514662.95; 2024-Q2 QAR 928547.07; 2024-Q2 SGD 355833.74; 2024-Q2 USD 37189.45; 2024-Q3 CAD 66098.97; 2024-Q3 EUR 52474.58; 2024-Q3 GBP 309227.07; 2024-Q3 QAR 1121453.64; 2024-Q3 SGD 290557.72; 2024-Q3 USD 48647.72; 2024-Q4 CAD 73295.51; 2024-Q4 EUR 39332.00; 2024-Q4 GBP 360657.36; 2024-Q4 QAR 1253828.92; 2024-Q4 SGD 520175.38; 2024-Q4 USD 107786.51. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by quarter. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-C-004",
+      "turn": 0,
+      "question": "Rank departments by actual expenditure.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Grouped by department and currency, all years.",
+      "matched_record_count": 1200,
+      "ok": true,
+      "answer": "Transaction expenditure: Engineering CAD 188816.63; Engineering EUR 92202.88; Engineering GBP 662772.64; Engineering QAR 1944723.16; Engineering SGD 692749.60; Engineering USD 101600.79; Finance & Legal CAD 183072.55; Finance & Legal EUR 37306.20; Finance & Legal GBP 708389.47; Finance & Legal QAR 1527103.38; Finance & Legal SGD 602833.76; Finance & Legal USD 49530.56; Marketing CAD 284448.02; Marketing EUR 89956.91; Marketing GBP 713147.44; Marketing QAR 1652006.39; Marketing SGD 636183.88; Marketing USD 171046.27; Operations CAD 275690.31; Operations EUR 79079.79; Operations GBP 742535.28; Operations QAR 1752258.50; Operations SGD 659052.39; Operations USD 141559.47. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-C-005",
+      "turn": 0,
+      "question": "Show transaction expenditure by quarter in 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Calendar 2025, grouped by quarter and currency.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2025: 2025-Q1 CAD 116619.60; 2025-Q1 EUR 52289.47; 2025-Q1 GBP 329190.67; 2025-Q1 QAR 684368.31; 2025-Q1 SGD 264449.03; 2025-Q1 USD 96460.09; 2025-Q2 CAD 103067.25; 2025-Q2 EUR 60905.39; 2025-Q2 GBP 430857.52; 2025-Q2 QAR 1014223.69; 2025-Q2 SGD 378676.79; 2025-Q2 USD 59208.87; 2025-Q3 CAD 206118.09; 2025-Q3 EUR 3224.19; 2025-Q3 GBP 519896.90; 2025-Q3 QAR 1349797.32; 2025-Q3 SGD 342157.98; 2025-Q3 USD 51510.49; 2025-Q4 CAD 137154.73; 2025-Q4 EUR 16184.42; 2025-Q4 GBP 312591.92; 2025-Q4 QAR 973989.77; 2025-Q4 SGD 368272.17; 2025-Q4 USD 74577.78. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by quarter. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-C-006",
+      "turn": 0,
+      "question": "Show employee counts by department.",
+      "expected_status": "answered",
+      "actual_status": "clarification_needed",
+      "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend. Grouped by department.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "More than one dataset can answer employee count. Which one should I use?"
+    },
+    {
+      "case_id": "BQ-C-007",
+      "turn": 0,
+      "question": "Which department had the highest transaction expenditure in 2025?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. 2025 department totals. The winner is chosen inside each currency. Currencies are not combined.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Operations had the highest CAD transaction expenditure at 103230.95. Engineering had the highest EUR transaction expenditure at 47415.91. Sales had the highest GBP transaction expenditure at 295653.38. Engineering had the highest QAR transaction expenditure at 810422.61. Operations had the highest SGD transaction expenditure at 319153.49. Operations had the highest USD transaction expenditure at 85897.49. Source: expense transactions version 1. Currencies were not combined."
+    },
+    {
+      "case_id": "BQ-C-008",
+      "turn": 0,
+      "question": "Show invoice totals by month.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Grouped by invoice_date month and currency.",
+      "matched_record_count": 120,
+      "ok": true,
+      "answer": "Invoice total: 2026-01 USD 428072.82; 2026-02 USD 230886.74; 2026-03 USD 204724.65; 2026-04 USD 267299.79; 2026-05 USD 261282.71; 2026-06 USD 378761.83; 2026-07 USD 112259.56; 2026-08 USD 399821.46; 2026-09 USD 289635.31; 2026-10 USD 227688.51; 2026-11 USD 154451.67; 2026-12 USD 63060.95. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date; grouped by month. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-C-009",
+      "turn": 0,
+      "question": "Show transaction expenditure by month in 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Calendar 2025, grouped by month and currency.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2025: 2025-01 CAD 43293.43; 2025-01 EUR 32066.22; 2025-01 GBP 124713.26; 2025-01 QAR 167840.02; 2025-01 SGD 67998.61; 2025-01 USD 43934.18; 2025-02 CAD 17052.68; 2025-02 GBP 132539.87; 2025-02 QAR 196366.62; 2025-02 SGD 102349.13; 2025-02 USD 7389.72; 2025-03 CAD 56273.49; 2025-03 EUR 20223.25; 2025-03 GBP 71937.54; 2025-03 QAR 320161.67; 2025-03 SGD 94101.29; 2025-03 USD 45136.19; 2025-04 CAD 50775.45; 2025-04 EUR 22981.70; 2025-04 GBP 105606.90; 2025-04 QAR 239595.75; 2025-04 SGD 28691.33; 2025-04 USD 46035.37; 2025-05 CAD 7334.81. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by month. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-D-001",
+      "turn": 0,
+      "question": "What were our operating expenses?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of financial_quarterly_summary.operating_expenses_usd. The source column is USD. This is not the transaction ledger. All fiscal years.",
+      "matched_record_count": 12,
+      "ok": true,
+      "answer": "Operating expenses: USD 79296000.00. Figures are in USD as recorded on the source column, not converted. Calculation: sum of operating_expenses_usd; period columns fiscal_year. Source: financial quarterly summary version 1."
+    },
+    {
+      "case_id": "BQ-D-002",
+      "turn": 0,
+      "question": "What was our actual transaction expenditure?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. All years.",
+      "matched_record_count": 1200,
+      "ok": true,
+      "answer": "Transaction expenditure: CAD 1497979.13; EUR 474984.20; GBP 4932477.54; QAR 12101713.13; SGD 4179740.25; USD 869015.36. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-D-003",
+      "turn": 0,
+      "question": "Show project expenditure.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "project_register.actual_expenditure listed per project. No currency column and no expenditure date.",
+      "matched_record_count": 22,
+      "ok": true,
+      "answer": "There are 22 project expenditure records. They are listed below and were not summed. No currency is recorded on this dataset, and none was inferred. Source: project register version 1."
+    },
+    {
+      "case_id": "BQ-D-005",
+      "turn": 0,
+      "question": "What were our reported operating expenses in 2024?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of financial_quarterly_summary.operating_expenses_usd. The source column is USD. This is not the transaction ledger. Fiscal year 2024.",
+      "matched_record_count": 4,
+      "ok": true,
+      "answer": "Operating expenses 2024: USD 22230000.00. Figures are in USD as recorded on the source column, not converted. Calculation: sum of operating_expenses_usd; period columns fiscal_year. Source: financial quarterly summary version 1."
+    },
+    {
+      "case_id": "BQ-D-006",
+      "turn": 0,
+      "question": "What was our actual transaction expenditure in 2024?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2024.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2024: CAD 396611.61; EUR 152143.11; GBP 1610459.59; QAR 3912451.43; SGD 1541568.41; USD 303524.40. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-E-001",
+      "turn": 0,
+      "question": "Compare operating expenses and transaction expenditure for 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Operating expenses and transaction expenditure are calculated separately from their own files, then aligned by quarter. They stay different metrics, so variance must not be calculated.",
+      "matched_record_count": 404,
+      "ok": true,
+      "answer": "Reported operating expenses and transaction expenditure are different metrics. Shared quarters are shown together. Amounts were not subtracted, and no currency was converted or inferred. 2025-Q1: operating expenses USD 6395210.00; transaction expenditure USD 96460.09. 2025-Q1: operating expenses no amount in this currency; transaction expenditure CAD 116619.60. 2025-Q1: operating expenses no amount in this currency; transaction expenditure EUR 52289.47. 2025-Q1: operating expenses no amount in this currency; transaction expenditure GBP 329190.67. 2025-Q1: operating expenses no amount in this currency; transaction expenditure QAR 684368.31. 2025-Q1: operating expenses no amount in this currency; transaction expenditure SGD 264449.03. 2025-Q2: operating expenses USD 6658930.00; transaction expenditure USD 59208.87. 2025-Q2: operating expenses no amount in this currency; transaction expenditure CAD 103067.25. 2025-Q2: operating expenses no amount in this currency; transaction expenditure EUR 60905.39. 2025-Q2: operating expenses no amount in this currency; transaction expenditure GBP 430857.52. 2025-Q2: operating expenses no amount in this currency; transaction expenditure QAR 1014223.69. 2025-Q2: operating expenses no amount in this currency; transaction expenditure SGD 378676.79. 12 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-E-002",
+      "turn": 0,
+      "question": "Compare quarterly department budgets with actual expenditure.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Quarterly allocation comes from department_budgets_quarterly.csv and has no currency. Actual expenditure is the ledger amount by department, quarter, and currency. Variance is unavailable.",
+      "matched_record_count": 1284,
+      "ok": true,
+      "answer": "The department budgets quarterly does not record a currency. Budget and actual expenditure are shown separately. No budget variance is available. 2024-Q1 Engineering: department budget 1248000.00 (currency not recorded); transaction expenditure QAR 206959.12. 2024-Q1 Engineering: department budget 1248000.00 (currency not recorded); transaction expenditure EUR 6148.07. 2024-Q1 Engineering: department budget 1248000.00 (currency not recorded); transaction expenditure SGD 6572.55. 2024-Q1 Engineering: department budget 1248000.00 (currency not recorded); transaction expenditure GBP 65610.75. 2024-Q1 Engineering: department budget 1248000.00 (currency not recorded); transaction expenditure USD 14059.08. 2024-Q1 Finance & Legal: department budget 396000.00 (currency not recorded); transaction expenditure CAD 12955.39. 2024-Q1 Finance & Legal: department budget 396000.00 (currency not recorded); transaction expenditure SGD 47280.73. 2024-Q1 Finance & Legal: department budget 396000.00 (currency not recorded); transaction expenditure GBP 80531.23. 2024-Q1 Finance & Legal: department budget 396000.00 (currency not recorded); transaction expenditure USD 4391.31. 2024-Q1 Marketing: department budget 456000.00 (currency not recorded); transaction expenditure QAR 73812.92. 2024-Q1 Marketing: department budget 456000.00 (currency not recorded); transaction expenditure CAD 11861.18. 2024-Q1 Marketing: department budget 456000.00 (currency not recorded); transaction expenditure SGD 133298.47. 375 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-E-003",
+      "turn": 0,
+      "question": "Compare annual approved budgets with actual expenditure.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Annual approved budget is the stable per-department-year figure. It is not the sum of the repeated quarterly copies, and it has no currency. Transaction expenditure is summed by department, year, and currency.",
+      "matched_record_count": 1284,
+      "ok": true,
+      "answer": "The department budgets quarterly does not record a currency. Budget and actual expenditure are shown separately. No budget variance is available. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure QAR 569791.15. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure CAD 72242.79. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure EUR 33894.82. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure SGD 243033.42. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure GBP 161421.01. 2024 Engineering: department budget 5200000.00 (currency not recorded); transaction expenditure USD 43499.37. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure QAR 565041.46. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure CAD 49322.54. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure EUR 1105.16. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure SGD 229309.59. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure GBP 222267.36. 2024 Finance & Legal: department budget 1650000.00 (currency not recorded); transaction expenditure USD 30882.09. 113 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-E-005",
+      "turn": 0,
+      "question": "Compare operating expenses and transaction expenditure for 2024.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Operating expenses and transaction expenditure are calculated separately from their own files, then aligned by quarter. They stay different metrics, so variance must not be calculated.",
+      "matched_record_count": 404,
+      "ok": true,
+      "answer": "Reported operating expenses and transaction expenditure are different metrics. Shared quarters are shown together. Amounts were not subtracted, and no currency was converted or inferred. 2024-Q1: operating expenses USD 5390775.00; transaction expenditure USD 109900.72. 2024-Q1: operating expenses no amount in this currency; transaction expenditure CAD 51288.80. 2024-Q1: operating expenses no amount in this currency; transaction expenditure EUR 21272.98. 2024-Q1: operating expenses no amount in this currency; transaction expenditure GBP 425912.21. 2024-Q1: operating expenses no amount in this currency; transaction expenditure QAR 608621.80. 2024-Q1: operating expenses no amount in this currency; transaction expenditure SGD 375001.57. 2024-Q2: operating expenses USD 5613075.00; transaction expenditure USD 37189.45. 2024-Q2: operating expenses no amount in this currency; transaction expenditure CAD 205928.33. 2024-Q2: operating expenses no amount in this currency; transaction expenditure EUR 39063.55. 2024-Q2: operating expenses no amount in this currency; transaction expenditure GBP 514662.95. 2024-Q2: operating expenses no amount in this currency; transaction expenditure QAR 928547.07. 2024-Q2: operating expenses no amount in this currency; transaction expenditure SGD 355833.74. 12 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-F-001",
+      "turn": 0,
+      "question": "Show project expenditure by quarter.",
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "methodology": "Project expenditure has no expenditure date. project start date must not be used.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "The project register contains project-level expenditure totals, but it does not provide a compatible expenditure date for quarterly breakdowns. I can show total project expenditure instead."
+    },
+    {
+      "case_id": "BQ-F-002",
+      "turn": 0,
+      "question": "Show invoice totals by payment date.",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "Invoice totals use invoice date. A payment date is not a substitute.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "Invoice totals use the invoice date. A payment date was not used instead."
+    },
+    {
+      "case_id": "BQ-F-004",
+      "turn": 0,
+      "question": "Show invoice totals by payment date in 2025.",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "Invoice totals in 2025 still use invoice date. Payment date is refused.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "Invoice totals use the invoice date. A payment date was not used instead."
+    },
+    {
+      "case_id": "BQ-F-005",
+      "turn": 0,
+      "question": "Show project expenditure by month.",
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "methodology": "Project expenditure by month has no expenditure date.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "The project register contains project-level expenditure totals, but it does not provide a compatible expenditure date for monthly breakdowns. I can show total project expenditure instead."
+    },
+    {
+      "case_id": "BQ-G-001",
+      "turn": 0,
+      "question": "How much did we spend last quarter?",
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "methodology": "Last quarter is a period, but the expenditure metric is ambiguous.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "Do you mean transaction-level expenditure or reported operating expenses?"
+    },
+    {
+      "case_id": "BQ-G-006",
+      "turn": 0,
+      "question": "What is the Engineering quarterly budget in QAR?",
+      "expected_status": "clarification_needed",
+      "actual_status": "clarification_needed",
+      "methodology": "Engineering quarterly budget was asked in QAR. The budget file has no currency, so none is assumed.",
+      "matched_record_count": 0,
+      "ok": true,
+      "answer": "The department budgets quarterly does not record a currency, so I can't convert this answer to QAR. I won't assume one."
+    },
+    {
+      "case_id": "BQ-H-001",
+      "turn": 0,
+      "question": "Show transaction expenditure in 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2025.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2025: CAD 562959.67; EUR 132603.47; GBP 1592537.01; QAR 4022379.09; SGD 1353555.97; USD 281757.23. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-H-001",
+      "turn": 1,
+      "question": "Show transaction expenditure in 2025.\nFollow-up: Break that down by quarter.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Follow-up keeps 2025 and groups by quarter and currency.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2025: 2025-Q1 CAD 116619.60; 2025-Q1 EUR 52289.47; 2025-Q1 GBP 329190.67; 2025-Q1 QAR 684368.31; 2025-Q1 SGD 264449.03; 2025-Q1 USD 96460.09; 2025-Q2 CAD 103067.25; 2025-Q2 EUR 60905.39; 2025-Q2 GBP 430857.52; 2025-Q2 QAR 1014223.69; 2025-Q2 SGD 378676.79; 2025-Q2 USD 59208.87; 2025-Q3 CAD 206118.09; 2025-Q3 EUR 3224.19; 2025-Q3 GBP 519896.90; 2025-Q3 QAR 1349797.32; 2025-Q3 SGD 342157.98; 2025-Q3 USD 51510.49; 2025-Q4 CAD 137154.73; 2025-Q4 EUR 16184.42; 2025-Q4 GBP 312591.92; 2025-Q4 QAR 973989.77; 2025-Q4 SGD 368272.17; 2025-Q4 USD 74577.78. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by quarter. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-H-001",
+      "turn": 2,
+      "question": "Show transaction expenditure in 2025.\nFollow-up: Only Engineering.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Follow-up keeps 2025 and quarter grouping and adds department Engineering.",
+      "matched_record_count": 57,
+      "ok": true,
+      "answer": "Transaction expenditure for Engineering, 2025: 2025-Q1 CAD 29025.38; 2025-Q1 EUR 27153.21; 2025-Q1 GBP 48085.74; 2025-Q1 QAR 207324.55; 2025-Q1 SGD 32411.79; 2025-Q1 USD 28882.21; 2025-Q2 CAD 19358.38; 2025-Q2 EUR 20262.70; 2025-Q2 GBP 51873.74; 2025-Q2 QAR 7077.21; 2025-Q2 SGD 10308.00; 2025-Q2 USD 13173.50; 2025-Q3 CAD 33082.33; 2025-Q3 GBP 73841.49; 2025-Q3 QAR 319680.86; 2025-Q3 SGD 92387.98; 2025-Q4 CAD 8572.74; 2025-Q4 GBP 43227.26; 2025-Q4 QAR 276339.99; 2025-Q4 SGD 51879.97. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by quarter. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-H-002",
+      "turn": 0,
+      "question": "Show invoice totals by month.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Grouped by month.",
+      "matched_record_count": 120,
+      "ok": true,
+      "answer": "Invoice total: 2026-01 USD 428072.82; 2026-02 USD 230886.74; 2026-03 USD 204724.65; 2026-04 USD 267299.79; 2026-05 USD 261282.71; 2026-06 USD 378761.83; 2026-07 USD 112259.56; 2026-08 USD 399821.46; 2026-09 USD 289635.31; 2026-10 USD 227688.51; 2026-11 USD 154451.67; 2026-12 USD 63060.95. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date; grouped by month. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-H-002",
+      "turn": 1,
+      "question": "Show invoice totals by month.\nFollow-up: Only paid invoices.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of invoices.total_amount using invoice_date and the recorded currency. Payment date is not used. Follow-up keeps month grouping and adds payment_status Paid.",
+      "matched_record_count": 24,
+      "ok": true,
+      "answer": "Invoice total paid: 2026-01 USD 72153.36; 2026-02 USD 55038.77; 2026-03 USD 27585.17; 2026-04 USD 61732.47; 2026-05 USD 2629.69; 2026-06 USD 33982.96; 2026-07 USD 51391.12; 2026-08 USD 70858.22; 2026-09 USD 44507.73; 2026-10 USD 72378.25; 2026-11 USD 4928.22. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date; grouped by month. Source: invoices version 1."
+    },
+    {
+      "case_id": "BQ-H-003",
+      "turn": 0,
+      "question": "Compare operating expenses with transaction expenditure.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Operating expenses and transaction expenditure are calculated separately from their own files, then aligned by quarter. They stay different metrics, so variance must not be calculated.",
+      "matched_record_count": 1212,
+      "ok": true,
+      "answer": "Reported operating expenses and transaction expenditure are different metrics. Shared quarters are shown together. Amounts were not subtracted, and no currency was converted or inferred. 2024-Q1: operating expenses USD 5390775.00; transaction expenditure USD 109900.72. 2024-Q1: operating expenses no amount in this currency; transaction expenditure QAR 608621.80. 2024-Q1: operating expenses no amount in this currency; transaction expenditure CAD 51288.80. 2024-Q1: operating expenses no amount in this currency; transaction expenditure EUR 21272.98. 2024-Q1: operating expenses no amount in this currency; transaction expenditure SGD 375001.57. 2024-Q1: operating expenses no amount in this currency; transaction expenditure GBP 425912.21. 2024-Q2: operating expenses USD 5613075.00; transaction expenditure USD 37189.45. 2024-Q2: operating expenses no amount in this currency; transaction expenditure QAR 928547.07. 2024-Q2: operating expenses no amount in this currency; transaction expenditure CAD 205928.33. 2024-Q2: operating expenses no amount in this currency; transaction expenditure EUR 39063.55. 2024-Q2: operating expenses no amount in this currency; transaction expenditure SGD 355833.74. 2024-Q2: operating expenses no amount in this currency; transaction expenditure GBP 514662.95. 60 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-H-003",
+      "turn": 1,
+      "question": "Compare operating expenses with transaction expenditure.\nFollow-up: Do the same for 2025.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Operating expenses and transaction expenditure are calculated separately from their own files, then aligned by quarter. They stay different metrics, so variance must not be calculated.",
+      "matched_record_count": 404,
+      "ok": true,
+      "answer": "Reported operating expenses and transaction expenditure are different metrics. Shared quarters are shown together. Amounts were not subtracted, and no currency was converted or inferred. 2025-Q1: operating expenses USD 6395210.00; transaction expenditure USD 96460.09. 2025-Q1: operating expenses no amount in this currency; transaction expenditure CAD 116619.60. 2025-Q1: operating expenses no amount in this currency; transaction expenditure EUR 52289.47. 2025-Q1: operating expenses no amount in this currency; transaction expenditure GBP 329190.67. 2025-Q1: operating expenses no amount in this currency; transaction expenditure QAR 684368.31. 2025-Q1: operating expenses no amount in this currency; transaction expenditure SGD 264449.03. 2025-Q2: operating expenses USD 6658930.00; transaction expenditure USD 59208.87. 2025-Q2: operating expenses no amount in this currency; transaction expenditure CAD 103067.25. 2025-Q2: operating expenses no amount in this currency; transaction expenditure EUR 60905.39. 2025-Q2: operating expenses no amount in this currency; transaction expenditure GBP 430857.52. 2025-Q2: operating expenses no amount in this currency; transaction expenditure QAR 1014223.69. 2025-Q2: operating expenses no amount in this currency; transaction expenditure SGD 378676.79. 12 more rows are in the table. No variance or variance percentage was calculated."
+    },
+    {
+      "case_id": "BQ-H-005",
+      "turn": 0,
+      "question": "Show transaction expenditure in 2024.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Year filter 2024.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2024: CAD 396611.61; EUR 152143.11; GBP 1610459.59; QAR 3912451.43; SGD 1541568.41; USD 303524.40. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1."
+    },
+    {
+      "case_id": "BQ-H-005",
+      "turn": 1,
+      "question": "Show transaction expenditure in 2024.\nFollow-up: Break that down by quarter.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. Follow-up keeps 2024 and groups by quarter and currency.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Transaction expenditure 2024: 2024-Q1 CAD 51288.80; 2024-Q1 EUR 21272.98; 2024-Q1 GBP 425912.21; 2024-Q1 QAR 608621.80; 2024-Q1 SGD 375001.57; 2024-Q1 USD 109900.72; 2024-Q2 CAD 205928.33; 2024-Q2 EUR 39063.55; 2024-Q2 GBP 514662.95; 2024-Q2 QAR 928547.07; 2024-Q2 SGD 355833.74; 2024-Q2 USD 37189.45; 2024-Q3 CAD 66098.97; 2024-Q3 EUR 52474.58; 2024-Q3 GBP 309227.07; 2024-Q3 QAR 1121453.64; 2024-Q3 SGD 290557.72; 2024-Q3 USD 48647.72; 2024-Q4 CAD 73295.51; 2024-Q4 EUR 39332.00; 2024-Q4 GBP 360657.36; 2024-Q4 QAR 1253828.92; 2024-Q4 SGD 520175.38; 2024-Q4 USD 107786.51. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date; grouped by quarter. Source: expense transactions version 1."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+contract_id,vendor_id,project_id,amount,currency,due_date
+CTR-2026-001,V-200,P-10,48000,EUR,2026-12-31
+CTR-2026-002,V-201,P-11,36000,AED,2026-09-30
+CTR-2026-001,V-200,P-10,12000,EUR,2026-06-30

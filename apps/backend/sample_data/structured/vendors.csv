@@ -1,0 +1,5 @@
+vendor_id,vendor_name,country,currency,payment_terms
+V-200,Helix Supplies,DE,EUR,Net 30
+V-201,Acme Facilities,AE,AED,Net 45
+V-200,Helix Supplies,DE,EUR,Net 30
+V-202,,US,US Dollar,Net 15

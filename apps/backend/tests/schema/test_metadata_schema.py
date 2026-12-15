@@ -42,6 +42,21 @@ METADATA_TABLES = {
     "documents",
     "document_chunks",
     "chunk_embedding_spaces",
+    "structured_datasets",
+    "structured_dataset_versions",
+    "structured_tables",
+    "structured_columns",
+    "structured_records",
+    "structured_issues",
+    "workspace_headcount_configs",
+    "structured_column_corrections",
+    "dataset_currency_metadata",
+    "exchange_rates",
+    "exchange_rate_revisions",
+    "workspace_reporting_currencies",
+    "fx_ingestion_runs",
+    "workspace_fx_policies",
+    "governed_relationships",
 }
 
 OPERATIONAL_TABLES = {
@@ -239,6 +254,60 @@ REVISION_0008_PATH = BACKEND_ROOT / "alembic" / "versions" / "0008_knowledge_doc
 REVISION_0009_PATH = BACKEND_ROOT / "alembic" / "versions" / "0009_embedding_spaces.py"
 
 
+REVISION_0010_PATH = BACKEND_ROOT / "alembic" / "versions" / "0010_structured_datasets.py"
+
+
+STRUCTURED_TABLES = {
+    "structured_datasets",
+    "structured_dataset_versions",
+    "structured_tables",
+    "structured_columns",
+    "structured_records",
+    "structured_issues",
+}
+
+
+def test_structured_datasets_are_workspace_scoped():
+    datasets = Base.metadata.tables["structured_datasets"]
+    versions = Base.metadata.tables["structured_dataset_versions"]
+    records = Base.metadata.tables["structured_records"]
+    issues = Base.metadata.tables["structured_issues"]
+
+    assert "uq_structured_datasets_id_workspace" in {item.name for item in datasets.constraints}
+    dataset_fk = next(
+        item
+        for item in versions.foreign_key_constraints
+        if item.name == "fk_structured_dataset_versions_dataset"
+    )
+    assert dataset_fk.ondelete == "CASCADE"
+    assert [(element.parent.name, element.column.name) for element in dataset_fk.elements] == [
+        ("dataset_id", "id"),
+        ("workspace_id", "workspace_id"),
+    ]
+    record_fk = next(
+        item for item in records.foreign_key_constraints if item.name == "fk_structured_records_table"
+    )
+    assert record_fk.ondelete == "CASCADE"
+    assert "workspace_id" in records.c
+    assert "source_values" in records.c
+    assert records.c.source_values.type.__class__.__name__ == "JSONB"
+    version_fk = next(
+        item for item in issues.foreign_key_constraints if item.name == "fk_structured_issues_version"
+    )
+    assert [(element.parent.name, element.column.name) for element in version_fk.elements] == [
+        ("version_id", "id"),
+        ("workspace_id", "workspace_id"),
+    ]
+
+
+def _revision_0010():
+    spec = importlib.util.spec_from_file_location("revision_0010", REVISION_0010_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _revision_0009():
     spec = importlib.util.spec_from_file_location("revision_0009", REVISION_0009_PATH)
     assert spec is not None and spec.loader is not None
@@ -336,6 +405,16 @@ def test_checked_in_migration_matches_the_metadata_ddl():
         "documents",
         "document_chunks",
         "chunk_embedding_spaces",
+        *STRUCTURED_TABLES,
+        "workspace_headcount_configs",
+        "structured_column_corrections",
+        "dataset_currency_metadata",
+        "exchange_rates",
+        "exchange_rate_revisions",
+        "workspace_reporting_currencies",
+        "fx_ingestion_runs",
+        "workspace_fx_policies",
+        "governed_relationships",
     }
     for name in baseline_tables:
         assert f"CREATE TABLE {name} " in joined or f"CREATE TABLE {name}(" in joined
@@ -459,3 +538,170 @@ def test_checked_in_migration_matches_the_metadata_ddl():
     assert "DROP TABLE IF EXISTS document_chunks" not in downgrade_0009
     assert "chunk_embedding_spaces" in rendered
     assert "embedding_384" in rendered
+    revision_0010 = _revision_0010()
+    upgrade_0010 = "\n".join(revision_0010.UPGRADE_STATEMENTS)
+    downgrade_0010 = "\n".join(revision_0010.DOWNGRADE_STATEMENTS)
+    assert revision_0010.revision == "0010_structured_datasets"
+    assert len(revision_0010.revision) <= 32
+    assert revision_0010.down_revision == "0009_embedding_spaces"
+    for name in STRUCTURED_TABLES:
+        assert f"CREATE TABLE {name}" in upgrade_0010
+        assert name in rendered
+        assert f"DROP TABLE IF EXISTS {name}" in downgrade_0010
+    assert "documents" not in downgrade_0010
+    assert "import_jobs" not in downgrade_0010
+    assert "JSONB" in upgrade_0010
+    assert "uq_structured_dataset_versions_current" in upgrade_0010
+    assert "fk_structured_dataset_versions_dataset" in upgrade_0010
+
+
+REVISION_0011_PATH = BACKEND_ROOT / "alembic" / "versions" / "0011_workspace_governance.py"
+
+GOVERNANCE_TABLES = {
+    "workspace_headcount_configs",
+    "structured_column_corrections",
+    "dataset_currency_metadata",
+}
+
+
+def _revision_0011():
+    spec = importlib.util.spec_from_file_location("revision_0011", REVISION_0011_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_revision_0011_governance_tables_are_workspace_scoped():
+    revision_0011 = _revision_0011()
+    upgrade_0011 = "\n".join(revision_0011.UPGRADE_STATEMENTS)
+    downgrade_0011 = "\n".join(revision_0011.DOWNGRADE_STATEMENTS)
+    assert revision_0011.revision == "0011_workspace_governance"
+    assert len(revision_0011.revision) <= 32
+    assert revision_0011.down_revision == "0010_structured_datasets"
+    rendered = "\n".join(upgrade_statements())
+    for name in GOVERNANCE_TABLES:
+        assert f"CREATE TABLE {name}" in upgrade_0011
+        assert name in rendered
+        assert f"DROP TABLE IF EXISTS {name}" in downgrade_0011
+        table = Base.metadata.tables[name]
+        assert "workspace_id" in table.c
+    assert "structured_datasets" not in downgrade_0011
+    assert "ON DELETE SET NULL (headcount_dataset_id)" in upgrade_0011
+
+
+REVISION_0012_PATH = BACKEND_ROOT / "alembic" / "versions" / "0012_fx_reporting.py"
+
+FX_TABLES = {
+    "exchange_rates",
+    "exchange_rate_revisions",
+    "workspace_reporting_currencies",
+}
+
+
+def _revision_0012():
+    spec = importlib.util.spec_from_file_location("revision_0012", REVISION_0012_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_revision_0012_fx_tables():
+    revision_0012 = _revision_0012()
+    upgrade_0012 = "\n".join(revision_0012.UPGRADE_STATEMENTS)
+    downgrade_0012 = "\n".join(revision_0012.DOWNGRADE_STATEMENTS)
+    assert revision_0012.revision == "0012_fx_reporting"
+    assert len(revision_0012.revision) <= 32
+    assert revision_0012.down_revision == "0011_workspace_governance"
+    rendered = "\n".join(upgrade_statements())
+    for name in FX_TABLES:
+        assert f"CREATE TABLE {name}" in upgrade_0012
+        assert name in rendered
+        assert f"DROP TABLE IF EXISTS {name}" in downgrade_0012
+    assert "uq_exchange_rates_pair_date_provider" in upgrade_0012
+    assert "ck_exchange_rates_rate_positive" in upgrade_0012
+    assert "workspace_headcount_configs" not in downgrade_0012
+    assert "workspace_id" in Base.metadata.tables["workspace_reporting_currencies"].c
+
+
+REVISION_0013_PATH = BACKEND_ROOT / "alembic" / "versions" / "0013_fx_provider_gov.py"
+
+
+def _revision_0013():
+    spec = importlib.util.spec_from_file_location("revision_0013", REVISION_0013_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_revision_0013_fx_governance_tables():
+    revision_0013 = _revision_0013()
+    upgrade_0013 = "\n".join(revision_0013.UPGRADE_STATEMENTS)
+    downgrade_0013 = "\n".join(revision_0013.DOWNGRADE_STATEMENTS)
+    assert revision_0013.revision == "0013_fx_provider_gov"
+    assert len(revision_0013.revision) <= 32
+    assert revision_0013.down_revision == "0012_fx_reporting"
+    for name in ("fx_ingestion_runs", "workspace_fx_policies"):
+        assert f"CREATE TABLE {name}" in upgrade_0013
+        assert f"DROP TABLE IF EXISTS {name}" in downgrade_0013
+        assert name in Base.metadata.tables
+    assert "ck_fx_ingestion_runs_status_known" in upgrade_0013
+    assert "workspace_id" in Base.metadata.tables["workspace_fx_policies"].c
+    assert "exchange_rates" not in downgrade_0013
+
+
+REVISION_0014_PATH = BACKEND_ROOT / "alembic" / "versions" / "0014_fx_valuation.py"
+
+
+def _revision_0014():
+    spec = importlib.util.spec_from_file_location("revision_0014", REVISION_0014_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_revision_0014_fx_valuation_is_additive():
+    revision_0014 = _revision_0014()
+    upgrade_0014 = "\n".join(revision_0014.UPGRADE_STATEMENTS)
+    downgrade_0014 = "\n".join(revision_0014.DOWNGRADE_STATEMENTS)
+    assert revision_0014.revision == "0014_fx_valuation"
+    assert len(revision_0014.revision) <= 32
+    assert revision_0014.down_revision == "0013_fx_provider_gov"
+    assert "ADD COLUMN default_valuation_purpose" in upgrade_0014
+    assert "ck_exchange_rates_rate_type_known" in upgrade_0014
+    assert "ck_workspace_fx_policies_valuation_purpose_known" in upgrade_0014
+    assert "DROP TABLE" not in upgrade_0014
+    assert "exchange_rates" not in downgrade_0014.lower() or "DROP TABLE" not in downgrade_0014
+    assert "DROP COLUMN IF EXISTS default_valuation_purpose" in downgrade_0014
+    assert "default_valuation_purpose" in Base.metadata.tables["workspace_fx_policies"].c
+    assert "accounting_configured" in Base.metadata.tables["workspace_fx_policies"].c
+
+
+REVISION_0015_PATH = BACKEND_ROOT / "alembic" / "versions" / "0015_governed_relationships.py"
+
+
+def _revision_0015():
+    spec = importlib.util.spec_from_file_location("revision_0015", REVISION_0015_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_revision_0015_relationships_are_additive():
+    revision_0015 = _revision_0015()
+    upgrade_0015 = "\n".join(revision_0015.UPGRADE_STATEMENTS)
+    downgrade_0015 = "\n".join(revision_0015.DOWNGRADE_STATEMENTS)
+    assert revision_0015.revision == "0015_governed_relationships"
+    assert len(revision_0015.revision) <= 32
+    assert revision_0015.down_revision == "0014_fx_valuation"
+    assert "CREATE TABLE governed_relationships" in upgrade_0015
+    assert "DROP TABLE IF EXISTS governed_relationships" in downgrade_0015
+    assert "structured_datasets" not in downgrade_0015
+    assert "approval_status" in upgrade_0015
+    table = Base.metadata.tables["governed_relationships"]
+    assert "workspace_id" in table.c
+    assert "safe_for_execution" in table.c

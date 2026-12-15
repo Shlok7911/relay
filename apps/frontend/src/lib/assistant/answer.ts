@@ -108,7 +108,7 @@ export function sourceCountLabel(count: number): string {
   return `${count} ${count === 1 ? "source" : "sources"} retrieved`;
 }
 
-function parseCitation(value: unknown): Citation | null {
+export function parseCitation(value: unknown): Citation | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
   if (!isUuid(record.document_id) || !isUuid(record.chunk_id)) return null;

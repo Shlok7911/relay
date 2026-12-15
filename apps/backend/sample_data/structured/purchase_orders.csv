@@ -1,0 +1,5 @@
+po_number,vendor_id,project_id,amount,currency,invoice_date
+PO-900,V-200,P-10,5000,EUR,2026-01-05
+PO-901,V-201,P-11,1500,USD,2026-02-01
+PO-900,V-200,P-10,5000,EUR,2026-01-05
+PO-902,V-202,P-12,not-a-number,AED,2026-02-18

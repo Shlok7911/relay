@@ -1,0 +1,7 @@
+employee_id,employee_name,department,email,hire_date,currency,notes
+E-1001,Amina Rahman,Finance,amina.rahman@northstar.example,2021-03-14,AED,Joined from the Dubai office
+E-1002,Jonas Keller,Engineering,jonas.keller@northstar.example,2019-11-02,EUR,Relocation pending
+E-1003,,Operations,,not-a-date,USD,Name was left blank in the source file
+E-1001,Lina Rahman,Finance,lina.rahman@northstar.example,2021-03-14,aed,Same employee id as row 2 with a different name
+E-1004,Priya Shah,Finance,priya.shah@northstar.example,2022-01-08,USD,Finance partner
+E-1004,Priya Shah,Finance,priya.shah@northstar.example,2022-01-08,USD,Finance partner

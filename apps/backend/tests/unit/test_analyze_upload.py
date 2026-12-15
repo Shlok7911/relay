@@ -1,4 +1,4 @@
-"""Upload analysis for the supplied Nexora workbook.
+"""Upload analysis for the supplied operational workbook.
 
 Column-level acceptance stays in a later milestone. This check only proves
 the file parses, profiles, and produces a suggestion for every source column.

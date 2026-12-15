@@ -18,6 +18,18 @@ class WorkspaceCreate(BaseModel):
         return cleaned
 
 
+class WorkspaceUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+
+    @field_validator("name")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("name is required")
+        return cleaned
+
+
 class WorkspaceView(BaseModel):
     id: UUID
     name: str

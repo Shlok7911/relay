@@ -34,6 +34,35 @@ function allowed(method: string, parts: string[]): boolean {
   if (method === "DELETE" && new RegExp(`^documents/${JOB}$`).test(path)) return true;
   if (method === "GET" && new RegExp(`^documents/${JOB}/chunks$`).test(path)) return true;
   if (method === "POST" && path === "assistant/questions") return true;
+  if (method === "POST" && path === "assistant/query") return true;
+  if (method === "GET" && path === "datasets") return true;
+  if (method === "POST" && path === "datasets") return true;
+  if (method === "GET" && path === "datasets/fx-coverage") return true;
+  if (method === "PUT" && path === "datasets/fx-policy") return true;
+  if (method === "GET" && path === "datasets/reporting-currency") return true;
+  if (method === "PUT" && path === "datasets/reporting-currency") return true;
+  if (method === "GET" && path === "datasets/headcount-source") return true;
+  if (method === "PUT" && path === "datasets/headcount-source") return true;
+  if (method === "GET" && path === "datasets/catalog") return true;
+  if (method === "POST" && path === "datasets/query") return true;
+  if (method === "GET" && path === "relationships") return true;
+  if (method === "POST" && path === "relationships/discover") return true;
+  if (method === "POST" && path === "relationships/revalidate") return true;
+  if (method === "GET" && path === "relationships/graph") return true;
+  if (method === "GET" && new RegExp(`^relationships/${JOB}$`).test(path)) return true;
+  if (method === "POST" && new RegExp(`^relationships/${JOB}/approve$`).test(path)) return true;
+  if (method === "POST" && new RegExp(`^relationships/${JOB}/reject$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}$`).test(path)) return true;
+  if (method === "DELETE" && new RegExp(`^datasets/${JOB}$`).test(path)) return true;
+  if (method === "POST" && new RegExp(`^datasets/${JOB}/versions$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/tables$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/schema$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/profile$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/records$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/issues$`).test(path)) return true;
+  if (method === "GET" && new RegExp(`^datasets/${JOB}/currency-metadata$`).test(path)) return true;
+  if (method === "PUT" && new RegExp(`^datasets/${JOB}/currency-metadata$`).test(path)) return true;
+  if (method === "PATCH" && new RegExp(`^datasets/${JOB}/columns/${JOB}$`).test(path)) return true;
   return false;
 }
 

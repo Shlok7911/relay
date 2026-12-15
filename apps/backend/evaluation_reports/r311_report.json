@@ -1,0 +1,80 @@
+{
+  "benchmark": "r3.11",
+  "evaluated": 7,
+  "passed": 7,
+  "failed": 0,
+  "failures": [],
+  "turns": [
+    {
+      "case_id": "R311-2025-USD",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Historical Frankfurter rates plus the QCB USD/QAR buy rate.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Converted USD total for Transaction expenditure was USD 5082401.17. Completeness: all 400 source rows were converted to USD. Converted rows 400. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-28. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09, converted USD 1105049.20; SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23."
+    },
+    {
+      "case_id": "R311-2025-Q-USD",
+      "turn": 0,
+      "question": "Break 2025 expenditure into quarters in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Quarterly historical conversion including QAR.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Converted USD total for Transaction expenditure was 2025-Q1: USD 1028993.63; 2025-Q2: USD 1351262.83; 2025-Q3: USD 1543402.15; 2025-Q4: USD 1158742.56. Completeness: all 400 source rows were converted to USD. Converted rows 400. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-28. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; grouped by quarter; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09, converted USD 1105049.20; SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23."
+    },
+    {
+      "case_id": "R311-2025-DEPT-USD",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure by department in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Department conversion keeps exclusions in the provenance.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Converted USD total for Transaction expenditure was Engineering: USD 811600.52; Finance & Legal: USD 621698.75; Marketing: USD 760318.66; Operations: USD 788589.69; People & Culture: USD 585534.58; Product: USD 734671.85; Sales: USD 779987.11. Completeness: all 400 source rows were converted to USD. Converted rows 400. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-28. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; grouped by department; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09, converted USD 1105049.20; SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23."
+    },
+    {
+      "case_id": "R311-2025-ENG-USD",
+      "turn": 0,
+      "question": "Show 2025 Engineering transaction expenditure in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Engineering filter converted with the same rates.",
+      "matched_record_count": 57,
+      "ok": true,
+      "answer": "Converted USD total for Engineering transaction expenditure was USD 811600.52. Completeness: all 57 source rows were converted to USD. Converted rows 57. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2025-01-13 to 2025-12-27. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; Engineering filter applied; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 90038.83, converted USD 64315.19; EUR 47415.91, converted USD 51276.32; GBP 217028.23, converted USD 287034.09; QAR 810422.61, converted USD 222643.57; SGD 186987.74, converted USD 144275.63; USD 42055.71, converted USD 42055.71."
+    },
+    {
+      "case_id": "R311-2025-EUR",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure in EUR.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "QAR has no frozen EUR leg, so those rows stay excluded.",
+      "matched_record_count": 400,
+      "ok": true,
+      "answer": "Partial converted EUR total for Transaction expenditure was EUR 3514161.39. This is not the complete expenditure total. Completeness: partial converted total, not complete expenditure. Source rows 400; converted rows 299; excluded rows 101. Missing rates were not treated as zero. Valuation purpose: management reporting. Rates used: Frankfurter reference rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-24. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; provider frankfurter; rate type reference (not a settlement or accounting rate); reporting currency EUR; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: the preferred provider was used. Original currency breakdown: CAD 562959.67, converted EUR 354891.21; EUR 132603.47, converted EUR 132603.47; GBP 1592537.01, converted EUR 1858220.52; QAR 4022379.09 (excluded from the converted total); SGD 1353555.97, converted EUR 915069.29; USD 281757.23, converted EUR 253376.90. FX limitations: QAR: No QAR/EUR reference rate is available on 2025-12-28 or within the previous 7 days. No later observation was used."
+    },
+    {
+      "case_id": "R311-QAR-SPOT",
+      "turn": 0,
+      "question": "What is QAR 100000 in USD today?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Current QCB buy rate, labelled indicative.",
+      "matched_record_count": 1,
+      "ok": true,
+      "answer": "Indicative current equivalent: USD 27472.53 for QAR 100000. This uses the qcb official buy rate of 0.2747252747252747252747252747 on 2026-12-14, not a settlement or accounting rate, and not historical expenditure. Rounded half_up to the USD minor unit. Completeness: the stated amount was converted. Valuation purpose: informational. Rates used: Qatar Central Bank official buy rates. This is an indicative conversion, not a settlement quote. It is not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate."
+    },
+    {
+      "case_id": "R311-FOLLOW-UP",
+      "ok": true,
+      "question": "Follow-up: by department"
+    }
+  ]
+}

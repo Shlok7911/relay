@@ -6,12 +6,14 @@ retrieved chunks, not from the completion.
 """
 
 import json
+import time
 from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from relay.core.config import Settings
+from relay.core.llm_pace import before_model_request, retry_delay_seconds
 from relay.core.logging import get_logger
 from relay.knowledge.errors import KnowledgeConfigError, KnowledgeError
 from relay.knowledge.grounding import DraftAnswer, DraftConflict, build_messages
@@ -95,13 +97,20 @@ class OpenAIAnswerGenerator:
     def _complete_once(self, client: Any, body: dict[str, Any]) -> DraftAnswer | KnowledgeError:
         attempts = max(0, self._settings.llm_max_retries) + 1
         last_error: KnowledgeError | None = None
+        started = time.monotonic()
         for attempt in range(1, attempts + 1):
+            before_model_request(self._settings)
             try:
                 completion = client.chat.completions.create(**body)
             except Exception as exc:
                 last_error = _error_for_exception(exc)
                 if attempt >= attempts or not _retryable(exc):
                     return last_error
+                delay = retry_delay_seconds(self._settings, exc, attempt, started)
+                if delay is None:
+                    return last_error
+                if delay > 0:
+                    time.sleep(delay)
                 continue
             return _draft_from_completion(completion)
         if last_error is None:

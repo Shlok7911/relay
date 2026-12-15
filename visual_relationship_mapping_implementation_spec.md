@@ -1327,7 +1327,7 @@ Acceptance for the whole spec, after Milestone 8:
 
 **Unresolved — Phase B alternate reference targets.** Section 3.4 lists the five required changes. They are not estimated into the milestones. The API field exists so the panel can show the primary key. The resolver must not grow an alternate-key lookup in Milestone 6.
 
-**Deferred — dragged node positions.** Reload restores the pure rank layout, so a careful manual arrangement is lost. Persisting positions needs a column or a side table and a PATCH. It is omitted so Milestone 1 stays small. Revisit if review shows the rank layout is unusable for the Nexora workbook.
+**Deferred — dragged node positions.** Reload restores the pure rank layout, so a careful manual arrangement is lost. Persisting positions needs a column or a side table and a PATCH. It is omitted so Milestone 1 stays small. Revisit if review shows the rank layout is unusable for the operational workbook.
 
 **Deferred — `elkjs`.** Not a dependency of Milestones 7–8. Reconsider only if smooth-step edges in the rank layout overlap badly on real workbooks.
 

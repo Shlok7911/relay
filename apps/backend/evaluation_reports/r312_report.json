@@ -1,0 +1,90 @@
+{
+  "benchmark": "r3.12",
+  "evaluated": 7,
+  "passed": 7,
+  "failed": 0,
+  "failures": [],
+  "turns": [
+    {
+      "case_id": "R312-INFO-QAR",
+      "turn": 0,
+      "question": "What is QAR 100000 in USD today?",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "Indicative current equivalent: USD 27472.53 for QAR 100000. This uses the qcb official buy rate of 0.2747252747252747252747252747 on 2026-12-14, not a settlement or accounting rate, and not historical expenditure. Rounded half_up to the USD minor unit. Completeness: the stated amount was converted. Valuation purpose: informational. Rates used: Qatar Central Bank official buy rates. This is an indicative conversion, not a settlement quote. It is not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate."
+    },
+    {
+      "case_id": "R312-MGMT-2025",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure in USD.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "Converted USD total for Transaction expenditure was USD 5082401.17. Completeness: all 400 source rows were converted to USD. Converted rows 400. Excluded rows 0. Valuation purpose: management reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a management-reporting conversion, not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-28. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09, converted USD 1105049.20; SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23."
+    },
+    {
+      "case_id": "R312-FIN-REPORT",
+      "turn": 0,
+      "question": "Show 2025 transaction expenditure in USD for financial reporting.",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "Converted USD total for Transaction expenditure was USD 5082401.17. Completeness: all 400 source rows were converted to USD. Converted rows 400. Excluded rows 0. Valuation purpose: financial reporting. Rates used: Frankfurter reference rates; Qatar Central Bank official buy rates. This is a financial-reporting conversion. It is not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate. Observation dates 2024-12-31 to 2025-12-28. Methodology: source expense transactions version 1; date basis transaction_date; conversion historical daily reference rates; provider frankfurter, qcb; rate type official_buy, reference (not a settlement or accounting rate); reporting currency USD; original currency amounts were converted individually before aggregation; monetary results rounded half_up to the currency minor unit. Provider selection: more than one provider contributed (frankfurter, qcb). Each source currency used one provider. Observations were not blended or overwritten. Original currency breakdown: CAD 562959.67, converted USD 403251.08; EUR 132603.47, converted USD 146896.18; GBP 1592537.01, converted USD 2104902.00; QAR 4022379.09, converted USD 1105049.20; SGD 1353555.97, converted USD 1040545.47; USD 281757.23, converted USD 281757.23."
+    },
+    {
+      "case_id": "R312-ACCOUNTING",
+      "turn": 0,
+      "question": "What is the accounting value of 2025 transaction expenditure in USD?",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "Relay cannot provide an accounting-approved valuation because this workspace has not configured an accounting FX policy or an approved accounting-rate source."
+    },
+    {
+      "case_id": "R312-SETTLEMENT",
+      "turn": 0,
+      "question": "What is the settlement amount for 2025 transaction expenditure in USD?",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "Relay cannot determine the supplier settlement amount from the available reference and official buy rates. A settlement-specific rate source or policy is required."
+    },
+    {
+      "case_id": "R312-QAR-SGD",
+      "turn": 0,
+      "question": "What is QAR 1000 in SGD today?",
+      "expected_status": "unsupported",
+      "actual_status": "unsupported",
+      "methodology": "R3.12 valuation governance",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": "No current QAR/SGD reference rate is stored, and none was substituted. Different providers were not combined. Cross-provider triangulation is not available."
+    },
+    {
+      "case_id": "R312-FOLLOW-UP",
+      "turn": 1,
+      "question": "by department",
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "methodology": "Follow-up keeps valuation purpose and reporting currency",
+      "matched_record_count": null,
+      "ok": true,
+      "answer": ""
+    }
+  ],
+  "stored_rate_types": [
+    "frankfurter:reference",
+    "qcb:official_buy"
+  ]
+}

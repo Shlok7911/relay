@@ -1,6 +1,6 @@
 """Code-owned canonical entities.
 
-Nexora column names are not part of this catalog. Generic synonyms such as
+Company-specific column names are not part of this catalog. Generic synonyms such as
 ``staff_code`` and ``org_unit`` exist so later companies can map their own
 headers without a company-specific schema.
 """

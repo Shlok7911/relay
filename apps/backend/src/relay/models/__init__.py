@@ -1,7 +1,20 @@
-"""SQLAlchemy models for workspace ingestion metadata and operational records."""
+"""SQLAlchemy models for workspace ingestion metadata, knowledge, and structured datasets."""
 
 from relay.models.base import Base
 from relay.models.knowledge import ChunkEmbeddingSpace, Document, DocumentChunk
+from relay.models.fx import ExchangeRate, ExchangeRateRevision, FxIngestionRun, WorkspaceFxPolicy, WorkspaceReportingCurrency
+from relay.models.structured import (
+    DatasetCurrencyMetadata,
+    GovernedRelationship,
+    StructuredColumn,
+    StructuredColumnCorrection,
+    StructuredDataset,
+    StructuredDatasetVersion,
+    StructuredIssue,
+    StructuredRecord,
+    StructuredTable,
+    WorkspaceHeadcountConfig,
+)
 from relay.models.operational import (
     Approval,
     Client,
@@ -48,6 +61,7 @@ __all__ = [
     "Employee",
     "ExpenseClaim",
     "Feedback",
+    "GovernedRelationship",
     "HrRequest",
     "Invoice",
     "Meeting",
@@ -58,7 +72,10 @@ __all__ = [
     "DatasetSheet",
     "Document",
     "DocumentChunk",
+    "ExchangeRate",
+    "ExchangeRateRevision",
     "FieldMapping",
+    "FxIngestionRun",
     "ImportIssue",
     "ImportJob",
     "ImportRelationshipDefinition",
@@ -72,6 +89,17 @@ __all__ = [
     "RelationshipLink",
     "RelationshipResolution",
     "SchemaVersion",
+    "DatasetCurrencyMetadata",
+    "StructuredColumn",
+    "StructuredColumnCorrection",
+    "StructuredDataset",
+    "StructuredDatasetVersion",
+    "StructuredIssue",
+    "StructuredRecord",
+    "StructuredTable",
     "UploadedDataset",
     "Workspace",
+    "WorkspaceFxPolicy",
+    "WorkspaceHeadcountConfig",
+    "WorkspaceReportingCurrency",
 ]

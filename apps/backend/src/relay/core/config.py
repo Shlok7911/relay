@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_timeout_seconds: float = 20
     llm_max_retries: int = 2
+    # Minimum gap between model requests. 0 disables pacing. Not chosen per model.
+    llm_min_interval_seconds: float = Field(default=0.0, ge=0, le=120)
+    # Total time that may be spent waiting on retries for one model call.
+    llm_retry_budget_seconds: float = Field(default=20.0, ge=0, le=300)
+    llm_backoff_base_seconds: float = Field(default=0.5, ge=0, le=30)
+    llm_backoff_cap_seconds: float = Field(default=8.0, ge=0, le=120)
     llm_include_samples: bool = False
     llm_prompt_version: str = "m8.1"
     embedding_provider: str = Field(
@@ -63,6 +69,13 @@ class Settings(BaseSettings):
     auth_mode: Literal["dev_header", "identity"] = "dev_header"
     upload_max_bytes: int = 25 * 1024 * 1024
     temp_dir: str = ""
+    fx_preferred_provider: str = "frankfurter"
+    fx_allow_fallback: bool = False
+    # Cross-dataset joins. High-confidence discovery never approves itself.
+    relationship_max_edges: int = Field(default=3, ge=1, le=3)
+    relationship_auto_approve: bool = False
+    relationship_discovery_row_cap: int = Field(default=50_000, ge=100, le=500_000)
+    relationship_min_approval_coverage: float = Field(default=0.5, ge=0, le=1)
 
 
 @lru_cache
