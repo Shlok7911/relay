@@ -37,7 +37,9 @@ _INSTRUCTIONS = (
     "If only part of the question is established, set sufficient to true, answer only that part, "
     "cite only the excerpts that state it, and put the missing part in one inference. "
     "Do not use outside knowledge. "
-    "Write at most two short sentences. Do not repeat an excerpt. "
+    "Write a direct answer in complete sentences. Use short headings and bullet points when several "
+    "items, amounts, or conditions are established. Do not repeat the question, and do not start with "
+    "'According to the retrieved documents'. Do not put filenames or section titles in the answer. "
     "Put statements that the excerpts say directly in answer, and cite only the excerpt numbers that state that fact, like [1]. "
     "Every date, amount, and policy rule in answer must appear in a cited excerpt. "
     "Put any conclusion that is not stated directly in inferences, and keep those inferences out of answer. "
@@ -479,10 +481,12 @@ def _sentence_supported(text: str, excerpt: str) -> bool:
         return False
     covered: set[str] = set()
     for source, overlap in supporting:
-        covered.update(overlap)
+        # A negated line can share a word with the claim without being its support.
+        # Skip that line. Do not discard support found in the other lines.
         if not _negation_agrees(claim, source, overlap):
-            return False
-    if (len(covered) / len(claim)) < CLAIM_OVERLAP:
+            continue
+        covered.update(overlap)
+    if not covered or (len(covered) / len(claim)) < CLAIM_OVERLAP:
         return False
     non_numeric_covered = {token for token in covered if token not in NEGATIONS and not any(character.isdigit() for character in token)}
     has_language = any(token not in NEGATIONS and not any(character.isdigit() for character in token) for token in claim)
@@ -492,7 +496,7 @@ def _sentence_supported(text: str, excerpt: str) -> bool:
 
 
 def _sentences(text: str) -> list[str]:
-    parts = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part.strip()]
+    parts = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", text.strip()) if part.strip()]
     return parts or [text]
 
 

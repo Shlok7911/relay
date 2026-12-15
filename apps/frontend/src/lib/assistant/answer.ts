@@ -82,6 +82,78 @@ export function parseAnswer(value: unknown): AssistantAnswer | null {
   };
 }
 
+const GENERIC_LIMITATION =
+  /retrieved excerpts?|retrieved passages?|retrieved text|continuation beyond|stops before the passage|similarity score|evidence supplied|evidence was supplied|does not prove a policy|not evidence that a policy|cannot be treated as proof|no continuation|was not supplied|not in the retrieved/i;
+
+export function visibleLimitations(items: string[]): string[] {
+  const kept: string[] = [];
+  for (const item of items) {
+    const text = item.trim();
+    if (!text || GENERIC_LIMITATION.test(text) || kept.includes(text)) continue;
+    kept.push(text);
+  }
+  return kept;
+}
+
+export type AnswerBlock =
+  | { kind: "paragraph"; text: string }
+  | { kind: "heading"; text: string }
+  | { kind: "list"; ordered: boolean; items: string[] };
+
+export function answerBlocks(answer: string): AnswerBlock[] {
+  const lines = answer.replace(/\r\n/g, "\n").split("\n");
+  const blocks: AnswerBlock[] = [];
+  let paragraph: string[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+
+  const flushParagraph = () => {
+    const text = paragraph.join(" ").trim();
+    if (text) blocks.push({ kind: "paragraph", text });
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list && list.items.length > 0) blocks.push({ kind: "list", ordered: list.ordered, items: [...list.items] });
+    list = null;
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    const markdownHeading = /^#{1,3}\s+(.+)$/.exec(line);
+    const boldHeading = /^\*\*(.+)\*\*$/.exec(line);
+    if (markdownHeading || boldHeading) {
+      flushParagraph();
+      flushList();
+      blocks.push({ kind: "heading", text: (markdownHeading?.[1] ?? boldHeading?.[1] ?? "").trim() });
+      continue;
+    }
+    const bullet = /^[-*]\s+(.+)$/.exec(line);
+    const numbered = /^\d+[.)]\s+(.+)$/.exec(line);
+    if (bullet || numbered) {
+      flushParagraph();
+      const ordered = Boolean(numbered);
+      const item = (bullet?.[1] ?? numbered?.[1] ?? "").trim();
+      if (!list || list.ordered !== ordered) {
+        flushList();
+        list = { ordered, items: [] };
+      }
+      if (item) list.items.push(item);
+      continue;
+    }
+    flushList();
+    paragraph.push(line);
+  }
+  flushParagraph();
+  flushList();
+  if (blocks.length > 0) return blocks;
+  const fallback = answer.trim();
+  return fallback ? [{ kind: "paragraph", text: fallback }] : [];
+}
+
 export type AnswerSegment = { kind: "text"; text: string } | { kind: "citation"; marker: number };
 
 export function answerSegments(answer: string): AnswerSegment[] {
@@ -102,6 +174,59 @@ export function citationLabel(citation: Citation): string {
   if (citation.version) parts.push(`version ${citation.version}`);
   if (citation.effective_date) parts.push(`effective ${citation.effective_date}`);
   return parts.join(", ");
+}
+
+/** Human-readable document title derived from the stored filename (no separate title field). */
+export function documentDisplayTitle(filename: string): string {
+  const base = filename.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "").trim();
+  if (!base) return filename.trim() || "Document";
+  return base.replace(/_+/g, " ").replace(/\s+/g, " ").trim() || filename.trim();
+}
+
+/**
+ * Stable inline labels keyed by chunk_id. Uses document titles, not marker numbers.
+ * Distinguishes same-title documents and multiple passages from one document.
+ * Identity for clicks remains document_id + chunk_id on the Citation object.
+ */
+export function inlineCitationLabels(citations: Citation[]): Map<string, string> {
+  const labels = new Map<string, string>();
+  const titleCounts = new Map<string, number>();
+  for (const citation of citations) {
+    const title = documentDisplayTitle(citation.filename).toLowerCase();
+    titleCounts.set(title, (titleCounts.get(title) ?? 0) + 1);
+  }
+  const seenTitles = new Map<string, number>();
+  for (const citation of citations) {
+    const title = documentDisplayTitle(citation.filename);
+    const key = title.toLowerCase();
+    const total = titleCounts.get(key) ?? 1;
+    const occurrence = (seenTitles.get(key) ?? 0) + 1;
+    seenTitles.set(key, occurrence);
+    if (total === 1) {
+      labels.set(citation.chunk_id, title);
+      continue;
+    }
+    const location =
+      citation.page !== null
+        ? `p. ${citation.page}`
+        : citation.section
+          ? citation.section
+          : `passage ${citation.chunk_index + 1}`;
+    labels.set(citation.chunk_id, `${title} · ${location}`);
+  }
+  return labels;
+}
+
+export function unansweredSuggestions(questions: string[], priorUserQuestions: string[]): string[] {
+  const asked = new Set(priorUserQuestions.map(normalizeQuestion));
+  return questions.filter((question) => {
+    const normalized = normalizeQuestion(question);
+    return normalized.length > 0 && !asked.has(normalized);
+  });
+}
+
+function normalizeQuestion(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 export function sourceCountLabel(count: number): string {

@@ -7,6 +7,7 @@ SQL, approve relationships, or invent evidence.
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -14,7 +15,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from relay.assistant.conflicts import classify_conflicts
-from relay.assistant.context import expand_question, infer_date_order, is_follow_up, resolve_conversation_context
+from relay.assistant.context import infer_date_order, prepare_turn, resolve_conversation_context
 from relay.assistant.evidence import pack_orchestration_evidence
 from relay.assistant.graph.state import GraphBranch, GraphContext, GraphState
 from relay.assistant.orchestrator import execute_routed, select_route
@@ -91,27 +92,29 @@ def load_context(state: GraphState, runtime: Runtime[GraphContext]) -> dict[str,
     incoming = state.conversation if state.conversation is not None else ctx.conversation
     resolved = resolve_conversation_context(incoming, catalog)
     user_question = state.user_question.strip()
-    if resolved is not None:
-        normalized = expand_question(user_question, resolved)
+    prepared = prepare_turn(user_question, resolved)
+    if prepared.use_memory and resolved is not None:
         memory = resolved.structured_memory
-        date_order = ctx.date_order if ctx.date_order is not None else infer_date_order(user_question, resolved)
-    else:
-        normalized = user_question
+    elif resolved is None:
         memory = clean_memory(ctx.memory)
-        date_order = ctx.date_order
-    continuity = _continuity(user_question, normalized, resolved)
+    else:
+        memory = None
+    date_order = ctx.date_order if ctx.date_order is not None else infer_date_order(user_question, resolved)
     return _stamp(
         state,
         "load_context",
         started,
         {
-            "normalized_question": normalized,
+            "normalized_question": prepared.retrieval_question,
+            "latest_question": prepared.latest_question,
+            "scope_note": prepared.scope_note,
+            "scope_kind": prepared.kind,
             "conversation": resolved,
             "memory": memory,
             "date_order": date_order,
-            "continuity": continuity,
+            "continuity": prepared.continuity,
         },
-        outcome=continuity,
+        outcome=prepared.continuity,
         workspace_id=ctx.workspace_id,
     )
 
@@ -120,6 +123,27 @@ def route_request(state: GraphState, runtime: Runtime[GraphContext]) -> dict[str
     started = time.perf_counter()
     ctx = runtime.context
     assert ctx.catalog is not None
+    if state.scope_kind == "unresolved":
+        from relay.assistant.schemas import RoutingDecision
+
+        routing = RoutingDecision(
+            route="clarification",
+            interpreted_intent="The reference does not identify one person or organisation.",
+            required_capabilities=(),
+            clarification_question=state.scope_note or "Which person do you mean?",
+            reasoning_summary=(
+                "A pronoun or reference did not match one person or organisation from the recent question. "
+                "No record was guessed."
+            ),
+        )
+        return _stamp(
+            state,
+            "route",
+            started,
+            {"routing": routing, "branch": "clarify"},
+            outcome="clarify",
+            workspace_id=ctx.workspace_id,
+        )
     routing = select_route(
         ctx.session,
         ctx.workspace_id,
@@ -198,8 +222,22 @@ def synthesize_answer(state: GraphState, runtime: Runtime[GraphContext]) -> dict
 
     ctx = runtime.context
     assert state.orchestration is not None
+    result = state.orchestration
+    if state.scope_kind == "clarification" and state.latest_question:
+        result = result.model_copy(
+            update={"question": state.latest_question, "scope_note": state.scope_note}
+        )
+    elif state.scope_kind not in {"structured_follow_up", "clarification"} and state.latest_question:
+        result = result.model_copy(
+            update={
+                "question": state.latest_question,
+                "scope_note": state.scope_note,
+            }
+        )
+    elif state.scope_note:
+        result = result.model_copy(update={"scope_note": state.scope_note})
     answer = compose_assistant_answer(
-        state.orchestration,
+        result,
         synthesizer=ctx.synthesizer,
         settings=ctx.settings,
         session=ctx.session,
@@ -240,9 +278,12 @@ def validate_answer(state: GraphState, runtime: Runtime[GraphContext]) -> dict[s
     updates: dict[str, Any] = {}
     structured = answer.structured_evidence
     prepared = structured.prepared_answer if structured is not None else None
+    from relay.structured.query.llm import internal_plan_wording
+
     if (
         answer.route == "structured_data"
         and prepared
+        and not internal_plan_wording(prepared)
         and answer.status in {"answered", "clarification_needed", "unsupported", "insufficient_evidence"}
         and answer.answer != prepared
     ):
@@ -270,6 +311,101 @@ def validate_answer(state: GraphState, runtime: Runtime[GraphContext]) -> dict[s
                 updates["used_fallback"] = True
 
     revised = answer.model_copy(update=updates) if updates else answer
+    if revised.route in {"documents", "hybrid"} and state.orchestration is not None and state.scope_kind != "structured_follow_up":
+        from relay.assistant.entities import department_head_names, department_head_options, refine_entity_answer
+        from relay.assistant.evidence import pack_orchestration_evidence
+        from relay.assistant.schemas import citation_from_item
+
+        pack = pack_orchestration_evidence(state.orchestration)
+        if state.latest_question:
+            pack = pack.model_copy(update={"question": state.latest_question, "scope_note": state.scope_note})
+        scoped, scope_notes = refine_entity_answer(
+            state.latest_question or state.user_question,
+            revised.answer,
+            pack,
+            kind=state.scope_kind,
+        )
+        if scoped != revised.answer or "department_head" in scope_notes or "ambiguous_entity" in scope_notes or "role_unknown" in scope_notes or "role_identity" in scope_notes or "population_discrepancy" in scope_notes:
+            update: dict[str, Any] = {"answer": scoped, "used_fallback": True}
+            if "role_unknown" in scope_notes or "role_identity" in scope_notes:
+                update["status"] = "answered" if "role_identity" in scope_notes else "insufficient_evidence"
+                update["limitations"] = ()
+                update["missing_evidence"] = ()
+                update["conflicts"] = tuple(
+                    item
+                    for item in revised.conflicts
+                    if item.classification not in {"missing_evidence", "unresolved_ambiguity"}
+                )
+                update["inferences"] = ()
+                if revised.structured_evidence is not None:
+                    update["structured_evidence"] = revised.structured_evidence.model_copy(
+                        update={
+                            "interpreted_intent": None,
+                            "sources": (),
+                            "columns_used": (),
+                            "column_ids": (),
+                            "applied_filters": (),
+                        }
+                    )
+                    update["structured_sources"] = ()
+                if "role_identity" in scope_notes:
+                    person = scoped.split(" is the ", 1)[0].strip()
+                    update["citations"] = tuple(
+                        item for item in revised.citations if person and person in (item.excerpt or "")
+                    )
+                else:
+                    update["citations"] = ()
+            if "department_head" in scope_notes:
+                update["status"] = "answered"
+                update["limitations"] = ()
+                update["missing_evidence"] = ()
+                update["conflicts"] = tuple(
+                    item for item in revised.conflicts if item.classification != "missing_evidence"
+                )
+                named = tuple(item for item in revised.citations if _citation_names_answer(item.excerpt, scoped))
+                if not named:
+                    person = scoped.split(" is the department head for ", 1)[0].strip()
+                    named = _citations_for_names(pack, (person,), citation_from_item)
+                update["citations"] = named
+            if "population_discrepancy" in scope_notes:
+                update["status"] = "answered"
+                update["conflicts"] = tuple(
+                    item
+                    for item in revised.conflicts
+                    if item.classification not in {"missing_evidence", "unresolved_ambiguity", "apparent_discrepancy"}
+                )
+            if "ambiguous_entity" in scope_notes:
+                update["status"] = "clarification_needed"
+                update["limitations"] = ()
+                update["missing_evidence"] = ()
+                options = department_head_options(pack)
+                if revised.routing is not None and options:
+                    update["routing"] = revised.routing.model_copy(
+                        update={
+                            "clarification_question": scoped,
+                            "clarification_options": options,
+                        }
+                    )
+                if not revised.citations:
+                    update["citations"] = _citations_for_names(pack, department_head_names(pack), citation_from_item)
+            revised = revised.model_copy(update=update)
+            notes.extend(scope_notes)
+        if state.scope_kind == "independent":
+            from relay.assistant.entities import is_profile_question, requested_attribute
+
+            latest = state.latest_question or state.user_question
+            if is_profile_question(latest) and requested_attribute(latest) is None:
+                kept = tuple(
+                    item
+                    for item in revised.limitations
+                    if not (
+                        any(phrase in item.lower() for phrase in ("not established", "not specified", "not included"))
+                        and any(word in item.lower() for word in ("email", "phone", "responsib", "reporting"))
+                    )
+                )
+                if kept != revised.limitations:
+                    revised = revised.model_copy(update={"limitations": kept})
+                    notes.append("omitted_unasked_gap")
     status = "corrected" if notes else "passed"
     return _stamp(
         state,
@@ -320,6 +456,27 @@ def _execute(state: GraphState, runtime: Runtime[GraphContext], node: str) -> di
     )
 
 
+def _citations_for_names(pack: Any, names: tuple[str, ...], citation_from_item: Any) -> tuple:
+    if pack.documents is None or not names:
+        return ()
+    chosen = [
+        item
+        for item in pack.documents.items
+        if item.kept and any(name and name in item.excerpt for name in names)
+    ]
+    return tuple(citation_from_item(item) for item in chosen)
+
+
+def _citation_names_answer(excerpt: str, answer: str) -> bool:
+    """Keep a document citation only when it names the person in the answer."""
+
+    match = re.match(r"^(.+?) is the department head for ", answer.strip())
+    if match is None:
+        return True
+    name = match.group(1).strip()
+    return bool(name and name in (excerpt or ""))
+
+
 def _branch(route: str, question: str, memory: Any) -> GraphBranch:
     if route == "documents":
         return "documents"
@@ -337,17 +494,6 @@ def _branch(route: str, question: str, memory: Any) -> GraphBranch:
     if route_label(clause) is not None:
         return "cross_dataset"
     return "structured"
-
-
-def _continuity(user_question: str, normalized: str, resolved: Any) -> str:
-    if "\nUser clarification:" in normalized:
-        return "clarification"
-    if "\nFollow-up:" in normalized:
-        return "follow_up"
-    original = (resolved.original_question or "") if resolved is not None else ""
-    if original and is_follow_up(user_question, original):
-        return "follow_up"
-    return "fresh"
 
 
 def _abstention_reason(answer: Any) -> str | None:

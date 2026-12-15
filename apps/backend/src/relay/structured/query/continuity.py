@@ -14,6 +14,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from relay.structured.validate import CURRENCY_CODES
+
 TimeGrain = Literal["day", "month", "quarter", "year"]
 AggregationMode = Literal["sum", "count", "rows", "max"]
 
@@ -40,6 +42,7 @@ _NOT_DEPARTMENT = frozenset(
         "them",
         "the",
         "only",
+        "for",
         "paid",
         "approved",
         "allocation",
@@ -60,7 +63,7 @@ _GRAIN = (
 )
 _LAST_YEAR = re.compile(r"\blast\s+year\b", re.IGNORECASE)
 _LAST_QUARTER = re.compile(r"\blast\s+quarter\b", re.IGNORECASE)
-_YEAR = re.compile(r"\b(19|20)(\d{2})\b")
+_YEAR = re.compile(r"\b(?:fy\s*|fiscal\s+year\s+)?((?:19|20)\d{2})\b", re.IGNORECASE)
 _ONLY = re.compile(r"\bonly\s+([A-Za-z][A-Za-z&]+(?:\s+[A-Za-z][A-Za-z&]+)?)", re.IGNORECASE)
 _PAID = re.compile(r"\bpaid\s+invoices?\b|\bonly\s+paid\b", re.IGNORECASE)
 _COMPARE_WITH = re.compile(r"\bcompare\s+(?:it|that|them)\s+with\s+([A-Za-z][A-Za-z&]+)", re.IGNORECASE)
@@ -70,11 +73,24 @@ _TOP_WORDS = {"three": 3, "five": 5, "ten": 10}
 _LOWEST = re.compile(r"\b(?:lowest|minimum|least|smallest)\b", re.IGNORECASE)
 _INSTEAD = re.compile(r"\binstead\b", re.IGNORECASE)
 _VENDOR = re.compile(r"\b(?:by|per)\s+vendors?\b", re.IGNORECASE)
-_DEPARTMENT = re.compile(r"\b(?:by|per)\s+departments?\b", re.IGNORECASE)
+_DEPARTMENT = re.compile(r"\b(?:by|per|which)\s+departments?\b", re.IGNORECASE)
 _SAME = re.compile(r"\b(?:do the same|same for|break (?:that|it) down)\b", re.IGNORECASE)
 _ACTUALS = re.compile(r"\b(?:against|with)\s+actuals?\b", re.IGNORECASE)
 _AMBIGUOUS = re.compile(r"^(?:compare|show)\s+expenses\.?$", re.IGNORECASE)
 _UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_PROJECT_GROUP = re.compile(
+    r"\b(?:by|per)\s+projects?\b|\bgrouped by project(?:_id)?\b",
+    re.IGNORECASE,
+)
+_THOSE_PROJECTS = re.compile(
+    r"\b(?:what|how) about (?:those|these|the) projects\b|\bthose projects\b",
+    re.IGNORECASE,
+)
+_SHOW_PROJECT_EXPENDITURE = re.compile(r"\bshow project expenditure\b", re.IGNORECASE)
+_SOURCE_CURRENCY = re.compile(
+    r"^(?:(?:and |also |now )?(?:what|how) about |same for |and |also )?([A-Za-z]{3})\??$",
+    re.IGNORECASE,
+)
 
 
 class MemoryFilter(BaseModel):
@@ -133,6 +149,8 @@ class FollowUpDelta:
     result_limit: int | None = None
     ambiguous: str | None = None
     options: tuple[str, ...] = ()
+    explain: bool = False
+    project_reference: bool = False
 
 
 def clean_memory(memory: StructuredMemory | None) -> StructuredMemory | None:
@@ -188,6 +206,17 @@ def parse_follow_up(question: str, *, today: date) -> FollowUpDelta:
         delta.options = ("Transaction expenditure", "Reported operating expenses", "Project expenditure")
         return delta
     lowered = text.lower()
+    if re.match(r"^(?:and |also |so )?why\b", lowered) and len(text.split()) <= 10:
+        delta.recognized = True
+        delta.explain = True
+        if re.fullmatch(r"(?:and |also |so )?why\??", lowered):
+            return delta
+    if re.search(r"\b(?:add|combine)\b", lowered) and re.search(r"\b(?:usd|qar|currencies|currency)\b", lowered):
+        delta.recognized = True
+        delta.ambiguous = (
+            "I won't add amounts across currencies. Ask for one currency, or ask to see them separately."
+        )
+        return delta
     if "quarterly allocation" in lowered or "quarterly budget" in lowered:
         if "annual" in lowered:
             delta.recognized = True
@@ -222,7 +251,7 @@ def parse_follow_up(question: str, *, today: date) -> FollowUpDelta:
         delta.replace_period = True
         delta.recognized = True
     else:
-        years = [int(match.group(0)) for match in _YEAR.finditer(text)]
+        years = [int(match.group(1)) for match in _YEAR.finditer(text)]
         unique = list(dict.fromkeys(years))
         if len(unique) > 1:
             delta.recognized = True
@@ -265,6 +294,19 @@ def parse_follow_up(question: str, *, today: date) -> FollowUpDelta:
         groups.append("vendor")
     if _DEPARTMENT.search(text):
         groups.append("department")
+    if _PROJECT_GROUP.search(text):
+        groups.append("project")
+    if _SHOW_PROJECT_EXPENDITURE.search(text):
+        delta.new_metric = "project_expenditure"
+        delta.replace_group = ()
+        delta.recognized = True
+    if _THOSE_PROJECTS.search(text) and "project" not in groups:
+        delta.project_reference = True
+        delta.recognized = True
+    currency_switch = _SOURCE_CURRENCY.fullmatch(text.strip())
+    if currency_switch and currency_switch.group(1).upper() in CURRENCY_CODES:
+        delta.filters.append(("currency", "eq", currency_switch.group(1).upper()))
+        delta.recognized = True
     if groups:
         delta.recognized = True
         if _INSTEAD.search(text):
@@ -294,6 +336,20 @@ def parse_follow_up(question: str, *, today: date) -> FollowUpDelta:
         if len(code) == 3:
             delta.reporting_currency = code
             delta.recognized = True
+    if (
+        re.search(r"\bcompare (?:that|it|them) with\b", text, re.IGNORECASE)
+        and not delta.replace_period
+        and delta.compare_department is None
+    ):
+        delta.recognized = True
+        delta.ambiguous = "What should I compare that with?"
+        delta.options = ("Another year", "Another department")
+        return delta
+    if re.fullmatch(
+        r"(?:and |also )?(?:that|those|the same period|the department|that department)\.?",
+        lowered,
+    ):
+        delta.recognized = True
     return delta
 
 

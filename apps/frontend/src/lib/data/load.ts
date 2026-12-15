@@ -1,6 +1,11 @@
 import { readRelayFailure } from "@/lib/api/errors";
 import { readRelayConfig } from "@/lib/api/relay";
-import { parseRelationshipGraph, parseRelationshipList, type GovernedRelationship, type RelationshipGraph } from "@/lib/data/relationships";
+import {
+  parseRelationshipGraph,
+  parseRelationshipList,
+  type GovernedRelationship,
+  type RelationshipGraph,
+} from "@/lib/data/relationships";
 import {
   parseDatasetDetail,
   parseDatasetList,

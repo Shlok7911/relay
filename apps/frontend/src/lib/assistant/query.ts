@@ -72,6 +72,23 @@ export type StructuredMemory = {
   comparison: boolean;
   aggregation: "sum" | "count" | "rows" | "max";
   dataset_name: string | null;
+  reporting_currency?: string | null;
+  conversion_mode?: string | null;
+  valuation_purpose?: string | null;
+  relationship_ids?: string[];
+  source_table_id?: string | null;
+  source_grain?: string | null;
+  join_summary?: string | null;
+  result_limit?: number | null;
+};
+
+export type AnalyticalIntent = {
+  clarification_dimension: string | null;
+  attribute: string | null;
+  aggregation: string | null;
+  metric_id: string | null;
+  dataset_name: string | null;
+  group_by: string[];
 };
 
 export type ConversationContext = {
@@ -86,6 +103,10 @@ export type ConversationContext = {
   pending_clarification: string | null;
   pending_options: string[];
   structured_memory: StructuredMemory | null;
+  subject_label: string | null;
+  subject_kind: string | null;
+  clarification_dimension: string | null;
+  analytical_intent: AnalyticalIntent | null;
 };
 
 export type UnifiedAssistantResponse = {
@@ -112,6 +133,7 @@ export type UnifiedAssistantResponse = {
   matched_record_count: number;
   excluded_record_count: number;
   used_fallback: boolean;
+  suggested_questions: string[];
   conversation_context: ConversationContext;
   sources_used: string[];
   execution: GraphExecution | null;
@@ -255,6 +277,7 @@ export function parseUnifiedResponse(value: unknown): UnifiedAssistantResponse |
     matched_record_count: asNonNegInt(record.matched_record_count),
     excluded_record_count: asNonNegInt(record.excluded_record_count),
     used_fallback: record.used_fallback === true,
+    suggested_questions: asStringList(record.suggested_questions),
     conversation_context: context,
     sources_used: asStringList(record.sources_used),
     execution: parseExecution(record.execution),
@@ -338,6 +361,23 @@ function parseConversationContext(value: unknown): ConversationContext | null {
     pending_clarification: asOptionalString(record.pending_clarification),
     pending_options: asStringList(record.pending_options),
     structured_memory: parseStructuredMemory(record.structured_memory),
+    subject_label: asOptionalString(record.subject_label),
+    subject_kind: asOptionalString(record.subject_kind),
+    clarification_dimension: asOptionalString(record.clarification_dimension),
+    analytical_intent: parseAnalyticalIntent(record.analytical_intent),
+  };
+}
+
+function parseAnalyticalIntent(value: unknown): AnalyticalIntent | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  return {
+    clarification_dimension: asOptionalString(record.clarification_dimension),
+    attribute: asOptionalString(record.attribute),
+    aggregation: asOptionalString(record.aggregation),
+    metric_id: asOptionalString(record.metric_id),
+    dataset_name: asOptionalString(record.dataset_name),
+    group_by: asStringList(record.group_by),
   };
 }
 
@@ -373,6 +413,14 @@ function parseStructuredMemory(value: unknown): StructuredMemory | null {
         ? aggregation
         : "sum",
     dataset_name: asOptionalString(record.dataset_name),
+    reporting_currency: asOptionalString(record.reporting_currency),
+    conversion_mode: asOptionalString(record.conversion_mode),
+    valuation_purpose: asOptionalString(record.valuation_purpose),
+    relationship_ids: asUuidList(record.relationship_ids),
+    source_table_id: asOptionalString(record.source_table_id),
+    source_grain: asOptionalString(record.source_grain),
+    join_summary: asOptionalString(record.join_summary),
+    result_limit: asNullableInt(record.result_limit),
   };
 }
 
@@ -466,4 +514,8 @@ function asUuidList(value: unknown): string[] {
 
 function asNonNegInt(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+function asNullableInt(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) ? value : null;
 }

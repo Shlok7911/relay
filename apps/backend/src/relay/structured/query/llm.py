@@ -6,6 +6,7 @@ modifying ``relay.knowledge``. The model never produces executable SQL.
 """
 
 import json
+import re
 import time
 from typing import Any, Protocol
 
@@ -15,8 +16,16 @@ from relay.core.config import Settings
 from relay.core.llm_pace import before_model_request, retry_delay_seconds
 from relay.core.logging import get_logger
 from relay.structured.errors import StructuredError
-from relay.structured.query.catalog import WorkspaceCatalog
-from relay.structured.query.plan import DateOrder, PlannerDecision
+from relay.structured.query.catalog import CatalogColumn, WorkspaceCatalog
+from relay.structured.query.plan import (
+    ColumnSelection,
+    DateOrder,
+    FilterCondition,
+    FilterGroup,
+    PlannerDecision,
+    StructuredQueryPlan,
+    TableRef,
+)
 
 logger = get_logger(__name__)
 
@@ -62,7 +71,20 @@ _PLANNER_INSTRUCTIONS = (
     "If it is unavailable, set status='clarification' and repeat the provided reason. Never pick "
     "another employee dataset silently.\n"
     "12. Never convert currencies or invent exchange rates. If a reporting currency is requested, "
-    "keep original amounts and currencies in the plan; conversion is applied after execution."
+    "keep original amounts and currencies in the plan; conversion is applied after execution.\n"
+    "13. When the question asks who a person, department lead, vendor, or role is, or asks for an email, "
+    "phone, title, or department, select the matching rows and the identifying columns that exist. "
+    "A department lead is the head column on the department dataset, filtered to that department, "
+    "not a job-title search and not a count. Do not invent a column. If several people remain after "
+    "that filter, set status='clarification', put their names in clarification_options, and set "
+    "clarification_question to a non-empty question. Never return status='clarification' with an empty "
+    "clarification_question.\n"
+    "14. A functional activity is not a department. Procurement, payroll, and recruiting name a process "
+    "or a job title unless the question explicitly calls that word a department, or the exact value is "
+    "already a department sample in the catalog. For a question such as who handles a function, filter "
+    "the job title and select the name, title, and department. Do not invent a department filter from "
+    "the function name. A department head is the head column, not the owner of every departmental duty. "
+    "If several employees match, return every name and do not collapse them into one."
 )
 
 _EXPLAINER_INSTRUCTIONS = (
@@ -266,6 +288,24 @@ _EXPLAIN_WIRE_SCHEMA: dict[str, Any] = {
 }
 
 
+def _repair_planner_payload(raw: Any) -> Any:
+    """Fill an empty clarification so an otherwise usable decision is not discarded."""
+
+    if not isinstance(raw, dict) or raw.get("status") != "clarification":
+        return raw
+    if str(raw.get("clarification_question") or "").strip():
+        return raw
+    repaired = dict(raw)
+    options = repaired.get("clarification_options") or []
+    if options:
+        repaired["clarification_question"] = "Which of these matches your question?"
+        return repaired
+    repaired["status"] = "unsupported"
+    repaired["reason"] = repaired.get("reason") or "The plan did not name a single matching record."
+    repaired["clarification_question"] = None
+    return repaired
+
+
 class StructuredQueryPlanner(Protocol):
     def plan(
         self,
@@ -308,6 +348,7 @@ class OpenAIStructuredQueryPlanner:
         ]
         body = _completion_request(self._settings, messages, _PLAN_SCHEMA_NAME, _PLAN_WIRE_SCHEMA)
         raw = _complete_json(self._settings, client, body, retry_on_length=True)
+        raw = _repair_planner_payload(raw)
         try:
             return PlannerDecision.model_validate(raw)
         except ValidationError as exc:
@@ -359,6 +400,159 @@ def build_answer_explainer(settings: Settings, *, client: Any | None = None) -> 
     return OpenAIStructuredAnswerExplainer(settings, client=client)
 
 
+_METRIC_SUBJECTS = {
+    "purchase_order_total": "purchase orders",
+    "invoice_total": "invoices",
+    "transaction_expenditure": "expenditure records",
+    "operating_expenses": "operating expenses",
+    "project_expenditure": "project expenditure records",
+    "department_budget": "department budgets",
+    "payment": "payments",
+    "employee_count": "employees",
+    "project_count": "projects",
+}
+_INTERNAL_PLAN = re.compile(
+    r"\bContinue\s+[a-z0-9_]+\b|Approved path:|Aggregation grain:|Source currency stays grouped",
+    re.IGNORECASE,
+)
+_HANDLES = re.compile(
+    r"\bwho\s+(?:handles|leads|runs|owns|manages|heads)\s+(?:our\s+|the\s+|a\s+|an\s+)?(.+?)\s*\??$",
+    re.IGNORECASE,
+)
+_GROUP_WORDS = ("vendor", "department", "project", "quarter", "month", "year")
+
+
+def internal_plan_wording(text: str) -> bool:
+    return bool(_INTERNAL_PLAN.search(text or ""))
+
+
+def empty_result_explanation(
+    *,
+    question: str = "",
+    interpreted_intent: str = "",
+    applied_filters: list[str] | None = None,
+    groupings: list[str] | None = None,
+) -> str:
+    """Say that a successful query matched nothing, without planner vocabulary."""
+
+    subject = _result_subject(question, interpreted_intent)
+    filters = list(applied_filters or [])
+    year = _result_year(question, filters)
+    period = f" for {year}" if year else ""
+    sentence = f"No {subject} were found{period}."
+    bits = _applied_bits(_grouping_labels(list(groupings or [])), filters, year)
+    if not bits:
+        return sentence
+    if len(bits) == 1:
+        lead = bits[0][:1].upper() + bits[0][1:]
+        return f"{sentence} {lead} was applied successfully."
+    if len(bits) == 2 and bits[0].startswith("the ") and bits[1].startswith("the "):
+        lead = bits[0][:1].upper() + bits[0][1:]
+        return f"{sentence} {lead} and {bits[1][4:]} were applied successfully."
+    lead = ", ".join(bits[:-1])
+    lead = lead[:1].upper() + lead[1:]
+    return f"{sentence} {lead}, and {bits[-1]} were applied successfully."
+
+
+_DEPARTMENT_HEAD_QUESTION = re.compile(
+    r"\bdepartment\s+heads?\b|\bhr\s+lead\b",
+    re.IGNORECASE,
+)
+
+
+def align_department_head_decision(
+    question: str,
+    decision: PlannerDecision,
+    catalog: WorkspaceCatalog,
+) -> PlannerDecision:
+    """Look up the department head on the department table instead of asking for a person."""
+
+    clause = _user_clause(question)
+    if _DEPARTMENT_HEAD_QUESTION.search(clause) is None:
+        return decision
+    located = _department_head_table(catalog)
+    if located is None:
+        return decision
+    table, department_column, head_column = located
+    named = _named_catalog_department(clause, department_column)
+    if named is None and re.search(r"\bhr\s+lead\b", clause, re.IGNORECASE):
+        named = next(
+            (
+                str(item).strip()
+                for item in department_column.sample_values
+                if str(item).strip().lower().replace("&", "and") == "people and culture"
+            ),
+            None,
+        )
+    filters = None
+    if named:
+        filters = FilterGroup(
+            conditions=[
+                FilterCondition(
+                    table_id=table.id,
+                    column_id=department_column.id,
+                    operator="eq",
+                    value=named,
+                )
+            ]
+        )
+    plan = StructuredQueryPlan(
+        interpreted_intent="Department head",
+        source=TableRef(dataset_id=table.dataset_id, table_id=table.id),
+        select=[
+            ColumnSelection(table_id=table.id, column_id=department_column.id),
+            ColumnSelection(table_id=table.id, column_id=head_column.id),
+        ],
+        filters=filters,
+        limit=50,
+    )
+    return PlannerDecision(status="plan", interpreted_intent="Department head", plan=plan)
+
+
+def align_functional_role_plan(
+    question: str,
+    plan: StructuredQueryPlan,
+    catalog: WorkspaceCatalog,
+) -> StructuredQueryPlan:
+    """Drop a department filter that was inferred from a function name."""
+
+    clause = _user_clause(question)
+    function = _function_name(clause)
+    if function is None or _explicit_department(clause, function) or plan.filters is None:
+        return plan
+    dropped = False
+
+    def keep(condition: FilterCondition) -> bool:
+        nonlocal dropped
+        column = catalog.column_by_id(condition.table_id, condition.column_id)
+        if column is None or not _department_column(column):
+            return True
+        if not _value_names_function(condition, function):
+            return True
+        if _sample_confirms_department(column, function):
+            return True
+        dropped = True
+        return False
+
+    conditions = [item for item in plan.filters.conditions if keep(item)]
+    groups = []
+    for group in plan.filters.groups:
+        kept = [item for item in group.conditions if keep(item)]
+        if kept:
+            groups.append(group.model_copy(update={"conditions": kept}))
+    if not dropped:
+        return plan
+    title_filter = _job_title_filter(plan, catalog, function, conditions, groups)
+    if title_filter is not None:
+        conditions.append(title_filter)
+    filters = (
+        FilterGroup(logic=plan.filters.logic, conditions=conditions, groups=groups)
+        if conditions or groups
+        else None
+    )
+    return plan.model_copy(update={"filters": filters})
+
+
 def deterministic_explanation(
     *,
     interpreted_intent: str,
@@ -368,11 +562,19 @@ def deterministic_explanation(
     aggregations: list[dict[str, Any]],
     warnings: list[str],
     total_excluded: int,
+    question: str = "",
+    applied_filters: list[str] | None = None,
+    groupings: list[str] | None = None,
 ) -> str:
     """Grounded deterministic explanation used as fallback or in deterministic tests."""
 
     if matched_record_count == 0 or not rows:
-        return f"No matching records were found for: {interpreted_intent}."
+        return empty_result_explanation(
+            question=question,
+            interpreted_intent=interpreted_intent,
+            applied_filters=applied_filters,
+            groupings=groupings,
+        )
     if aggregations and len(rows) == 1:
         parts = []
         for agg in aggregations:
@@ -394,6 +596,194 @@ def deterministic_explanation(
     elif warnings:
         base += f" Note: {warnings[0]}"
     return base
+
+
+def _result_subject(question: str, interpreted_intent: str) -> str:
+    blob = f"{question}\n{interpreted_intent}"
+    for metric, phrase in _METRIC_SUBJECTS.items():
+        if metric in blob:
+            return phrase
+    lowered = question.lower()
+    for phrase in (
+        "purchase orders",
+        "invoices",
+        "operating expenses",
+        "expenditure records",
+        "employees",
+        "projects",
+        "payments",
+    ):
+        if phrase in lowered:
+            return phrase
+    return "matching records"
+
+
+def _result_year(question: str, filters: list[str]) -> str | None:
+    years: list[str] = []
+    for text in (question, *filters):
+        for match in re.finditer(r"\b((?:19|20)\d{2})\b", text):
+            if match.group(1) not in years:
+                years.append(match.group(1))
+    if len(years) == 1:
+        return years[0]
+    return None
+
+
+def _grouping_labels(names: list[str]) -> list[str]:
+    labels: list[str] = []
+    for name in names:
+        folded = re.sub(r"[^a-z]", "", name.lower())
+        if folded in {"currency", "currencycode", "amount", "totalamount"}:
+            continue
+        for word in _GROUP_WORDS:
+            if word in folded and word not in labels:
+                labels.append(word)
+                break
+    return labels
+
+
+def _applied_bits(labels: list[str], filters: list[str], year: str | None) -> list[str]:
+    bits: list[str] = []
+    if len(labels) == 1:
+        bits.append(f"the {labels[0]} grouping")
+    elif labels:
+        bits.append("the " + " and ".join(labels) + " groupings")
+    dated = year is not None or any(re.search(r"\b(?:between|date)\b", item, re.IGNORECASE) for item in filters)
+    if dated:
+        bits.append("the date filter")
+    return bits
+
+
+def _user_clause(question: str) -> str:
+    text = question.split("Record lookup:", 1)[0]
+    for marker in ("\nLatest question:", "\nFollow-up:", "\nUser clarification:"):
+        if marker in text:
+            text = text.split(marker, 1)[1]
+    return text.strip()
+
+
+def _function_name(clause: str) -> str | None:
+    match = _HANDLES.search(clause.strip())
+    if match is None:
+        return None
+    name = re.sub(r"^(?:our|the|a|an)\s+", "", match.group(1).strip(), flags=re.IGNORECASE)
+    name = name.strip(" .?")
+    if not name or len(name.split()) > 4:
+        return None
+    return name
+
+
+def _explicit_department(clause: str, function: str) -> bool:
+    pattern = re.compile(
+        rf"\b{re.escape(function)}\s+departments?\b|\bdepartments?\s+(?:of|named|called)\s+{re.escape(function)}\b",
+        re.IGNORECASE,
+    )
+    return pattern.search(clause) is not None
+
+
+def _department_head_table(catalog: WorkspaceCatalog):
+    found = []
+    for table in catalog.tables:
+        department = next((column for column in table.columns if _department_column(column)), None)
+        head = next((column for column in table.columns if _head_identity_column(column)), None)
+        if department is not None and head is not None:
+            found.append((table, department, head))
+    if not found:
+        return None
+    named = [
+        item
+        for item in found
+        if "department" in item[0].dataset_name.lower() or "department" in item[0].name.lower()
+    ]
+    return (named or found)[0]
+
+
+def _head_identity_column(column: CatalogColumn) -> bool:
+    folded = re.sub(r"[^a-z]", "", column.source_name.lower())
+    if "headcount" in folded:
+        return False
+    return folded in {"departmenthead", "relationshipowner", "headofdepartment"}
+
+
+def _named_catalog_department(clause: str, column: CatalogColumn) -> str | None:
+    folded = clause.lower().replace("&", "and")
+    matches = [
+        str(item).strip()
+        for item in column.sample_values
+        if str(item).strip() and str(item).strip().lower().replace("&", "and") in folded
+    ]
+    if matches:
+        return max(matches, key=len)
+    match = re.search(r"\b(?:for|of)\s+(.+?)\s*$", clause.strip().rstrip("?"), re.IGNORECASE)
+    if match is None:
+        return None
+    phrase = match.group(1).strip(" .")
+    if not phrase or phrase.lower() in {"the company", "us", "our company"}:
+        return None
+    if "&" in phrase or " and " in phrase.lower() or len(phrase.split()) >= 2:
+        return phrase
+    return None
+
+
+def _department_column(column: CatalogColumn) -> bool:
+    folded = re.sub(r"[^a-z]", "", column.source_name.lower())
+    role = (column.semantic_role or "").lower()
+    return folded in {"department", "departmentname", "businessunit"} or role in {"department", "department_name"}
+
+
+def _title_column(column: CatalogColumn) -> bool:
+    folded = re.sub(r"[^a-z]", "", column.source_name.lower())
+    role = (column.semantic_role or "").lower()
+    if column.inferred_type in {"integer", "decimal", "date", "datetime", "boolean"}:
+        return False
+    return folded in {"jobtitle", "title", "role"} or role in {"job_title", "title", "role"}
+
+
+def _value_names_function(condition: FilterCondition, function: str) -> bool:
+    if condition.operator not in {"eq", "contains", "starts_with"}:
+        return False
+    value = str(condition.value or "").strip().lower()
+    return value == function.strip().lower()
+
+
+def _sample_confirms_department(column: CatalogColumn, function: str) -> bool:
+    wanted = function.strip().lower()
+    return any(str(item).strip().lower() == wanted for item in column.sample_values)
+
+
+def _condition_names_title(condition: FilterCondition, catalog: WorkspaceCatalog, function: str) -> bool:
+    column = catalog.column_by_id(condition.table_id, condition.column_id)
+    return column is not None and _title_column(column) and _value_names_function(condition, function)
+
+
+def _job_title_filter(
+    plan: StructuredQueryPlan,
+    catalog: WorkspaceCatalog,
+    function: str,
+    conditions: list[FilterCondition],
+    groups: list[Any],
+) -> FilterCondition | None:
+    existing = list(conditions)
+    for group in groups:
+        existing.extend(group.conditions)
+    if any(_condition_names_title(item, catalog, function) for item in existing):
+        return None
+    tables = [catalog.table_by_id(plan.source.table_id)]
+    for join in plan.joins:
+        tables.append(catalog.table_by_id(join.right_table_id))
+    for table in tables:
+        if table is None:
+            continue
+        column = next((item for item in table.columns if _title_column(item)), None)
+        if column is None:
+            continue
+        return FilterCondition(
+            table_id=table.id,
+            column_id=column.id,
+            operator="contains",
+            value=function,
+        )
+    return None
 
 
 def _require_provider_config(settings: Settings) -> None:

@@ -8,7 +8,7 @@ const page = getNavItem("/overview");
 
 export const metadata: Metadata = {
   title: page.label,
-  description: "Your workspace at a glance.",
+  description: "Company knowledge and business data at a glance.",
 };
 
 export default async function OverviewPage() {

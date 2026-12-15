@@ -24,18 +24,51 @@ def bundle_document_evidence(
     retrieval_method: str,
     reranked: bool,
     threshold: float,
+    coverage_gaps: Sequence[str] = (),
+    truncated_markers: Sequence[int] = (),
 ) -> DocumentEvidenceBundle:
+    from relay.assistant.entities import focus_named_department_evidence
+
     kept_ids = {item.chunk_id for item in evidence}
+    items = focus_named_department_evidence(
+        question,
+        tuple(evidence_item_from_hit(item, kept=True) for item in evidence),
+    )
     return DocumentEvidenceBundle(
         question=question,
-        items=tuple(evidence_item_from_hit(item, kept=True) for item in evidence),
+        items=items,
         hits=tuple(evidence_item_from_hit(item, kept=item.chunk_id in kept_ids) for item in hits),
         sources_retrieved=len(evidence),
         retrieval_ms=retrieval_ms,
         retrieval_method=retrieval_method,
         reranked=reranked,
         threshold=threshold,
+        coverage_gaps=tuple(coverage_gaps),
+        truncated_markers=tuple(truncated_markers),
     )
+
+
+def _prepared_structured_answer(response: StructuredQueryResponse) -> str | None:
+    """Lock the executor sentence when it is the answer the user should see."""
+
+    empty_success = response.status == "answered" and response.row_count == 0 and response.matched_record_count == 0
+    if not (response.deterministic_extreme or response.grounded_answer or empty_success):
+        return None
+    text = (response.answer or "").strip()
+    if not text:
+        return None
+    if empty_success:
+        from relay.structured.query.llm import empty_result_explanation, internal_plan_wording
+
+        if internal_plan_wording(text):
+            groupings = list(response.continuity.group_by) if response.continuity is not None else []
+            return empty_result_explanation(
+                question=response.question,
+                interpreted_intent=response.interpreted_intent or "",
+                applied_filters=list(response.applied_filters),
+                groupings=groupings,
+            )
+    return text
 
 
 def normalize_structured_evidence(response: StructuredQueryResponse) -> StructuredEvidenceBundle:
@@ -75,7 +108,7 @@ def normalize_structured_evidence(response: StructuredQueryResponse) -> Structur
         dataset_statuses=tuple(response.dataset_statuses),
         clarification_question=response.clarification_question,
         clarification_options=tuple(response.clarification_options),
-        prepared_answer=response.answer if response.deterministic_extreme or response.grounded_answer else None,
+        prepared_answer=_prepared_structured_answer(response),
         comparison=response.comparison,
         continuity=response.continuity if response.status == "answered" else None,
         query_scope=response.query_scope,
@@ -110,6 +143,7 @@ def pack_orchestration_evidence(result: OrchestrationResult) -> EvidencePack:
         routing_warnings=result.routing.warnings,
         executed_in_parallel=result.executed_in_parallel,
         missing_notes=missing,
+        scope_note=result.scope_note,
     )
 
 
@@ -144,7 +178,8 @@ def _missing_notes(
         elif structured.status == "unsupported":
             notes.append("The structured datasets in this workspace cannot answer that part of the question.")
         elif structured.status == "clarification_needed":
-            notes.append("Structured querying needs a missing constraint before records can be compared.")
+            if not (structured.clarification_question or "").strip():
+                notes.append("Structured querying needs a missing constraint before records can be compared.")
         elif not structured.has_records():
             notes.append("Structured querying returned no matching records for the requested filters.")
     return tuple(notes)

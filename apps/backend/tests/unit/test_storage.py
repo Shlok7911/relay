@@ -33,6 +33,12 @@ def test_rejected_upload_names(filename: str, code: str):
 
 
 def test_only_the_workspace_context_reads_the_dev_header():
+    """Server code may read the header only in workspace_context.
+
+    Live evaluation harnesses under structured/evaluation/ are HTTP clients that
+    *set* the header on requests; they are not an authorization seam.
+    """
+
     root = Path(__file__).resolve().parents[2] / "src" / "relay"
     header = "X-Workspace-Id"
     hits = []
@@ -41,4 +47,6 @@ def test_only_the_workspace_context_reads_the_dev_header():
         if header in text or header.lower() in text.lower():
             hits.append(path.relative_to(root).as_posix())
 
-    assert hits == ["api/workspace_context.py"]
+    server_hits = [path for path in hits if not path.startswith("structured/evaluation/")]
+    assert server_hits == ["api/workspace_context.py"]
+    assert all(path.startswith("structured/evaluation/") for path in hits if path not in server_hits)

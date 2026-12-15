@@ -147,6 +147,22 @@ def test_spot_conversion_is_current_and_indicative():
     assert str(expected.converted_amount) in response.answer
 
 
+def test_accounting_valuation_wording_uses_the_existing_gate():
+    response = try_answer_with_intelligence(
+        object(),
+        uuid4(),
+        "Give me an accounting-approved valuation of QAR 100,000 in USD.",
+        WorkspaceCatalog(tables=(_ledger(),)),
+        started=0,
+        today=date(2026, 12, 14),
+        rates=MemoryRateBook(),
+    )
+    assert response is not None
+    assert response.status == "unsupported"
+    assert response.row_count == 0 or not response.rows
+    assert "accounting" in response.answer.lower()
+
+
 def test_qar_spot_conversion_is_explicitly_unavailable():
     response = try_answer_with_intelligence(
         object(),

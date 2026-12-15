@@ -11,6 +11,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from relay.assistant.policies import relate_policies
 from relay.assistant.schemas import (
     AnswerCitation,
     DocumentEvidenceItem,
@@ -82,7 +83,7 @@ def validate_synthesis(draft: SynthesisDraft, pack: EvidencePack) -> tuple[str, 
             dropped = True
             continue
         if not _claim_supported(body, citations, structured_corpus, pack):
-            if body.strip():
+            if body.strip() and (markers or _numeric_tokens(body) or identifiers(body) or iso_dates(body)):
                 dropped = True
             continue
         for marker in resolved_markers:
@@ -90,11 +91,7 @@ def validate_synthesis(draft: SynthesisDraft, pack: EvidencePack) -> tuple[str, 
                 used.append(marker)
         parts.append(_render(body, tuple(resolved_markers)))
 
-    for marker in draft.used_document_markers:
-        if marker in by_marker and marker not in used:
-            used.append(marker)
-
-    text = " ".join(part for part in parts if part).strip()
+    text = _join_answer(parts)
     citations = tuple(citation_from_item(by_marker[marker]) for marker in used if marker in by_marker)
     if not text:
         return "", (), True
@@ -156,11 +153,16 @@ def _claim_supported(
     plain = _MARKER.sub("", text).strip()
     if not plain:
         return False
+    if _uncited_document_span(plain, citations, pack):
+        corpus = "\n".join(item.excerpt for item in pack.documents.items if item.kept) if pack.documents is not None else ""
+        return bool(corpus) and claim_text_supported(plain, corpus)
     excerpt = "\n".join(item.excerpt for item in citations)
     combined = "\n".join(part for part in (excerpt, structured_corpus) if part)
     if not combined.strip():
         return False
-    if any(token not in _numeric_tokens(combined) for token in _numeric_tokens(plain)):
+    # The asked amount is the user's figure. It does not have to be reprinted in the table.
+    allowed_numbers = set(_numeric_tokens(combined)) | set(_numeric_tokens(pack.question))
+    if any(token not in allowed_numbers for token in _numeric_tokens(plain)):
         return False
     if any(unit not in unit_tokens(combined) and unit not in _ISO_CURRENCY for unit in unit_tokens(plain)):
         if any(token not in combined.lower() for token in _currencies(plain)):
@@ -170,7 +172,7 @@ def _claim_supported(
     if any(item not in iso_dates(combined) for item in iso_dates(plain)):
         return False
     if citations:
-        leftover = set(_numeric_tokens(plain)) - set(_numeric_tokens(excerpt))
+        leftover = set(_numeric_tokens(plain)) - set(_numeric_tokens(excerpt)) - set(_numeric_tokens(pack.question))
         structured_numbers = set(_numeric_tokens(structured_corpus))
         if leftover and leftover <= structured_numbers:
             if pack.structured is not None and _refers_to_structured(plain, pack.structured):
@@ -314,7 +316,18 @@ def dump_synthesis_payload(pack: EvidencePack, conflicts: Sequence[Any]) -> dict
             for item in conflicts
         ],
         "warnings": list(pack.routing_warnings),
+        "answer_scope": pack.scope_note,
         "missing_evidence": list(pack.missing_notes),
+        "coverage_gaps": list(pack.documents.coverage_gaps) if pack.documents is not None else [],
+        "truncated_excerpts": list(pack.documents.truncated_markers) if pack.documents is not None else [],
+        "policy_notes": relate_policies(
+            tuple((item.filename, item.excerpt) for item in pack.documents.items) if pack.documents is not None else (),
+            tuple(
+                f"{item.currency + ' ' if item.currency else ''}{item.value}".strip()
+                for item in (pack.structured.aggregations if pack.structured is not None else ())
+                if item.value is not None
+            ),
+        ).text,
         "document_error": None
         if pack.document_error is None
         else {"code": pack.document_error.code, "message": pack.document_error.message},
@@ -375,6 +388,43 @@ def _claim_spans(answer: str) -> list[tuple[str, tuple[int, ...]]]:
         if body or marks:
             merged.append((body, marks))
     return merged
+
+
+def _uncited_document_span(plain: str, citations: Sequence[DocumentEvidenceItem], pack: EvidencePack) -> bool:
+    """A short heading may stand without a marker when the excerpts already use those words."""
+
+    if citations or pack.documents is None or not any(item.kept and item.excerpt.strip() for item in pack.documents.items):
+        return False
+    if pack.structured is not None and pack.structured.has_records():
+        return False
+    if _numeric_tokens(plain) or identifiers(plain) or iso_dates(plain):
+        return False
+    if len(plain) > 80:
+        return False
+    return True
+
+
+def _join_answer(parts: list[str]) -> str:
+    pieces = [part.strip() for part in parts if part and part.strip()]
+    if not pieces:
+        return ""
+    rendered = [pieces[0]]
+    for piece in pieces[1:]:
+        previous = rendered[-1]
+        if _block_boundary(previous, piece):
+            rendered.append("\n" + piece)
+        else:
+            rendered.append(" " + piece)
+    return "".join(rendered).strip()
+
+
+def _block_boundary(previous: str, piece: str) -> bool:
+    if "\n" in previous or "\n" in piece or previous.endswith(":"):
+        return True
+    heading = r"(?:#{1,3}\s+\S.*|\*\*[^*]+\*\*|[-*]\s+\S.*|\d+\.\s+\S.*)"
+    if re.fullmatch(heading, piece) or re.fullmatch(heading, previous.split("\n")[-1]):
+        return True
+    return False
 
 
 def _render(body: str, markers: tuple[int, ...]) -> str:

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AssistantTranscript } from "@/components/assistant/assistant-transcript";
 import {
+  displayedCellValue,
   formatCellValue,
   formatMetricValue,
   parseStructuredQueryResponse,
@@ -174,5 +175,14 @@ describe("structured business query rendering", () => {
     assert.equal(formatMetricValue(null, "QAR"), "—");
     assert.equal(formatCellValue(true, "boolean"), "Yes");
     assert.equal(formatCellValue(42, "integer"), "42");
+    assert.equal(
+      displayedCellValue("period", "", "string", ["expense_transactions.transaction_date between 2025-01-01 and 2025-12-31"]),
+      "2025",
+    );
+    assert.equal(displayedCellValue("period", "2025-Q3", "string", ["2025"]), "2025-Q3");
+    assert.equal(
+      displayedCellValue("period", "", "string", ["between 2024-01-01 and 2025-12-31"]),
+      "—",
+    );
   });
 });

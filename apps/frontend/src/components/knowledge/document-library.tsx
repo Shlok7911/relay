@@ -139,7 +139,7 @@ export function DocumentLibrary({
         >
           <Upload className="size-6 text-accent-foreground" aria-hidden="true" />
           <p className="text-body text-foreground">Drop a PDF, Word, text, or Markdown file</p>
-          <p className="text-body-sm text-muted-foreground">Up to 25 MB. Spreadsheets stay in Imports.</p>
+          <p className="text-body-sm text-muted-foreground">Up to 25 MB. Spreadsheets belong in Data Explorer.</p>
           <input
             id={inputId}
             className="sr-only"

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from relay.core.config import get_settings
 from relay.schemas.structured_query import ExecutionMetadataView, StructuredQueryResponse
 from relay.structured.query.catalog import CatalogColumn, CatalogRelationship, CatalogTable, WorkspaceCatalog
-from relay.structured.query.continuity import FollowUpDelta, MemoryFilter, StructuredMemory, parse_follow_up
+from relay.structured.query.continuity import FollowUpDelta, MemoryFilter, StructuredMemory, TimeGrain, parse_follow_up
 from relay.structured.query.executor import QueryExecutionError, execute_validated_plan
 from relay.structured.query.plan import (
     AggregationSpec,
@@ -78,16 +78,24 @@ def interpret_cross_dataset(
         replay = _replay(text, catalog, memory, started, timeout_ms)
         if replay is not None:
             return replay
-    if _payment_question(text):
-        return _payments(text, catalog, started, timeout_ms)
-    if _invoice_po_question(text):
-        return _invoice_purchase_orders(session, workspace_id, text, catalog, started, timeout_ms)
-    if _PER_EMPLOYEE.search(text) and _EXPENSE.search(text) and _DEPARTMENT.search(text):
-        return _expenditure_per_employee(session, workspace_id, text, catalog, started, timeout_ms)
-    if _EMPLOYEE.search(text) and _EXPENSE.search(text) and not _DEPARTMENT.search(text):
-        return _expense_by_employee(text, catalog, started, timeout_ms)
-    if _PROJECT.search(text) and _EXPENSE.search(text) and _PROJECT_LINK.search(text):
-        return _expenses_by_project(text, catalog, started, timeout_ms)
+    clause = _follow_clause(text)
+    if not clause:
+        return None
+    # Expense "by project" / "those projects" can use the fact table's own project key.
+    # That is not a join — leave it to single-dataset intelligence. Do not short-circuit
+    # purchase-order or invoice questions that still need interpret_business governance.
+    if _same_table_project_group(clause) and not (_PO.search(clause) or _INVOICE.search(clause)):
+        return None
+    if _payment_question(clause):
+        return _payments(clause, catalog, started, timeout_ms)
+    if _invoice_po_question(clause):
+        return _invoice_purchase_orders(session, workspace_id, clause, catalog, started, timeout_ms)
+    if _PER_EMPLOYEE.search(clause) and _EXPENSE.search(clause) and _DEPARTMENT.search(clause):
+        return _expenditure_per_employee(session, workspace_id, clause, catalog, started, timeout_ms)
+    if _EMPLOYEE.search(clause) and _EXPENSE.search(clause) and not _DEPARTMENT.search(clause):
+        return _expense_by_employee(clause, catalog, started, timeout_ms)
+    if _PROJECT.search(clause) and _EXPENSE.search(clause) and _PROJECT_LINK.search(clause):
+        return _expenses_by_project(clause, catalog, started, timeout_ms)
     from relay.structured.relationships.business import interpret_business
 
     return interpret_business(
@@ -98,6 +106,24 @@ def interpret_cross_dataset(
         started=started,
         timeout_ms=timeout_ms,
     )
+
+
+def _follow_clause(text: str) -> str:
+    if "\nUser clarification:" in text:
+        return ""
+    if "\nFollow-up:" in text:
+        return text.split("\nFollow-up:", 1)[1].strip()
+    return text
+
+
+def _same_table_project_group(text: str) -> bool:
+    """True when the project breakdown can use the current table's own project key."""
+
+    if re.search(r"\b(?:linked|join|joining|project register|project name)\b", text, re.IGNORECASE):
+        return False
+    if re.search(r"\b(?:those|these) projects\b", text, re.IGNORECASE):
+        return True
+    return re.search(r"\b(?:by|per)\s+projects?\b|\bgrouped by project(?:_id)?\b", text, re.IGNORECASE) is not None
 
 
 def _payment_question(text: str) -> bool:
@@ -641,6 +667,7 @@ def _replay(text: str, catalog: WorkspaceCatalog, memory: StructuredMemory, star
     period_start = delta.period_start if delta.replace_period else memory.period_start
     period_end = delta.period_end if delta.replace_period else memory.period_end
     period_label = delta.period_label if delta.replace_period else memory.period_label
+    grain = delta.grain or memory.grain
     filters = _merged_filters(memory, delta)
     built = _replay_plan(
         text,
@@ -656,6 +683,7 @@ def _replay(text: str, catalog: WorkspaceCatalog, memory: StructuredMemory, star
         limit,
         started,
         timeout_ms,
+        grain=grain,
     )
     if isinstance(built, CrossOutcome):
         return built
@@ -668,6 +696,7 @@ def _replay(text: str, catalog: WorkspaceCatalog, memory: StructuredMemory, star
             "period_end": period_end,
             "period_label": period_label,
             "filters": filters,
+            "grain": grain,
             "reporting_currency": memory.reporting_currency,
             "valuation_purpose": memory.valuation_purpose,
         }
@@ -788,6 +817,7 @@ def _replay_plan(
     limit: int,
     started: float,
     timeout_ms: int,
+    grain: TimeGrain | None = None,
 ) -> StructuredQueryPlan | CrossOutcome:
     selections: list[ColumnSelection] = []
     for name in group_names:
@@ -808,6 +838,25 @@ def _replay_plan(
             )
         table_for, column = found
         selections.append(ColumnSelection(table_id=table_for.id, column_id=column.id, alias=name))
+    if grain:
+        dates = [column for column in source.columns if column.is_temporal]
+        if len(dates) != 1:
+            return CrossOutcome(
+                response=_message(
+                    text,
+                    catalog,
+                    started,
+                    timeout_ms,
+                    status="clarification_needed",
+                    message=(
+                        f"The follow-up asks for a {grain} breakdown, but {source.dataset_name} "
+                        "does not have one date column. The metric and grouping were not changed, and no query ran."
+                    ),
+                )
+            )
+        selections.append(
+            ColumnSelection(table_id=source.id, column_id=dates[0].id, alias="period", time_grain=grain)
+        )
     counting = memory.aggregation == "count"
     currency = _named_column(source, {"currency", "currency_code"})
     if not counting and currency is not None and all(item.column_id != currency.id for item in selections):

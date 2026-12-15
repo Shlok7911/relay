@@ -12,7 +12,7 @@ from sqlalchemy.pool import NullPool
 from relay.core.config import get_settings
 from relay.main import create_app
 from relay.models import Workspace
-from relay.structured.evaluation.execute_grade import grade_execution
+from relay.structured.evaluation.execute_grade import benchmark_headcount, grade_execution
 from relay.structured.evaluation.grade import grade_benchmark, render_report
 from relay.structured.evaluation.plan_grade import grade_plans
 from relay.structured.evaluation.r310_execute import grade_r310_execution, r310_cases
@@ -26,7 +26,8 @@ def test_live_northstar_r38_still_passes():
     try:
         intent = grade_benchmark()
         plans = grade_plans()
-        numerical = grade_execution(session, workspace.id)
+        with benchmark_headcount(session, workspace.id):
+            numerical = grade_execution(session, workspace.id)
         assert intent.failed == 0, render_report(intent)
         assert plans.failed == 0, plans.failures
         assert numerical.failed == 0, numerical.failures

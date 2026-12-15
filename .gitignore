@@ -6,10 +6,15 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 *.egg-info/
 dist/
 build/
 .coverage
 htmlcov/
 eval-reports/
+node_modules/
+.next/
+*.tsbuildinfo
 relay_ingestion_foundation_345e271e.plan.md

@@ -552,7 +552,7 @@ def test_invalid_structured_output_uses_deterministic_fallback():
     original = _result()
     answer = compose_assistant_answer(original, synthesizer=OpenAIHybridSynthesizer(_settings(), client=client))
     assert answer.used_fallback is True
-    assert "Capabilities executed" in answer.answer
+    assert "Capabilities executed" not in answer.answer
     assert answer.structured_sources[0].dataset_id == original.structured_result.datasets_used[0].dataset_id
     fallback = deterministic_fallback(pack_orchestration_evidence(original), ())
     assert "Document evidence" in fallback

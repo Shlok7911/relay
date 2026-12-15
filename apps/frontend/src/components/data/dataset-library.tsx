@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { FxCoveragePanel } from "@/components/data/fx-coverage";
 import { HeadcountSourceControl } from "@/components/data/headcount-source";
 import { ReportingCurrencyControl } from "@/components/data/reporting-currency";
+import { formatDatasetLabel } from "@/lib/data/dataset-labels";
 import { datasetStatusLabel, parseDatasetList, parseDatasetSummary, type DatasetSummary } from "@/lib/data/parse";
 import { validateDatasetFile } from "@/lib/data/validate-file";
 import { formatBytes } from "@/lib/imports/format";
@@ -218,8 +219,12 @@ export function DatasetList({
             <li key={dataset.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/data/${dataset.id}`} className="truncate text-body text-link no-underline hover:underline">
-                    {dataset.name}
+                  <Link
+                    href={`/data/${dataset.id}`}
+                    className="truncate text-body text-link no-underline hover:underline"
+                    title={dataset.name}
+                  >
+                    {formatDatasetLabel(dataset.name)}
                   </Link>
                   <DatasetStatus status={dataset.status} />
                 </div>

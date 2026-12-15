@@ -6,7 +6,7 @@ export const instant = false;
 
 export const metadata: Metadata = {
   title: "New import",
-  description: "Upload a CSV or XLSX file for inspection.",
+  description: "Legacy CSV or XLSX upload for inspection.",
 };
 
 export default async function NewImportPage() {

@@ -1,5 +1,6 @@
 """End-to-end orchestration for R3.2 natural-language structured business queries."""
 
+import re
 import time
 from dataclasses import replace
 from typing import Any
@@ -31,6 +32,8 @@ from relay.structured.query.executor import (
 from relay.structured.query.llm import (
     StructuredAnswerExplainer,
     StructuredQueryPlanner,
+    align_department_head_decision,
+    align_functional_role_plan,
     build_answer_explainer,
     build_query_planner,
     deterministic_explanation,
@@ -359,7 +362,7 @@ def answer_structured_question(
         used_custom_planner=planner is not None,
     )
 
-    if cross_grounded:
+    if cross_grounded and rows_list:
         answer = _with_cross_facts(answer, rows_list, cross_memory)
     scope = None
     if forced_plan is not None:
@@ -436,7 +439,7 @@ def _resolve_unforced_plan(
     )
     prefer_intelligence = (
         planner is None
-        or understanding.metric_id == "employee_count"
+        or understanding.metric_id in {"employee_count", "attribute_count"}
         or understanding.reporting_currency is not None
         or understanding.spot_amount is not None
     )
@@ -459,6 +462,7 @@ def _resolve_unforced_plan(
     active_settings = settings if settings is not None else get_settings()
     active_planner = planner if planner is not None else build_query_planner(active_settings)
     decision = active_planner.plan(cleaned, catalog, date_order=date_order)
+    decision = align_department_head_decision(cleaned, decision, catalog)
 
     if decision.status == "clarification":
         clarify_text = (decision.clarification_question or "Could you clarify your question?").strip()
@@ -498,7 +502,7 @@ def _resolve_unforced_plan(
             ),
         )
 
-    plan = decision.plan
+    plan = align_functional_role_plan(cleaned, decision.plan, catalog)
     if date_order is not None and plan.date_order is None:
         plan = plan.model_copy(update={"date_order": date_order})
     return plan, understanding
@@ -537,6 +541,9 @@ def _build_explanation(
         aggregations=agg_payload,
         warnings=warnings,
         total_excluded=exclusions.total_excluded,
+        question=question,
+        applied_filters=list(validated.applied_filters),
+        groupings=[item.column.source_name for item in validated.group_by],
     )
     if exec_result.matched_record_count == 0 or not rows_list:
         return fallback
@@ -613,22 +620,19 @@ def _execution_meta(
 
 
 def _with_cross_facts(answer: str, rows: list[dict], memory: StructuredMemory | None) -> str:
-    """Keep executed numbers in the sentence the assistant is allowed to say."""
+    """Keep a business sentence. Join paths stay on the execution record, not in the answer."""
 
-    notes = []
-    if memory is not None and memory.join_summary:
-        notes.append(f"Join path: {memory.join_summary}.")
-    if memory is not None and memory.source_grain:
-        notes.append(f"Aggregation grain: {memory.source_grain}.")
-    if rows and len(rows) <= 40:
-        rendered = []
-        for row in rows:
-            bits = [f"{key}={row[key]}" for key in row if row[key] is not None]
-            rendered.append(", ".join(bits))
-        notes.append("Values: " + " | ".join(rendered) + ".")
-    if not notes:
+    del memory
+    if not rows or len(rows) > 3 or re.search(r"\d", answer):
         return answer
-    return answer.rstrip() + " " + " ".join(notes)
+    rendered = []
+    for row in rows:
+        bits = [f"{key}={row[key]}" for key in row if row[key] is not None]
+        if bits:
+            rendered.append(", ".join(bits))
+    if not rendered:
+        return answer
+    return answer.rstrip() + " Values: " + " | ".join(rendered) + "."
 
 
 def _datasets_used(validated: ValidatedPlan) -> list[DatasetSourceRefView]:

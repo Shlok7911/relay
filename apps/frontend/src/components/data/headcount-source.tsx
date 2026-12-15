@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { secondaryActionClass } from "@/components/imports/imports-layout";
 import { readRelayFailure } from "@/lib/api/errors";
+import { formatDatasetLabel } from "@/lib/data/dataset-labels";
 import {
   parseHeadcountSource,
   type DatasetSummary,
@@ -72,7 +73,8 @@ export function HeadcountSourceControl({ datasets }: { datasets: DatasetSummary[
       </h2>
       <p className="mt-1 text-body-sm text-muted-foreground">
         Used only for unqualified company headcount questions. Other employee datasets stay available for explicit
-        queries, and no dataset is chosen automatically.
+        queries, and no dataset is chosen automatically. A planning baseline in a company document is not the
+        employee directory, and neither is selected until you save one here.
       </p>
       {source?.status === "unavailable" && source.reason ? (
         <p role="alert" className="mt-3 rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-body-sm text-foreground">
@@ -91,7 +93,7 @@ export function HeadcountSourceControl({ datasets }: { datasets: DatasetSummary[
             <option value="">Not configured</option>
             {datasets.map((dataset) => (
               <option key={dataset.id} value={dataset.id}>
-                {dataset.name}
+                {formatDatasetLabel(dataset.name)}
                 {source?.dataset_id === dataset.id ? " · authoritative" : ""}
               </option>
             ))}
@@ -102,7 +104,10 @@ export function HeadcountSourceControl({ datasets }: { datasets: DatasetSummary[
         </button>
         {source?.status === "configured" ? (
           <p className="text-body-sm text-muted-foreground">
-            Authoritative: <span className="text-foreground">{source.dataset_name}</span>
+            Authoritative:{" "}
+            <span className="text-foreground">
+              {source.dataset_name ? formatDatasetLabel(source.dataset_name) : source.dataset_name}
+            </span>
           </p>
         ) : null}
       </div>

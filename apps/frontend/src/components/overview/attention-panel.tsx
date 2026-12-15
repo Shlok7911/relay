@@ -10,7 +10,7 @@ export function AttentionPanel({ state }: { state: AttentionState }) {
     <OverviewPanel
       id="needs-attention"
       title="Needs attention"
-      description="Failed imports, validation errors, and unresolved mappings."
+      description="Validation errors and unresolved data issues."
     >
       {state.status === "empty" ? (
         <OverviewEmpty icon={CircleCheck} title={state.title} description={state.description} />
@@ -45,10 +45,10 @@ function AttentionRow({ item }: { item: AttentionItem }) {
         <p className="mt-1 text-body-sm text-muted-foreground">{item.explanation}</p>
         {item.href ? (
           <Link
-            href={item.href}
+            href="/data"
             className="mt-2 inline-flex items-center gap-1 text-body-sm text-link no-underline hover:underline"
           >
-            View imports
+            Open Data Explorer
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         ) : null}

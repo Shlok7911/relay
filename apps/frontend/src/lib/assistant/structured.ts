@@ -187,6 +187,27 @@ export function visibleResultColumns<T extends { key: string }>(
   return columns;
 }
 
+export function singlePeriodLabel(filters: string[]): string | null {
+  const years: string[] = [];
+  for (const filter of filters) {
+    for (const match of filter.matchAll(/\b((?:19|20)\d{2})\b/g)) {
+      if (!years.includes(match[1])) years.push(match[1]);
+    }
+  }
+  return years.length === 1 ? years[0] : null;
+}
+
+export function displayedCellValue(
+  key: string,
+  value: unknown,
+  dataType: string,
+  appliedFilters: string[] = [],
+): string {
+  const formatted = formatCellValue(value, dataType);
+  if (key !== "period" || formatted !== "—") return formatted;
+  return singlePeriodLabel(appliedFilters) ?? formatted;
+}
+
 export function formatCellValue(value: unknown, dataType: string): string {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";

@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { formatCount, plural } from "@/lib/overview/format";
-import type { CountMetric, QualityMetric, RecordsMetric } from "@/lib/overview/types";
+import { formatCount } from "@/lib/overview/format";
+import type { KpiMetric } from "@/lib/overview/types";
 
 type KpiCardProps = {
   title: string;
   icon: LucideIcon;
-  metric: RecordsMetric | CountMetric | QualityMetric;
+  metric: KpiMetric;
 };
 
 export function KpiCard({ title, icon: Icon, metric }: KpiCardProps) {
@@ -19,44 +19,49 @@ export function KpiCard({ title, icon: Icon, metric }: KpiCardProps) {
           <Icon className="size-4" aria-hidden="true" />
         </span>
       </div>
-      <p className={figure.unavailable ? "text-h2 text-muted-foreground" : "text-h2 text-card-foreground"}>
-        {figure.unavailable ? (
-          <>
-            <span aria-hidden="true">—</span>
-            <span className="sr-only">Unavailable</span>
-          </>
-        ) : (
-          figure.value
-        )}
+      <p className={figure.muted ? "text-h2 text-muted-foreground" : "text-h2 text-card-foreground"}>
+        {figure.value}
       </p>
+      {figure.period ? (
+        <p className="text-caption text-muted-foreground">Period: {figure.period}</p>
+      ) : null}
       <p className="mt-auto text-body-sm text-muted-foreground">{figure.detail}</p>
     </article>
   );
 }
 
-function figureFor(metric: RecordsMetric | CountMetric | QualityMetric): {
+function figureFor(metric: KpiMetric): {
   value: string;
   detail: string;
-  unavailable: boolean;
+  muted: boolean;
+  period?: string | null;
 } {
   if (metric.status === "unavailable") {
     return {
       value: "—",
       detail: metric.detail,
-      unavailable: true,
+      muted: true,
     };
   }
-  if ("errors" in metric) {
+  if (metric.status === "not_configured") {
     return {
-      value: plural(metric.errors, "error"),
-      detail: plural(metric.warnings, "warning"),
-      unavailable: false,
+      value: "Not configured",
+      detail: metric.detail,
+      muted: true,
     };
   }
-  if ("entityTypeCount" in metric) {
-    const types =
-      metric.entityTypeCount === null ? metric.detail : plural(metric.entityTypeCount, "entity type");
-    return { value: formatCount(metric.value), detail: types, unavailable: false };
+  if (metric.status === "multi_currency") {
+    return {
+      value: `${formatCount(metric.currencies.length)} currencies`,
+      detail: metric.detail,
+      muted: false,
+      period: metric.period,
+    };
   }
-  return { value: formatCount(metric.value), detail: metric.detail, unavailable: false };
+  return {
+    value: metric.display,
+    detail: metric.detail,
+    muted: false,
+    period: metric.period ?? null,
+  };
 }

@@ -1,0 +1,2067 @@
+{
+  "workspace_id": "6b01b8ce-4ed0-4831-8199-881be1f1093a",
+  "workspace_name": "Northstar Systems Group",
+  "cases": [
+    {
+      "id": "doc-single-sla",
+      "passed": true,
+      "question": "What is the standard Priority 1 SLA in the sample contract?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "documents",
+      "branch": "documents",
+      "nodes": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 13206.027,
+      "http_ms": 13318.5,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.009,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 8229.972,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "documents",
+          "duration_ms": 792.132,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 5.497,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 4156.7,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 2.162,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "The standard Priority 1 SLA is acknowledgement within 30 minutes, with a workaround/recovery target within 4 hours.",
+      "citations": [
+        {
+          "filename": "contract_CTR-2026-011.md",
+          "excerpt": "Scope and service levels\n\nSupplier provides agreed services, named service contacts, implementation documentation and monthly reporting. Priority 1 acknowledgement is within 30 minutes, with workaround/recovery target within 4 hours. Priori",
+          "chunk_id": "063355ea-9fd6-4c53-b6ec-5970f6092ed3"
+        },
+        {
+          "filename": "contract_CTR-2026-002.md",
+          "excerpt": "Scope and service levels\n\nSupplier provides agreed services, named service contacts, implementation documentation and monthly reporting. Priority 1 acknowledgement is within 30 minutes, with workaround/recovery target within 4 hours. Priori",
+          "chunk_id": "13035071-c766-431d-9172-1f9132a1280c"
+        }
+      ],
+      "document_error": null,
+      "structured_error": null,
+      "citation_check": [
+        "contract_CTR-2026-011.md excerpt matches stored chunk",
+        "contract_CTR-2026-002.md excerpt matches stored chunk"
+      ]
+    },
+    {
+      "id": "doc-multi-commitment",
+      "passed": false,
+      "question": "What approvals are needed for a USD 40,000 commitment, including procurement sourcing rules?",
+      "status_code": 200,
+      "status": "partial",
+      "route": "documents",
+      "branch": "documents",
+      "nodes": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 10352.102,
+      "http_ms": 10381.1,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.007,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 3510.665,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "documents",
+          "duration_ms": 60.261,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 2.366,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 6771.302,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "partial"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 1.503,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "For a USD 40,000 commitment, Procurement approval is by the Procurement manager, business approval is by the Department head, and Finance approval is by the Controller.\n**Sourcing rules**\n- The requester records the need, specification, cost centre, project, delivery date and total commitment before supplier engagement.\n- Above USD 25,000, three written bids and a scoring matrix are required.\n- Single-source requires written rationale, conflict declaration, price reasonableness and normal approval.\n**Procedure**\n- The requester creates the request before commitment.\n- The Buyer validates the sourcing threshold and quotes.\n- The Budget owner confirms funds.\n- Approvers approve the aggregate 12-month value.\n- The Buyer issues the PO after approval.\nIn summary, a USD 40,000 commitment requires Procurement manager, Department head and Controller approval, with three written bids and a scoring matrix.",
+      "citations": [
+        {
+          "filename": "procurement_and_purchasing_policy.md",
+          "excerpt": "Approval matrix\n\n| Value USD | Procurement | Business approval | Finance |\n|---:|---|---|---|\n| \u22642,500 | Buyer | Line manager | Budget check |\n| 2,501\u201310,000 | Buyer | Department head | Budget check |\n| 10,001\u201350,000 | Procurement manager |",
+          "chunk_id": "46a2f4b2-769d-4141-b4a3-241848f61995"
+        },
+        {
+          "filename": "procurement_and_purchasing_policy.md",
+          "excerpt": "Purchase request and sourcing\n\nRequester records need, specification, cost centre, project, delivery date and total commitment before supplier engagement. Below USD 5,000: one reasonable price check; USD 5,000\u201325,000: two comparable quotati",
+          "chunk_id": "b7181ff9-03f5-40e9-85bb-d8a8f444b695"
+        },
+        {
+          "filename": "ops-sop-003_procurement_approvals.md",
+          "excerpt": "5. Procedure\n\n1. Requester creates request before commitment.\n2. Buyer validates sourcing threshold and quotes.\n3. Budget owner confirms funds.\n4. Approvers approve aggregate 12-month value.\n5. Buyer issues PO after approval.",
+          "chunk_id": "7e77d660-5356-4768-b072-bf05c1066e0f"
+        }
+      ],
+      "document_error": null,
+      "structured_error": null,
+      "filenames": [
+        "ops-sop-003_procurement_approvals.md",
+        "procurement_and_purchasing_policy.md"
+      ]
+    },
+    {
+      "id": "doc-conflict-expense-approval",
+      "passed": true,
+      "question": "Who must approve a USD 1,000 employee expense claim?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "documents",
+      "branch": "documents",
+      "nodes": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 6727.435,
+      "http_ms": 6892.0,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 0.019,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "documents",
+          "duration_ms": 64.45,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "documents"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 4.02,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 6654.133,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 1.638,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "A USD 1,000 employee expense claim must be approved by the Department head. This is because USD 1,000 falls within the USD 501\u20132,500 approval band. No employee may approve their own claim. The approver must be outside the claimant's reporting line where a conflict exists.",
+      "citations": [
+        {
+          "filename": "employee_expense_reimbursement_policy.md",
+          "excerpt": "4. Approval hierarchy\n\n| Claim / commitment | Approval |\n|---|---|\n| Within employee's approved budget and \u2264 USD 500 | Line manager |\n| USD 501\u20132,500 | Department head |\n| USD 2,501\u201310,000 | Department head + Finance Controller |\n| Above US",
+          "chunk_id": "87744100-d6cb-4ae9-9925-084d2f41973f"
+        }
+      ],
+      "document_error": null,
+      "structured_error": null,
+      "filenames": [
+        "employee_expense_reimbursement_policy.md"
+      ]
+    },
+    {
+      "id": "doc-no-evidence-customer-revenue",
+      "passed": true,
+      "question": "What is the exact customer-level revenue by country?",
+      "status_code": 200,
+      "status": "unsupported",
+      "route": "unsupported",
+      "branch": "clarify",
+      "nodes": [
+        "load_context",
+        "route",
+        "clarify",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 4256.517,
+      "http_ms": 4281.6,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 4253.55,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarify"
+        },
+        {
+          "node": "clarify",
+          "duration_ms": 0.015,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "unsupported"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.02,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.05,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "unsupported"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "No queryable dataset in the catalog contains customer identifier, country, and revenue together. financial_quarterly_summary has only aggregate revenue_usd by fiscal period, vendor_master has country for vendors not customers, and invoices/purchase_orders are vendor-related. Documents listed are HR policies/SOPs, QBRs and financial reports with no metadata indicating customer-level revenue by country, and no approved relationship provides a customer-to-country join. The catalogs therefore cannot support the exact requested breakdown.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "structured-expenditure-by-quarter",
+      "passed": true,
+      "question": "What are operating expenses by quarter for FY2026?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 601.136,
+      "http_ms": 627.0,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.931,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 584.944,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.073,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.092,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Operating expenses 2026: 2026 Q1 USD 7443295.00; 2026 Q2 USD 7750235.00; 2026 Q3 USD 7826970.00; 2026 Q4 USD 7673500.00. Figures are in USD as recorded on the source column, not converted. Calculation: sum of operating_expenses_usd; period columns fiscal_year and fiscal_quarter; grouped by quarter. Source: financial quarterly summary version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected": [
+        "7443295.00",
+        "7750235.00",
+        "7826970.00",
+        "7673500.00"
+      ]
+    },
+    {
+      "id": "structured-expenditure-by-department",
+      "passed": true,
+      "question": "What is transaction expenditure by department in 2025?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 3629.438,
+      "http_ms": 3659.7,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.073,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 3613.167,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.081,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.117,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Transaction expenditure 2025: Engineering CAD 90038.83; Engineering EUR 47415.91; Engineering GBP 217028.23; Engineering QAR 810422.61; Engineering SGD 186987.74; Engineering USD 42055.71; Finance & Legal CAD 75080.29; Finance & Legal EUR 13592.53; Finance & Legal GBP 216255.98; Finance & Legal QAR 557879.60; Finance & Legal SGD 124005.35; Finance & Legal USD 18648.47; Marketing CAD 98822.82; Marketing EUR 27832.89; Marketing GBP 253834.30; Marketing QAR 676579.87; Marketing SGD 165146.62; Marketing USD 9425.49; Operations CAD 103230.95; Operations EUR 16631.79; Operations GBP 167119.65; Operations QAR 524184.15; Operations SGD 319153.49; Operations USD 85897.49. Currencies were not combined. Calculation: sum of amount; date dimension transaction_date. Source: expense transactions version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected_groups": [
+        "Engineering",
+        "Finance & Legal",
+        "Marketing",
+        "Operations",
+        "People & Culture",
+        "Product",
+        "Sales"
+      ]
+    },
+    {
+      "id": "structured-invoice-totals",
+      "passed": true,
+      "question": "What are the invoice totals?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "corrected",
+      "continuity": "fresh",
+      "graph_ms": 608.726,
+      "http_ms": 647.4,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.006,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 17.376,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 587.847,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.061,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.184,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.015,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "corrected"
+        }
+      ],
+      "answer": "Invoice total: USD 3017946.00. Currencies were not combined. Calculation: sum of total_amount; date dimension invoice_date. Source: invoices version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected": [
+        "USD 3017946.00"
+      ]
+    },
+    {
+      "id": "structured-employee-headcount",
+      "passed": false,
+      "question": "How many employees do we have?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 46.258,
+      "http_ms": 72.2,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.825,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 30.227,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.059,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.088,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Employee count: total: 170. Calculation: count of matching records. Source: employee directory version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected_if_one_source": 170,
+      "configured_source": null
+    },
+    {
+      "id": "structured-project-count",
+      "passed": true,
+      "question": "How many projects do we have?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 40.82,
+      "http_ms": 66.2,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.405,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 25.204,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.059,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.086,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Project count: total: 22. Calculation: count of matching records; date dimension start_date. Source: project register version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected_count": 22
+    },
+    {
+      "id": "structured-currency-conversion",
+      "passed": true,
+      "question": "What is QAR 100,000 in USD today?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 46.87,
+      "http_ms": 71.5,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.124,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 30.707,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.053,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.079,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Indicative current equivalent: USD 27472.53 for QAR 100000. This uses the qcb official buy rate of 0.274725274725 on 2026-12-14, not a settlement or accounting rate, and not historical expenditure. Rounded half_up to the USD minor unit. Completeness: the stated amount was converted. Valuation purpose: informational. Rates used: Qatar Central Bank official buy rates. This is an indicative conversion, not a settlement quote. It is not an accounting-approved valuation. The rates are direct provider observations. Different providers were not combined into one rate.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "structured-accounting-refused",
+      "passed": true,
+      "question": "Give me an accounting-approved valuation of QAR 100,000 in USD.",
+      "status_code": 200,
+      "status": "unsupported",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 48.993,
+      "http_ms": 84.2,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.006,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 16.342,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 28.672,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.096,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.118,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "unsupported"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.008,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Relay cannot provide an accounting-approved valuation because this workspace has not configured an accounting FX policy or an approved accounting-rate source.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "structured-settlement-refused",
+      "passed": true,
+      "question": "What is the supplier settlement amount for QAR 100,000?",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "clarification",
+      "branch": "clarify",
+      "nodes": [
+        "load_context",
+        "route",
+        "clarify",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 4900.365,
+      "http_ms": 4937.8,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.006,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 4896.808,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarify"
+        },
+        {
+          "node": "clarify",
+          "duration_ms": 0.018,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.025,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.055,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.008,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Which supplier or invoice does the QAR 100,000 refer to, and should it be converted to a target/reporting currency (and as of what date) or reported as the balance due on a matching invoice?",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "structured-headcount-follow-up",
+      "passed": false,
+      "question": "Break that down by department.",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "structured",
+      "nodes": [
+        "load_context",
+        "route",
+        "structured",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "follow_up",
+      "graph_ms": 43.743,
+      "http_ms": 69.4,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.057,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "follow_up"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.525,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured"
+        },
+        {
+          "node": "structured",
+          "duration_ms": 27.073,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.062,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.084,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Employee count: Product: 25; Marketing: 24; Operations: 24; Finance & Legal: 24; Engineering: 25; Sales: 24; People & Culture: 24. Calculation: count of matching records. Source: employee directory version 1.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "note": "headcount source is not configured; a dataset was not guessed"
+    },
+    {
+      "id": "cross-po-by-vendor",
+      "passed": true,
+      "question": "What is the total purchase order value by vendor?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 5901.367,
+      "http_ms": 5926.8,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.027,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 5885.151,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.084,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.101,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "The query matched 120 records across 35 vendor rows, with 0 rows excluded, and all returned totals are in USD. Returned totals include Workplace One Facilities Ltd (V015): USD 160,404.04; Kiteworks Logistics Pte Ltd (V013): USD 140,762.09; Cedar & Finch Legal LLP (V010): USD 138,305.73; MetroFiber Networks WLL (V027): USD 119,871.71; Studio Arc Workplace Design (V035): USD 118,411.34; Northbank Strategy Partners (V008): USD 113,829.43; GulfRoute Freight WLL (V014): USD 109,896.84; Papertrail Records Ltd (V029): USD 104,914.90; Meridian CRM Systems GmbH (V005): USD 103,086.93; AetherCloud Hosting Ltd (V001): USD 99,834.45; BluePeak Data Services Pte Ltd (V002): USD 94,885.15; SignalFrame Research GmbH (V023): USD 93,863.28; HarborShield Insurance plc (V019): USD 91,024.63; MapleCore Systems Ltd (V018): USD 90,292.88; and LedgerLeaf Technologies Ltd (V004): USD 87,855.73. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logisti",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-invoices-by-vendor",
+      "passed": true,
+      "question": "What are invoice totals by vendor?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 4246.745,
+      "http_ms": 4274.6,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 14.736,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 4228.701,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.084,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.101,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Based on 120 matched records across 35 vendors, invoice totals in USD include Workplace One Facilities Ltd (V015): 160404.04, Kiteworks Logistics Pte Ltd (V013): 140762.09, Cedar & Finch Legal LLP (V010): 138305.73, MetroFiber Networks WLL (V027): 119871.71, and Studio Arc Workplace Design (V035): 118411.34. Other listed totals are Northbank Strategy Partners (V008): 113829.43, GulfRoute Freight WLL (V014): 109896.84, Papertrail Records Ltd (V029): 104914.9, Meridian CRM Systems GmbH (V005): 103086.93, AetherCloud Hosting Ltd (V001): 99834.45, BluePeak Data Services Pte Ltd (V002): 94885.15, SignalFrame Research GmbH (V023): 93863.28, HarborShield Insurance plc (V019): 91024.63, MapleCore Systems Ltd (V018): 90292.88, and LedgerLeaf Technologies Ltd (V004): 87855.73 USD, with 0 excluded rows. Join path: invoices v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, e9df811f-6371-48b4-a836-1f7c159d7f58). Aggregation grain: invoices.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor_id=V010, vendor=Cedar & Finch ",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-po-by-project",
+      "passed": true,
+      "question": "What is the total purchase order value by project?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 3897.884,
+      "http_ms": 3929.6,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.957,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 3881.659,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.088,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.098,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Across 120 matched purchase orders in 22 project groups, the largest total is for the unassigned/null project at USD 1,363,516.27, followed by Global Learning Framework (P014) at USD 213,368.72, Revenue Operations Automation (P010) at USD 156,755.23, Enterprise Contract Repository (P017) at USD 144,474.96, and Demand Generation Experiment (P019) at USD 144,139.64. Other shown totals are Toronto Network Refresh (P022) USD 119,258.28, Product Usage Telemetry (P012) USD 115,959.35, Atlas Customer Platform (P001) USD 113,756.03, Singapore Office Fit-out (P009) USD 103,216.9, Supplier Risk Portal (P011) USD 81,529.2, Unified Billing Modernisation (P002) USD 71,547.02, Qatar Partner Enablement (P018) USD 70,948.62, People Analytics Rollout (P007) USD 69,614.47, Business Continuity Upgrade (P020) USD 42,283.46, and Doha Market Expansion (P005) USD 38,879.2. No rows were excluded for invalid values (total_excluded 0), though blank project keys were excluded from the join. Join path: purchase_orders v1.project_id -> project_register v1.project_id (many_to_one, c77b37ed-7c50-4ebc-97be-b79cccd951c8). Aggregation grain: purchase_orders.total_amount. Values: currency_code=USD, total_amount=1363",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-headcount-by-department",
+      "passed": true,
+      "question": "What is employee headcount by department?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 2568.845,
+      "http_ms": 2593.5,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.354,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 2553.46,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.066,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.085,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Employee headcount by department is: Engineering 25, Product 25, Sales 24, People & Culture 24, Operations 24, Finance & Legal 24, and Marketing 24, for a total of 170 employees across 7 departments. The failed datasets employees and nexora_operations were excluded from querying. Join path: employee_directory v1.department -> department_master v1.department (many_to_one, 218b8cea-7397-4bd9-ba92-7854787ec4f5). Aggregation grain: employee_directory.row count. Values: department_id=Engineering, department=Engineering, record_count=25 | department_id=Product, department=Product, record_count=25 | department_id=Sales, department=Sales, record_count=24 | department_id=People & Culture, department=People & Culture, record_count=24 | department_id=Operations, department=Operations, record_count=24 | department_id=Finance & Legal, department=Finance & Legal, record_count=24 | department_id=Marketing, department=Marketing, record_count=24.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-projects-by-department",
+      "passed": true,
+      "question": "How many projects are there by department?",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 2451.748,
+      "http_ms": 2476.3,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.781,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 2435.852,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.069,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.089,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "There are 22 projects in total: Engineering 5, Operations 4, Finance & Legal 3, Product 3, Sales 3, Marketing 2, and People & Culture 2. No rows were excluded. Join path: project_register v1.department -> department_master v1.department (many_to_one, 62dc810c-9fbd-42be-949e-1faaf420c868). Aggregation grain: project_register.row count. Values: department_id=Engineering, department=Engineering, record_count=5 | department_id=Operations, department=Operations, record_count=4 | department_id=Finance & Legal, department=Finance & Legal, record_count=3 | department_id=Product, department=Product, record_count=3 | department_id=Sales, department=Sales, record_count=3 | department_id=Marketing, department=Marketing, record_count=2 | department_id=People & Culture, department=People & Culture, record_count=2.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-pending-invoice-project",
+      "passed": true,
+      "question": "What are invoice totals by project?",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 40.993,
+      "http_ms": 66.3,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.039,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 24.772,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.063,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.088,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "A relationship candidate exists, but it is not approved. Approval is required before this query can run. Pending relationships are not used. The approved relationship does not run from this fact toward a unique dimension key. Relay will not reverse it, because that would multiply rows.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-unsafe-fan-out",
+      "passed": true,
+      "question": "Sum vendor annual_contract_value for every purchase order.",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 32.936,
+      "http_ms": 56.8,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 12.433,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 17.449,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.058,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.083,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Annual contract value is a vendor-level amount. Summing it once per purchase order would repeat the vendor amount. Relay will not apply DISTINCT to that amount.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-mixed-currency",
+      "passed": true,
+      "question": "Add USD and QAR purchase order totals into one number.",
+      "status_code": 200,
+      "status": "unsupported",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 188.28,
+      "http_ms": 211.8,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 167.978,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 17.21,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.058,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.083,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "unsupported"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Amounts in different currencies are not added together. Ask for each currency separately, or name one reporting currency using the existing conversion rules.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "mismatches": [],
+      "scope": "cross_dataset"
+    },
+    {
+      "id": "cross-follow-up-top-three",
+      "passed": true,
+      "question": "Show the top three.",
+      "status_code": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "follow_up",
+      "graph_ms": 247.308,
+      "http_ms": 271.6,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.062,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "follow_up"
+        },
+        {
+          "node": "route",
+          "duration_ms": 0.032,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 244.343,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.067,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.085,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "answered"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Workplace One Facilities Ltd USD had the highest value at 160404.04. Source: purchase_orders version 1; vendor_master version 1. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "expected": [
+        "160404.04",
+        "140762.09",
+        "138305.73"
+      ],
+      "actual": [
+        "160404.04",
+        "140762.09",
+        "138305.73"
+      ]
+    },
+    {
+      "id": "hybrid-both-succeed",
+      "passed": false,
+      "question": "According to the company overview document, what planning headcount baseline is stated, and how many employees are in the employee directory?",
+      "status_code": 200,
+      "status": "partial",
+      "route": "hybrid",
+      "branch": "hybrid",
+      "nodes": [
+        "load_context",
+        "route",
+        "hybrid",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 8606.957,
+      "http_ms": 8630.9,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 2062.158,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "hybrid"
+        },
+        {
+          "node": "hybrid",
+          "duration_ms": 3019.696,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "hybrid"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.219,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 3519.467,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "partial"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 2.066,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "The 2026 planning baseline stated is 960 people. The number of employees in the employee directory is not established in the available structured results.",
+      "citations": [
+        {
+          "filename": "company_overview.md",
+          "excerpt": "Company profile\n\nNorthstar Systems Group (NSG) is a fictional B2B software and managed-services group founded in 2022 and headquartered in London, United Kingdom. At the 2026 planning baseline it employs 960 people across London, Doha, Sing",
+          "chunk_id": "2d6b0a6e-65a3-47a4-93f6-6573f4e4ff4f"
+        }
+      ],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "hybrid-insufficient-cash",
+      "passed": true,
+      "question": "Does the financial policy document state the closing cash balance at 31 December 2026, and what is that balance in the quarterly figures?",
+      "status_code": 200,
+      "status": "partial",
+      "route": "hybrid",
+      "branch": "hybrid",
+      "nodes": [
+        "load_context",
+        "route",
+        "hybrid",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 12539.163,
+      "http_ms": 12565.2,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 3430.61,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "hybrid"
+        },
+        {
+          "node": "hybrid",
+          "duration_ms": 4319.378,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "hybrid"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 2.142,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 4781.787,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "partial"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 1.773,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Document evidence: [1] quarterly_financial_reporting_notes.md (Quarterly Financial Reporting Notes): Quarterly Financial Reporting Notes | Document control | Value | | Document ID | FIN-REP-002 | | Version | 1.0 | | Creation date | 2026-12-13 | | Owner | Financial Controller | | Classification | Internal \u2014 synthetic test data | [2] annual_financial_reports_FY2024-FY2026.md (Annual Financial Reports FY2024\u2013FY2026): Annual Financial Reports FY2024\u2013FY2026 | Document control | Value | | Document ID | FIN-REP-001 | | Version | 1.0 | | Creation date | 2026-12-13 | | Owner | CFO / Controller | | Classification | Internal \u2014 synthetic test data | [3] financial_management_policy.md (Reporting and close): Reporting and close Weekly cash and commitment exceptions; monthly management P&L, cost-centre pack, aged payables, cash and CapEx by working day 7; quarterly forecast/QBR by working day 12 after quarter end; annual audited statements. Clos [4] financial_management_policy.md (Financial Management Policy): Financial Management Policy | Document control | Value | | Document ID | FIN-POL-001 | | Version | 1.0 | | Creation date | 2026-12-13 | | Owner | Chief Financial Officer | | Classification ",
+      "citations": [
+        {
+          "filename": "quarterly_financial_reporting_notes.md",
+          "excerpt": "Quarterly Financial Reporting Notes\n\n| Document control | Value |\n|---|---|\n| Document ID | FIN-REP-002 |\n| Version | 1.0 |\n| Creation date | 2026-12-13 |\n| Owner | Financial Controller |\n| Classification | Internal \u2014 synthetic test data |",
+          "chunk_id": "1dd0f50d-d8b2-4f1a-b811-3f4a74dea51d"
+        },
+        {
+          "filename": "annual_financial_reports_FY2024-FY2026.md",
+          "excerpt": "Annual Financial Reports FY2024\u2013FY2026\n\n| Document control | Value |\n|---|---|\n| Document ID | FIN-REP-001 |\n| Version | 1.0 |\n| Creation date | 2026-12-13 |\n| Owner | CFO / Controller |\n| Classification | Internal \u2014 synthetic test data |",
+          "chunk_id": "0d9821e3-9b19-47f6-86db-890f75be4c35"
+        },
+        {
+          "filename": "financial_management_policy.md",
+          "excerpt": "Reporting and close\n\nWeekly cash and commitment exceptions; monthly management P&L, cost-centre pack, aged payables, cash and CapEx by working day 7; quarterly forecast/QBR by working day 12 after quarter end; annual audited statements. Clo",
+          "chunk_id": "e9161320-42be-4c39-b1ef-d26e415e3e8e"
+        },
+        {
+          "filename": "financial_management_policy.md",
+          "excerpt": "Financial Management Policy\n\n| Document control | Value |\n|---|---|\n| Document ID | FIN-POL-001 |\n| Version | 1.0 |\n| Creation date | 2026-12-13 |\n| Owner | Chief Financial Officer |\n| Classification | Internal \u2014 synthetic test data |",
+          "chunk_id": "0732734f-ec14-406d-8c14-f8948e2ded9d"
+        },
+        {
+          "filename": "financial_management_policy.md",
+          "excerpt": "Annual budget process\n\nFinance issues assumptions in September; departments submit plans by 15 October; Finance challenges by 15 November; CEO/CFO submit consolidated plan to the Board in December. Monthly forecasts are refreshed; formal re",
+          "chunk_id": "01a4394b-621a-4784-a215-a46925faff86"
+        }
+      ],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "isolation-body-workspace-rejected",
+      "passed": true,
+      "status_code": 422,
+      "detail": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"workspace_id\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"ec5c14f8-f0fb-4f87-9603-42043c187c20\"}]}"
+    },
+    {
+      "id": "isolation-header-required",
+      "passed": true,
+      "status_code": 401
+    },
+    {
+      "id": "isolation-unknown-workspace",
+      "passed": true,
+      "status_code": 404
+    },
+    {
+      "id": "isolation-foreign-ids-dropped",
+      "passed": true,
+      "question": "What is the records retention period?",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "clarification",
+      "branch": "clarify",
+      "nodes": [
+        "load_context",
+        "route",
+        "clarify",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 2618.017,
+      "http_ms": 2645.3,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.049,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 2615.201,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarify"
+        },
+        {
+          "node": "clarify",
+          "duration_ms": 0.013,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.021,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.04,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "Which type of records retention period do you mean?",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "isolation-context-not-replayed",
+      "passed": true,
+      "question": "Show the top three.",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "follow_up",
+      "graph_ms": 6.014,
+      "http_ms": 18.9,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.033,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "follow_up"
+        },
+        {
+          "node": "route",
+          "duration_ms": 0.03,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 3.251,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.057,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.124,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "No grouped results were returned, so the highest value cannot be identified. Query scope: cross_dataset. The relationship used for the previous answer is no longer approved for the current dataset versions. Revalidate it before continuing. The metric and currency were not changed. missing evidence: Structured querying needs a missing constraint before records can be compared. Structured querying needs a missing constraint before records can be compared.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null
+    },
+    {
+      "id": "isolation-stale-relationship",
+      "passed": true,
+      "question": "What is the total purchase order value by vendor?",
+      "status_code": 200,
+      "status": "clarification_needed",
+      "route": "structured_data",
+      "branch": "cross_dataset",
+      "nodes": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ],
+      "retry_count": 0,
+      "validation_status": "passed",
+      "continuity": "fresh",
+      "graph_ms": 38.337,
+      "http_ms": 63.5,
+      "records": [
+        {
+          "node": "load_context",
+          "duration_ms": 0.004,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "fresh"
+        },
+        {
+          "node": "route",
+          "duration_ms": 13.844,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "cross_dataset"
+        },
+        {
+          "node": "cross_dataset",
+          "duration_ms": 21.475,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "structured_data"
+        },
+        {
+          "node": "validate_evidence",
+          "duration_ms": 0.06,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "ready"
+        },
+        {
+          "node": "synthesize",
+          "duration_ms": 0.083,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "clarification_needed"
+        },
+        {
+          "node": "validate_answer",
+          "duration_ms": 0.005,
+          "status": "ok",
+          "retries": 0,
+          "outcome": "passed"
+        }
+      ],
+      "answer": "The relationship is stale because a dataset version changed. Revalidate it and approve it again before a query can use it. The approved key is po_number, not a different column with a similar name.",
+      "citations": [],
+      "document_error": null,
+      "structured_error": null,
+      "relationship_id": "0502a397-906d-4ae6-bf0a-e3e2a3aa16e9"
+    },
+    {
+      "id": "failure-document-timeout-bounded",
+      "passed": true,
+      "document_calls": 2,
+      "structured_calls": 0,
+      "retry_count": 1,
+      "status": "provider_error",
+      "duration_ms": 34.4,
+      "answer": "Document retrieval did not succeed, so this question was not answered from documents. No passages were retrieved. Retry when the workspace service is available."
+    },
+    {
+      "id": "failure-hybrid-document-route",
+      "passed": true,
+      "document_calls": 2,
+      "structured_calls": 1,
+      "status": "partial",
+      "answer": "Document retrieval failed: This knowledge source could not be queried. This is a partial result because one knowledge source did not complete. Employee count: total: 170. Calculation: count of matching records. Source: employee directory version 1. Structured sources: employee_directory version 1 (dataset 4ec76882-7228-43c6-98bc-74922fcdb82a, version id 632334f6-982f-44d3-bfae-2e268354ecf6). Structured aggregations from 170 matching record(s): COUNT(*) = 170. missing evidence: Document retrieval"
+    },
+    {
+      "id": "failure-hybrid-structured-route",
+      "passed": true,
+      "document_calls": 1,
+      "structured_calls": 2,
+      "status": "partial",
+      "duration_ms": 94.828,
+      "answer": "Structured querying failed: This knowledge source could not be queried. This is a partial result because one knowledge source did not complete. Document evidence: [1] ops-sop-002_vendor_evaluation.md (10. Recordkeeping): 10. Recordkeeping Retain request, approvals, quotes, contract/PO, receipt, invoice, payment and exception evidence for seven years. [2] ops-sop-012_quarterly_business_review.md (10. Recordkeeping): 10. Recordkeeping Retain request, approvals, quotes, contract/PO, receipt, invoic"
+    }
+  ],
+  "passed": 29,
+  "failed": 4,
+  "case_count": 33
+}

@@ -1,0 +1,482 @@
+{
+  "clarification_entity": [
+    {
+      "turn": 1,
+      "question": "What does our leave policy say?",
+      "http_status": 200,
+      "status": "partial",
+      "route": "documents",
+      "continuity": "fresh",
+      "interpreted_intent": "What the company's leave policy says",
+      "answer": "The leave policy sets out global baselines, eligibility and approval rules, with local statutory requirements handled separately where stated.\n\n**Entitlement and approval**\n- Annual leave is 25 working days per full year, pro-rated, for employees, requested in the HR portal, approved by the manager, and by the department head for more than 10 consecutive working days.\n- Sick leave is up to 10 company-paid working days per year, subject to the local statutory scheme, with prompt notification to the manager, a medical certificate that may be requested for absence over 2 consecutive working days or where local law permits, recording by the manager, and validation by People Ops.\n- Maternity leave is 16 weeks paid as the company baseline for an eligible birth parent, with reasonable medical or expected-date evidence and approval by People Ops.\n- Paternity / partner leave is 3 weeks paid for an eligible parent/partner, with birth or placement evidence and approval by People Ops.\n**Carry-forward and expiry**\n- Up to 5 unused annual leave days may be carried into the next calendar year with manager approval.\n- Carried-forward days must be used by 31 March, otherwise they expire unless local law or a documented exception requires otherwise.\n- Statutory leave that cannot legally be forfeited is handled under the country addendum.\n- Leave encashment is not a standard employee election and is considered only on separation where contract or local law requires or permits it.\n**Parental and family leave**\n- People Ops should be notified as early as reasonably practicable, ideally 30 days before planned leave.\n- The global baseline is not a substitute for statutory maternity, paternity, adoption or parental entitlements, and People Ops issues a location-specific schedule after checking local law and employment terms.\n- Flexible return arrangements may be discussed but are not automatic.\n**Probation, cancellation and public holidays**\n- Leave accrues during probation, approval depends on operational coverage, and statutory leave cannot be denied where protected by law.\n- Managers may request rescheduling only for a documented operational reason.\n- Cancellation after approval should be exceptional and discussed with the employee, and the company reimburses non-refundable personal costs only if required by local law or separately approved.\n- Public holidays are based on the employing location, not the employee's temporary travel location.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 4,
+      "citation_files": [
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md"
+      ],
+      "empty_citation_excerpts": 0,
+      "limitations": [
+        "The available excerpts do not establish the full leave policy beyond the entitlement matrix rows, carry-forward and expiry, parental and family leave, and probation, cancellation and public holiday provisions stated above."
+      ],
+      "missing_evidence": [],
+      "warnings": [],
+      "applied_filters": [],
+      "aggregations": [],
+      "matched_record_count": 0,
+      "structured_status": null,
+      "structured_datasets": [],
+      "rows_preview": [],
+      "original_question": "What does our leave policy say?",
+      "pending_clarification": null,
+      "subject_label": "What does our leave policy say?",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 2,
+      "question": "What are the eligibility requirements for taking time off?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "documents",
+      "continuity": "follow_up",
+      "interpreted_intent": "What the company's leave policy says, specifically the eligibility requirements for taking time off",
+      "answer": "Eligibility depends on the type of leave, and the evidence and approval requirements differ by leave type.\n\n- **Annual leave:** Employees are eligible, with a global company baseline of 25 working days per full year, pro-rated, and a request must be made in the HR portal.\n- **Sick leave:** Up to 10 company-paid working days per year are available, subject to the local statutory scheme, and the employee must notify the manager promptly.\nA medical certificate may be requested for absence over 2 consecutive working days or where local law permits.\n- **Maternity leave:** An eligible birth parent is eligible, with reasonable medical or expected-date evidence required.\n- **Paternity / partner leave:** An eligible parent or partner is eligible, with birth or placement evidence required.\n- **Leave during probation:** Leave accrues during probation.\nApproval depends on operational coverage, but statutory leave cannot be denied where protected by law.\n- **Parental and family leave process:** People Ops should be notified as early as reasonably practicable, ideally 30 days before planned leave.\nThe expected date or placement and employing country should be provided, and HR validates the contract and local law.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 4,
+      "citation_files": [
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md",
+        "sop-008_requesting_parental_leave.md"
+      ],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [],
+      "applied_filters": [],
+      "aggregations": [],
+      "matched_record_count": 0,
+      "structured_status": null,
+      "structured_datasets": [],
+      "rows_preview": [],
+      "original_question": "What does our leave policy say?",
+      "pending_clarification": null,
+      "subject_label": "What are the eligibility requirements for taking time off?",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 3,
+      "question": "Who approves more than 10 consecutive working days of annual leave?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "documents",
+      "continuity": "follow_up",
+      "interpreted_intent": "Who approves more than 10 consecutive working days of annual leave under the company's leave policy, following up on leave policy eligibility requirements",
+      "answer": "The department head approves more than 10 consecutive working days of annual leave.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 2,
+      "citation_files": [
+        "leave_and_time_off_policy.md",
+        "leave_and_time_off_policy.md"
+      ],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [],
+      "applied_filters": [],
+      "aggregations": [],
+      "matched_record_count": 0,
+      "structured_status": null,
+      "structured_datasets": [],
+      "rows_preview": [],
+      "original_question": "What does our leave policy say?",
+      "pending_clarification": null,
+      "subject_label": "Who approves more than 10 consecutive working days of annual leave?",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "documents",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 4,
+      "question": "Who is the department head?",
+      "http_status": 200,
+      "status": "clarification_needed",
+      "route": "hybrid",
+      "continuity": "fresh",
+      "interpreted_intent": "Organisational entity",
+      "answer": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+      "clarification_question": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+      "clarification_options": [
+        "Engineering",
+        "Product",
+        "Sales",
+        "Marketing",
+        "People & Culture",
+        "Finance & Legal",
+        "Operations"
+      ],
+      "citation_count": 2,
+      "citation_files": [
+        "employee_handbook.md",
+        "company_overview.md"
+      ],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [
+        "Excluded failed dataset(s) from querying: employees, nexora_operations."
+      ],
+      "applied_filters": [],
+      "aggregations": [],
+      "matched_record_count": 7,
+      "structured_status": "answered",
+      "structured_datasets": [
+        "department_master"
+      ],
+      "rows_preview": [
+        {
+          "department": "Engineering",
+          "department_head": "Maya Chen"
+        },
+        {
+          "department": "Product",
+          "department_head": "Daniel Okafor"
+        },
+        {
+          "department": "Sales",
+          "department_head": "Sofia Martinez"
+        },
+        {
+          "department": "Marketing",
+          "department_head": "Ethan Brooks"
+        }
+      ],
+      "original_question": "Who is the department head?",
+      "pending_clarification": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+      "subject_label": "department head",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "hybrid",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 5,
+      "question": "People & Culture",
+      "http_status": 200,
+      "status": "answered",
+      "route": "hybrid",
+      "continuity": "clarification",
+      "interpreted_intent": "Organisational entity",
+      "answer": "Priya Nair is the department head for People & Culture.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 2,
+      "citation_files": [
+        "employee_handbook.md",
+        "company_overview.md"
+      ],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [
+        "Excluded failed dataset(s) from querying: employees, nexora_operations."
+      ],
+      "applied_filters": [
+        "department_master.department = People & Culture"
+      ],
+      "aggregations": [],
+      "matched_record_count": 1,
+      "structured_status": "answered",
+      "structured_datasets": [
+        "department_master"
+      ],
+      "rows_preview": [
+        {
+          "department": "People & Culture",
+          "department_head": "Priya Nair"
+        }
+      ],
+      "original_question": "Who is the department head?",
+      "pending_clarification": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "hybrid",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 6,
+      "question": "What is the office wifi password?",
+      "http_status": 200,
+      "status": "unsupported",
+      "route": "unsupported",
+      "continuity": "fresh",
+      "interpreted_intent": "What is the office wifi password?",
+      "answer": "No document or dataset in the catalogs appears to cover office wifi credentials or IT network access. The catalogs contain HR policies and SOPs, finance and procurement documents, contracts, and structured datasets for employees, vendors, invoices, expenses, budgets, and projects, none of which indicate wifi password information.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 0,
+      "citation_files": [],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [],
+      "applied_filters": [],
+      "aggregations": [],
+      "matched_record_count": 0,
+      "structured_status": null,
+      "structured_datasets": [],
+      "rows_preview": [],
+      "original_question": "What is the office wifi password?",
+      "pending_clarification": null,
+      "subject_label": "What is the office wifi password?",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "clarify",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    }
+  ],
+  "hr_lead": [
+    {
+      "turn": 1,
+      "question": "Who is our HR lead?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "hybrid",
+      "continuity": "fresh",
+      "interpreted_intent": "Organisational entity",
+      "answer": "Priya Nair is the department head for People & Culture.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 0,
+      "citation_files": [],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [
+        "Excluded failed dataset(s) from querying: employees, nexora_operations."
+      ],
+      "applied_filters": [
+        "department_master.department = People & Culture"
+      ],
+      "aggregations": [],
+      "matched_record_count": 1,
+      "structured_status": "answered",
+      "structured_datasets": [
+        "department_master"
+      ],
+      "rows_preview": [
+        {
+          "department": "People & Culture",
+          "department_head": "Priya Nair"
+        }
+      ],
+      "original_question": "Who is our HR lead?",
+      "pending_clarification": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "hybrid",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    }
+  ],
+  "purchase_orders": [
+    {
+      "turn": 1,
+      "question": "Show purchase orders by vendor.",
+      "http_status": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "continuity": "fresh",
+      "interpreted_intent": "Purchase order totals",
+      "answer": "Purchase orders by vendor total 120 matched records across 35 vendors in USD, led by Workplace One Facilities Ltd (V015) at 160404.04, Kiteworks Logistics Pte Ltd (V013) at 140762.09, and Cedar & Finch Legal LLP (V010) at 138305.73. Other leading vendors include MetroFiber Networks WLL at 119871.71 USD and Studio Arc Workplace Design at 118411.34 USD, with no rows excluded.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 0,
+      "citation_files": [],
+      "empty_citation_excerpts": 0,
+      "limitations": [],
+      "missing_evidence": [],
+      "warnings": [
+        "vendor_id to vendor_id (vendor) is many-to-one with confidence 0.9000 and referential coverage 100.00%. Key overlap and types support a reviewable candidate. Discovery does not approve this relationship for execution.",
+        "Excluded failed dataset(s) from querying: employees, nexora_operations."
+      ],
+      "applied_filters": [],
+      "aggregations": [
+        {
+          "alias": "total_amount",
+          "label": "SUM(total_amount)",
+          "function": "sum",
+          "table_id": "3ce1de3f-64f8-4750-a294-193b6b454e87",
+          "table_name": "purchase_orders",
+          "column_id": "d341fabb-9575-417c-8b09-097b2fbd6422",
+          "column_name": "total_amount",
+          "value": null,
+          "currency": "USD",
+          "excluded_count": 0
+        }
+      ],
+      "matched_record_count": 120,
+      "structured_status": "answered",
+      "structured_datasets": [
+        "purchase_orders",
+        "vendor_master"
+      ],
+      "rows_preview": [
+        {
+          "vendor_id": "V015",
+          "vendor": "Workplace One Facilities Ltd",
+          "currency_code": "USD",
+          "total_amount": 160404.04
+        },
+        {
+          "vendor_id": "V013",
+          "vendor": "Kiteworks Logistics Pte Ltd",
+          "currency_code": "USD",
+          "total_amount": 140762.09
+        },
+        {
+          "vendor_id": "V010",
+          "vendor": "Cedar & Finch Legal LLP",
+          "currency_code": "USD",
+          "total_amount": 138305.73
+        },
+        {
+          "vendor_id": "V027",
+          "vendor": "MetroFiber Networks WLL",
+          "currency_code": "USD",
+          "total_amount": 119871.71
+        }
+      ],
+      "original_question": "Show purchase orders by vendor.",
+      "pending_clarification": null,
+      "subject_label": "Show purchase orders by vendor.",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    },
+    {
+      "turn": 2,
+      "question": "Only for 2025.",
+      "http_status": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "continuity": "follow_up",
+      "interpreted_intent": "Continue the previous cross-dataset query.",
+      "answer": "No purchase orders were found for 2025. The vendor grouping and date filter were applied successfully.",
+      "clarification_question": null,
+      "clarification_options": [],
+      "citation_count": 0,
+      "citation_files": [],
+      "empty_citation_excerpts": 0,
+      "limitations": [
+        "Structured querying returned no matching records for the requested filters."
+      ],
+      "missing_evidence": [
+        "Structured querying returned no matching records for the requested filters."
+      ],
+      "warnings": [
+        "vendor_id to vendor_id (vendor) is many-to-one with confidence 0.9000 and referential coverage 100.00%. Key overlap and types support a reviewable candidate. Discovery does not approve this relationship for execution.",
+        "Excluded failed dataset(s) from querying: employees, nexora_operations."
+      ],
+      "applied_filters": [
+        "purchase_orders.po_date between 2025-01-01 and 2025-12-31 (inclusive)"
+      ],
+      "aggregations": [
+        {
+          "alias": "total_amount",
+          "label": "SUM(total_amount)",
+          "function": "sum",
+          "table_id": "3ce1de3f-64f8-4750-a294-193b6b454e87",
+          "table_name": "purchase_orders",
+          "column_id": "d341fabb-9575-417c-8b09-097b2fbd6422",
+          "column_name": "total_amount",
+          "value": null,
+          "currency": null,
+          "excluded_count": 0
+        }
+      ],
+      "matched_record_count": 0,
+      "structured_status": "answered",
+      "structured_datasets": [
+        "purchase_orders",
+        "vendor_master"
+      ],
+      "rows_preview": [],
+      "original_question": "Show purchase orders by vendor.",
+      "pending_clarification": null,
+      "subject_label": "Only for 2025.",
+      "subject_kind": "topic",
+      "scope_kind": null,
+      "steps": [
+        "load_context",
+        "route",
+        "cross_dataset",
+        "validate_evidence",
+        "synthesize",
+        "validate_answer"
+      ]
+    }
+  ]
+}

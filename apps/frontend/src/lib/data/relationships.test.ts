@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseRelationshipList, queryUseLabel, type GovernedRelationship } from "./relationships";
+import {
+  canApproveRelationship,
+  cardinalityPlainLabel,
+  matchesAudienceFilter,
+  parseRelationshipList,
+  queryUseLabel,
+  relationshipConnectionSummary,
+  relationshipLimitation,
+  relationshipStatusLabel,
+  type GovernedRelationship,
+} from "./relationships";
 
 describe("relationship catalog parsing", () => {
   it("reads evidence without treating a candidate as approved", () => {
@@ -62,5 +72,57 @@ describe("relationship catalog parsing", () => {
       queryUseLabel({ ...pending, safe_for_execution: true, block_reason: null, approval_status: "approved" }),
       /Available to cross-dataset/,
     );
+  });
+});
+
+describe("relationship plain-language helpers", () => {
+  const base: GovernedRelationship = {
+    id: "1",
+    source_dataset_id: "",
+    source_table_id: "",
+    source_column_id: "",
+    target_dataset_id: "",
+    target_table_id: "",
+    target_column_id: "",
+    relationship_type: "business_key",
+    cardinality: "many_to_one",
+    discovery_method: "semantic_role",
+    confidence: "0.9",
+    validation_status: "high_confidence_candidate",
+    approval_status: "pending",
+    fan_out_risk: "controlled",
+    safe_for_execution: false,
+    explanation: null,
+    evidence: {
+      source_dataset: "Purchase orders",
+      target_dataset: "Invoices",
+      source_column: "po_number",
+      target_column: "po_number",
+    },
+    block_reason: "Approval is required. A discovered relationship is not executable.",
+    decision_actor: null,
+    decision_at: null,
+  };
+
+  it("explains connections without requiring database vocabulary", () => {
+    assert.match(relationshipConnectionSummary(base), /Purchase orders connects to Invoices through po_number/);
+    assert.equal(cardinalityPlainLabel("many_to_one"), "Many records can connect to one record");
+    assert.equal(relationshipStatusLabel(base), "Candidate — not approved");
+    assert.match(relationshipLimitation(base) ?? "", /Approval is required/);
+  });
+
+  it("separates usable relationships from candidates in audience filters", () => {
+    assert.equal(matchesAudienceFilter(base, "usable"), false);
+    assert.equal(matchesAudienceFilter(base, "needs_attention"), true);
+    assert.equal(
+      matchesAudienceFilter({ ...base, safe_for_execution: true, approval_status: "approved", block_reason: null }, "usable"),
+      true,
+    );
+  });
+
+  it("preserves approve gating for stale and unsafe rows", () => {
+    assert.equal(canApproveRelationship(base), true);
+    assert.equal(canApproveRelationship({ ...base, validation_status: "stale" }), false);
+    assert.equal(canApproveRelationship({ ...base, fan_out_risk: "unsafe" }), false);
   });
 });

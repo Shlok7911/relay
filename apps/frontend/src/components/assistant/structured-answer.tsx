@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ComparisonNotice } from "@/components/assistant/comparison-notice";
 import { ExpenditureWinnerCards, expenditureWinnerGroups } from "@/components/assistant/expenditure-winners";
 import {
-  formatCellValue,
+  displayedCellValue,
   formatMetricValue,
   visibleResultColumns,
   type ConversionProvenance,
@@ -18,7 +18,7 @@ export function StructuredAnswer({
 }) {
   if (result.status === "clarification_needed") {
     return (
-      <section role="status" className="max-w-3xl rounded-xl border border-info-border bg-info-background px-4 py-4">
+      <section role="status" className="w-full max-w-full rounded-2xl border border-info-border bg-info-background px-4 py-4">
         <h2 className="text-h4 text-foreground">Clarification needed</h2>
         <p className="mt-2 whitespace-pre-wrap text-body text-foreground">
           {result.clarification_question ?? result.answer}
@@ -46,7 +46,7 @@ export function StructuredAnswer({
   if (result.status === "no_data" || result.status === "unsupported") {
     const unavailable = result.dataset_statuses.filter((item) => item.availability !== "queryable");
     return (
-      <section role="status" className="max-w-3xl rounded-xl border border-info-border bg-info-background px-4 py-4">
+      <section role="status" className="w-full max-w-full rounded-2xl border border-info-border bg-info-background px-4 py-4">
         <h2 className="text-h4 text-foreground">
           {result.status === "no_data" ? "No queryable datasets" : "Unable to answer from current datasets"}
         </h2>
@@ -84,7 +84,7 @@ export function StructuredAnswer({
   const showTable = winnerGroups === null && columns.length > 0 && result.rows.length > 0;
 
   return (
-    <article className="max-w-3xl rounded-xl border border-card-border bg-card px-4 py-4 shadow-sm">
+    <article className="w-full max-w-full">
       <p className="mb-2 text-caption text-muted-foreground">
         Structured query · {result.matched_record_count.toLocaleString("en-US")}{" "}
         {result.matched_record_count === 1 ? "matching record" : "matching records"}
@@ -136,7 +136,7 @@ export function StructuredAnswer({
                 <tr key={rowIndex} className="border-b border-border last:border-b-0">
                   {columns.map((column) => (
                     <td key={column.key} className="whitespace-nowrap px-3 py-2 text-foreground">
-                      {formatCellValue(row[column.key], column.data_type)}
+                      {displayedCellValue(column.key, row[column.key], column.data_type, result.applied_filters)}
                     </td>
                   ))}
                 </tr>

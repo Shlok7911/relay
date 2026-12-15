@@ -66,7 +66,10 @@ _CASES: tuple[BenchmarkCase, ...] = (
         "A",
         "How many employees are in the company?",
         Check("answer", "employee_count", "employees"),
-        explanation="Headcount is a count of employee records, not a hire-date trend.",
+        explanation=(
+            "Headcount is a count of employee_reference records, not a hire-date trend. "
+            "The numerical benchmark configures employee_reference as the authoritative source for the run."
+        ),
     ),
     BenchmarkCase(
         "BQ-A-004",
@@ -101,7 +104,10 @@ _CASES: tuple[BenchmarkCase, ...] = (
         "A",
         "How many employees are in the Engineering department?",
         Check("answer", "employee_count", "employees", filter_kind="department", filter_value="Engineering"),
-        explanation="This is a headcount filter, not a hiring trend.",
+        explanation=(
+            "This is a headcount filter, not a hiring trend. "
+            "The numerical benchmark configures employee_reference as the authoritative source for the run."
+        ),
     ),
     BenchmarkCase(
         "BQ-A-009",
@@ -207,7 +213,10 @@ _CASES: tuple[BenchmarkCase, ...] = (
         "C",
         "Show employee counts by department.",
         Check("answer", "employee_count", "employees", group=("department",)),
-        explanation="Headcount grouped by department. This does not require a hire date.",
+        explanation=(
+            "Headcount grouped by department. This does not require a hire date. "
+            "The numerical benchmark configures employee_reference as the authoritative source for the run."
+        ),
     ),
     BenchmarkCase(
         "BQ-C-007",

@@ -1,34 +1,130 @@
-import type { OverviewResult, OverviewSnapshot, OverviewWorkspace } from "@/lib/overview/types";
+import { readRelayFailure } from "@/lib/api/errors";
 import { readRelayConfig } from "@/lib/api/relay";
+import {
+  parseStructuredQueryResponse,
+  type StructuredQueryResult,
+} from "@/lib/assistant/structured";
+import {
+  parseDatasetList,
+  parseHeadcountSource,
+  parseReportingCurrency,
+} from "@/lib/data/parse";
+import { parseRelationshipList } from "@/lib/data/relationships";
+import { parseDocumentList } from "@/lib/knowledge/parse";
+import {
+  buildOverviewSnapshot,
+  EMPLOYEE_COUNT_QUESTION,
+  EXPENDITURE_BY_QUARTER_QUESTION,
+} from "@/lib/overview/build-snapshot";
+import type { OverviewResult, OverviewWorkspace } from "@/lib/overview/types";
 import { ACTIVE_WORKSPACE_NAME } from "@/lib/workspace";
 
 /**
- * The live API can load one workspace by id. It cannot list import jobs,
- * sum committed records, or describe connected sources. Per-job issue,
- * preview, and commit routes need a job id this page cannot discover.
- * Sections that depend on those aggregates stay empty.
+ * Overview composes existing workspace, dataset, document, governance, and
+ * structured-query APIs. Partial section failures stay on the page as
+ * unavailable states instead of failing the whole dashboard.
  */
 export async function loadOverview(): Promise<OverviewResult> {
   const config = await readRelayConfig();
   if (!config.ok) {
     if (config.code === "workspace_not_configured" || config.code === "workspace_disabled") {
-      return { ok: true, data: unavailableSnapshot(shellWorkspace()) };
+      return {
+        ok: true,
+        data: buildOverviewSnapshot({
+          workspace: shellWorkspace(),
+          datasets: null,
+          documents: null,
+          headcount: null,
+          reportingCurrency: null,
+          relationshipCount: null,
+          expenditureQuery: null,
+          employeeQuery: null,
+          datasetsError: config.message,
+          documentsError: config.message,
+        }),
+      };
     }
     return { ok: false, message: config.message };
   }
 
+  const workspaceResult = await fetchWorkspace(config.base, config.workspaceId);
+  if (!workspaceResult.ok) {
+    return { ok: false, message: workspaceResult.message };
+  }
+
+  const [datasetsResult, documentsResult, headcountResult, currencyResult, relationshipsResult] =
+    await Promise.all([
+      fetchJson(config.base, config.workspaceId, "datasets"),
+      fetchJson(config.base, config.workspaceId, "documents"),
+      fetchJson(config.base, config.workspaceId, "datasets/headcount-source"),
+      fetchJson(config.base, config.workspaceId, "datasets/reporting-currency"),
+      fetchJson(config.base, config.workspaceId, "relationships"),
+    ]);
+
+  const datasets = datasetsResult.ok ? parseDatasetList(datasetsResult.body) : null;
+  const documents = documentsResult.ok ? parseDocumentList(documentsResult.body) : null;
+  const headcount = headcountResult.ok ? parseHeadcountSource(headcountResult.body) : null;
+  const reportingCurrency = currencyResult.ok
+    ? parseReportingCurrency(currencyResult.body)
+    : null;
+  const relationships = relationshipsResult.ok
+    ? parseRelationshipList(relationshipsResult.body)
+    : null;
+
+  const runEmployeeQuery = headcount?.status === "configured";
+  const [expenditureQuery, employeeQuery] = await Promise.all([
+    runStructuredQuery(config.base, config.workspaceId, EXPENDITURE_BY_QUARTER_QUESTION),
+    runEmployeeQuery
+      ? runStructuredQuery(config.base, config.workspaceId, EMPLOYEE_COUNT_QUESTION)
+      : Promise.resolve(null),
+  ]);
+
+  return {
+    ok: true,
+    data: buildOverviewSnapshot({
+      workspace: workspaceResult.workspace,
+      datasets,
+      documents,
+      headcount,
+      reportingCurrency,
+      relationshipCount: relationships ? relationships.length : null,
+      expenditureQuery,
+      employeeQuery,
+      datasetsError: datasetsResult.ok
+        ? datasets
+          ? null
+          : "The dataset list could not be read."
+        : datasetsResult.error,
+      documentsError: documentsResult.ok
+        ? documents
+          ? null
+          : "The document list could not be read."
+        : documentsResult.error,
+    }),
+  };
+}
+
+function shellWorkspace(): OverviewWorkspace {
+  return { name: ACTIVE_WORKSPACE_NAME, id: null, slug: null };
+}
+
+async function fetchWorkspace(
+  base: string,
+  workspaceId: string,
+): Promise<{ ok: true; workspace: OverviewWorkspace } | { ok: false; message: string }> {
   let response: Response;
   try {
-    response = await fetch(`${config.base}/api/v1/workspaces/${encodeURIComponent(config.workspaceId)}`, {
+    response = await fetch(`${base}/api/v1/workspaces/${encodeURIComponent(workspaceId)}`, {
       headers: {
         Accept: "application/json",
-        "X-Workspace-Id": config.workspaceId,
+        "X-Workspace-Id": workspaceId,
       },
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
   } catch (error) {
-    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    const timedOut =
+      error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     return {
       ok: false,
       message: timedOut
@@ -53,55 +149,66 @@ export async function loadOverview(): Promise<OverviewResult> {
 
   return {
     ok: true,
-    data: unavailableSnapshot({
-      name: body.name,
-      id: body.id,
-      slug: body.slug,
-    }),
+    workspace: { name: body.name, id: body.id, slug: body.slug },
   };
 }
 
-function shellWorkspace(): OverviewWorkspace {
-  return { name: ACTIVE_WORKSPACE_NAME, id: null, slug: null };
+async function fetchJson(
+  base: string,
+  workspaceId: string,
+  path: string,
+): Promise<{ ok: true; body: unknown } | { ok: false; error: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/v1/${path}`, {
+      headers: {
+        Accept: "application/json",
+        "X-Workspace-Id": workspaceId,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+  } catch {
+    return { ok: false, error: "The workspace service could not be reached." };
+  }
+  if (!response.ok) {
+    const failure = await readRelayFailure(response);
+    return { ok: false, error: failure.message };
+  }
+  try {
+    return { ok: true, body: await response.json() };
+  } catch {
+    return { ok: false, error: "The workspace response could not be read." };
+  }
 }
 
-function unavailableSnapshot(workspace: OverviewWorkspace): OverviewSnapshot {
-  return {
-    workspace,
-    records: {
-      status: "unavailable",
-      detail: "Committed record totals are not available.",
-    },
-    importJobs: {
-      status: "unavailable",
-      detail: "Import job totals are not available.",
-    },
-    quality: {
-      status: "unavailable",
-      detail: "Warning and error totals are not available.",
-    },
-    sources: {
-      status: "unavailable",
-      detail: "Connected sources are not available.",
-    },
-    distribution: {
-      status: "unavailable",
-      title: "No distribution to show",
-      description: "Record counts by canonical entity are not available for this workspace.",
-    },
-    recentImports: {
-      status: "empty",
-      title: "No imports to show",
-      description:
-        "Recent files will appear here when import jobs can be listed, with status, time, and any warnings or errors.",
-    },
-    attention: {
-      status: "empty",
-      title: "Nothing needs attention",
-      description:
-        "Failed imports, validation errors, and unresolved mappings will be listed here. None are available for this workspace.",
-    },
-  };
+async function runStructuredQuery(
+  base: string,
+  workspaceId: string,
+  question: string,
+): Promise<StructuredQueryResult | null> {
+  let response: Response;
+  try {
+    response = await fetch(`${base}/api/v1/datasets/query`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-Workspace-Id": workspaceId,
+      },
+      body: JSON.stringify({ question }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(25000),
+    });
+  } catch {
+    return null;
+  }
+  if (!response.ok) return null;
+  try {
+    return parseStructuredQueryResponse(await response.json());
+  } catch {
+    return null;
+  }
 }
 
 function isWorkspaceView(value: unknown): value is { id: string; name: string; slug: string } {

@@ -6,6 +6,7 @@ layer does not synthesize a combined answer.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +17,6 @@ from sqlalchemy.orm import Session
 
 from relay.assistant.catalog import load_routing_catalog
 from relay.assistant.errors import AssistantError
-from relay.assistant.evidence import bundle_document_evidence
 from relay.assistant.router import CapabilityRouter, decide_route
 from relay.assistant.schemas import (
     CapabilityFailure,
@@ -26,7 +26,7 @@ from relay.assistant.schemas import (
     RoutingDecision,
 )
 from relay.core.config import Settings, get_settings
-from relay.knowledge.answer import retrieve_document_evidence
+from relay.assistant.coverage import retrieve_covered_documents
 from relay.knowledge.embeddings import EmbeddingProvider
 from relay.knowledge.errors import KnowledgeError
 from relay.schemas.structured_query import StructuredQueryResponse
@@ -41,6 +41,29 @@ from relay.structured.query.intelligence import mentions_source_document, struct
 from relay.structured.query.llm import StructuredAnswerExplainer, StructuredQueryPlanner
 from relay.structured.query.plan import DateOrder
 from relay.structured.query.service import answer_structured_question
+
+_COMPANY_HEADCOUNT = re.compile(
+    r"^(?:what(?:'s| is) (?:our|the) (?:total |company )?headcount\b|"
+    r"how many (?:people|employees|staff) (?:do we (?:employ|have)|are there|does the company employ))\b",
+    re.IGNORECASE,
+)
+
+
+def _company_headcount(question: str) -> bool:
+    clause = question.split("\n", 1)[0].strip()
+    return _COMPANY_HEADCOUNT.match(clause) is not None
+
+
+_PROVIDER_ROUTE_CODES = frozenset(
+    {
+        "assistant_unavailable",
+        "assistant_unauthorized",
+        "assistant_insufficient_credits",
+        "assistant_not_configured",
+        "assistant_provider_unsupported",
+        "invalid_model_output",
+    }
+)
 
 DocumentRetrieveFn = Callable[..., DocumentEvidenceBundle]
 StructuredQueryFn = Callable[..., StructuredQueryResponse]
@@ -104,11 +127,65 @@ def select_route(
     """Choose a catalog-checked route. This does not retrieve evidence or run SQL."""
 
     cleaned = question.strip()
-    return (
-        _intelligence_routing(session, workspace_id, cleaned, memory=memory)
-        or _expenditure_routing(session, workspace_id, cleaned)
-        or decide_route(cleaned, catalog, router=router)
+    from relay.assistant.entities import (
+        attribute_of_subject,
+        is_profile_question,
+        is_role_membership_question,
+        latest_clause,
+        pronoun_reference,
+        requested_attribute,
     )
+
+    clause = latest_clause(cleaned)
+    if (
+        _policy_approval(clause)
+        or _documented_invoice_rule(clause)
+        or _policy_approval(cleaned)
+        or _documented_invoice_rule(cleaned)
+    ):
+        return RoutingDecision(
+            route="documents",
+            interpreted_intent="Documented policy rule",
+            required_capabilities=("documents",),
+            reasoning_summary=(
+                "The question asks for a documented rule, not a total stored in a dataset."
+            ),
+        )
+    if "\nFollow-up:" not in cleaned and "\nUser clarification:" not in cleaned and (
+        is_profile_question(clause)
+        or is_role_membership_question(clause)
+        or (requested_attribute(clause) is not None and pronoun_reference(clause))
+        or attribute_of_subject(clause)
+    ):
+        return RoutingDecision(
+            route="hybrid",
+            interpreted_intent="Organisational entity",
+            required_capabilities=("documents", "structured_data"),
+            reasoning_summary=(
+                "The question asks about a person, role, department, or vendor. "
+                "Documents and structured records are both queried. Contact details are included only when a record contains them."
+            ),
+        )
+    try:
+        return (
+            _intelligence_routing(session, workspace_id, cleaned, memory=memory)
+            or _expenditure_routing(session, workspace_id, cleaned)
+            or decide_route(cleaned, catalog, router=router)
+        )
+    except AssistantError as exc:
+        if exc.code not in _PROVIDER_ROUTE_CODES:
+            raise
+        return RoutingDecision(
+            route="unsupported",
+            interpreted_intent="The language model is unavailable",
+            required_capabilities=(),
+            reasoning_summary=(
+                "The language model is unavailable, so this question was not routed. "
+                "No documents were retrieved and no answer was produced from them. "
+                "Retry when the model is available."
+            ),
+            warnings=("provider_unavailable",),
+        )
 
 
 def execute_routed(
@@ -235,6 +312,35 @@ def execute_routed(
     )
 
 
+def _documented_invoice_rule(question: str) -> bool:
+    """Dispute handling is a policy rule. An invoice total stays on the structured path."""
+
+    text = question.lower()
+    if any(token in text for token in ("how many", "how much", "total", "sum of", "headcount", "count")):
+        return False
+    return any(
+        phrase in text
+        for phrase in (
+            "invoice is disputed",
+            "disputed invoice",
+            "undisputed portion",
+            "when an invoice is disputed",
+        )
+    )
+
+
+def _policy_approval(question: str) -> bool:
+    """Approval rules live in documents. A total or count stays on the structured path."""
+
+    text = question.lower()
+    if any(token in text for token in ("how many", "how much", "total", "sum of", "headcount")):
+        return False
+    return any(
+        phrase in text
+        for phrase in ("who must approve", "who should approve", "who can approve", "who has to approve")
+    )
+
+
 def _intelligence_routing(
     session: Session,
     workspace_id: UUID,
@@ -263,6 +369,16 @@ def _intelligence_routing(
     if not hasattr(session, "execute"):
         return None
     catalog = load_workspace_catalog(session, workspace_id)
+    if not follow_up and _company_headcount(question):
+        return RoutingDecision(
+            route="hybrid",
+            interpreted_intent="Company headcount",
+            required_capabilities=("documents", "structured_data"),
+            reasoning_summary=(
+                "A company-wide headcount can appear in both structured records and documents. "
+                "Both are queried, and a difference is reported instead of choosing one figure."
+            ),
+        )
     if follow_up:
         understanding = understand_question(question, catalog, memory=memory)
         if understanding.action == "defer":
@@ -313,22 +429,13 @@ def _default_document_retriever(
     document_ids: tuple[UUID, ...],
 ) -> DocumentRetrieveFn:
     def _run(session: Session, workspace_id: UUID, question: str) -> DocumentEvidenceBundle:
-        result = retrieve_document_evidence(
+        return retrieve_covered_documents(
             session,
             workspace_id,
             question,
             embedder=embedder,
             settings=settings,
             document_ids=document_ids or None,
-        )
-        return bundle_document_evidence(
-            question=result.question,
-            hits=result.hits,
-            evidence=result.evidence,
-            retrieval_ms=result.retrieval_ms,
-            retrieval_method=result.retrieval_method,
-            reranked=result.reranked,
-            threshold=result.threshold,
         )
 
     return _run
@@ -344,10 +451,12 @@ def _default_structured_query(
     memory: StructuredMemory | None,
 ) -> StructuredQueryFn:
     def _run(session: Session, workspace_id: UUID, question: str) -> StructuredQueryResponse:
+        from relay.assistant.entities import planner_question
+
         return answer_structured_question(
             session,
             workspace_id,
-            question,
+            planner_question(question),
             dataset_ids=dataset_ids or None,
             date_order=date_order,
             memory=memory,

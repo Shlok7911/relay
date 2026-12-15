@@ -47,10 +47,10 @@ describe("assistant answers", () => {
       />,
     );
     assert.match(html, /Not enough information/);
-    assert.doesNotMatch(html, /Open source/);
+    assert.doesNotMatch(html, /data-document-id/);
   });
 
-  it("renders the citation, excerpt, and a link to the source document", () => {
+  it("renders the citation, excerpt, and inline document identity", () => {
     const parsed = parseAnswer({
       answer: "Reports are due within 30 days. [1]",
       insufficient_evidence: false,
@@ -77,8 +77,11 @@ describe("assistant answers", () => {
     );
     assert.match(html, /hr-policy\.pdf, page 2, Expenses/);
     assert.match(html, /Expense reports must be submitted within 30 days/);
-    assert.match(html, new RegExp(`/knowledge/${DOC}#chunk-${CHUNK}`));
-    assert.match(html, /Open source/);
+    assert.doesNotMatch(html, /\[hr-policy\]/);
+    assert.match(html, /View source 1/);
+    assert.match(html, new RegExp(`data-document-id="${DOC}"`));
+    assert.match(html, new RegExp(`data-chunk-id="${CHUNK}"`));
+    assert.doesNotMatch(html, /\/knowledge\//);
     assert.match(html, /Inference/);
     assert.match(html, /The deadline is strict/);
     assert.doesNotMatch(html, /Retrieval inspection/);

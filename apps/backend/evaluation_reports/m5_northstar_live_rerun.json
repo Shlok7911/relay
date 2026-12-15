@@ -1,0 +1,290 @@
+{
+  "workspace_id": "6b01b8ce-4ed0-4831-8199-881be1f1093a",
+  "sequences": {
+    "purchase_orders_by_quarter": [
+      {
+        "question": "Show purchase orders by vendor.",
+        "http_status": 200,
+        "status": "answered",
+        "route": "structured_data",
+        "continuity": "fresh",
+        "validation": "passed",
+        "answer": "The largest total shown is USD 160404.04 for Workplace One Facilities Ltd (V015), followed by Kiteworks Logistics Pte Ltd at USD 140762.09 and Cedar & Finch Legal LLP at USD 138305.73. The results cover 35 vendors from 120 matched records, with no rows excluded. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor_id=V010, vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73 | vendor_id=V027, vendor=MetroFiber Networks WLL, currency_code=USD, total_amount=119871.71 | vendor_id=V035, vendor=Studio Arc Workplace Design, currency_code=USD, total_amount=118411.34 | vendor_id=V008, vendor=Northbank Strategy Partners, currency_code=USD, total_amount=113829.43 | vendor_id=V014, vendor=GulfRoute Freight WLL, currency_code=USD, total_amount=109896.84 | vendor_id=V029, vendor=Papertrail Records Ltd, currency_code=USD, total_amount=104914.9 | vendor_id=V005, vendor=Meridian CRM Systems GmbH, currency_code=USD, total_amount=103086.93 | vendor_id=V001, vendor=AetherCloud Hosting Ltd, currency_code=USD, total_amount=99834.45 | vendor_id=V002, vendor=BluePeak Data Services Pte Ltd, currency_code=USD, total_amount=94885.15 | vendor_id=V023, vendor=SignalFrame Research GmbH, currency_code=USD, total_amount=93863.28 | vendor_id=V019, vendor=HarborShield Insurance plc, currency_code=USD, total_amount=91024.63 | vendor_id=V018, vendor=MapleCore Systems Ltd, currency_code=USD, total_amount=90292.88 | vendor_id=V004, vendor=LedgerLeaf Technologies Ltd, currency_code=USD, total_amount=87855.73 | vendor_id=V017, vendor=VectorPoint Hardware Inc, currency_code=USD, total_amount=86613.73 | vendor_id=V009, vendor=Redwood Advisory Group Ltd, currency_code=USD, total_amount=84328.25 | vendor_id=V033, vendor=CloudHarbor Backup Pte Ltd, currency_code=USD, total_amount=83039.51 | vendor_id=V007, vendor=Copper Kite Media WLL, currency_code=USD, total_amount=80287.81 | vendor_id=V028, vendor=SecureStack Cybersecurity Inc, currency_code=USD, total_amount=80249.54 | vendor_id=V026, vendor=GreenGrid Utilities Ltd, currency_code=USD, total_amount=76837.6 | vendor_id=V020, vendor=SummitRisk Assurance Pte Ltd, currency_code=USD, total_amount=76615.52 | vendor_id=V003, vendor=OrbitDesk Software Inc, currency_code=USD, total_amount=76342.44 | vendor_id=V011, vendor=Al Safa Legal Consultants WLL, currency_code=USD, total_amount=74748.93 | vendor_id=V025, vendor=Crescent Hospitality WLL, currency_code=USD, total_amount=72261.88 | vendor_id=V031, vendor=Westward Engineering Services, currency_code=USD, total_amount=68440.33 | vendor_id=V024, vendor=Atlas Travel Management Ltd, currency_code=USD, total_amount=65909.57 | vendor_id=V006, vendor=Brightline Creative Agency, currency_code=USD, total_amount=65227.17 | vendor_id=V021, vendor=ClearPath Learning Ltd, currency_code=USD, total_amount=61690.51 | vendor_id=V034, vendor=Evergreen Mobility WLL, currency_code=USD, total_amount=61412.04 | vendor_id=V012, vendor=PeopleBridge Talent Ltd, currency_code=USD, total_amount=60861.31 | vendor_id=V030, vendor=Blue Dhow Catering WLL, currency_code=USD, total_amount=51362.19 | vendor_id=V016, vendor=Doha Office Services WLL, currency_code=USD, total_amount=50406.97 | vendor_id=V022, vendor=NimblePay Payments Ltd, currency_code=USD, total_amount=45600.58 | vendor_id=V032, vendor=Pioneer Tax & Audit LLP, currency_code=USD, total_amount=28470.99.",
+        "interpreted_intent": "Purchase order totals",
+        "applied_filters": [],
+        "matched_record_count": 120,
+        "row_count": 35,
+        "sample_rows": [
+          {
+            "vendor_id": "V015",
+            "vendor": "Workplace One Facilities Ltd",
+            "currency_code": "USD",
+            "total_amount": 160404.04
+          },
+          {
+            "vendor_id": "V013",
+            "vendor": "Kiteworks Logistics Pte Ltd",
+            "currency_code": "USD",
+            "total_amount": 140762.09
+          },
+          {
+            "vendor_id": "V010",
+            "vendor": "Cedar & Finch Legal LLP",
+            "currency_code": "USD",
+            "total_amount": 138305.73
+          },
+          {
+            "vendor_id": "V027",
+            "vendor": "MetroFiber Networks WLL",
+            "currency_code": "USD",
+            "total_amount": 119871.71
+          },
+          {
+            "vendor_id": "V035",
+            "vendor": "Studio Arc Workplace Design",
+            "currency_code": "USD",
+            "total_amount": 118411.34
+          },
+          {
+            "vendor_id": "V008",
+            "vendor": "Northbank Strategy Partners",
+            "currency_code": "USD",
+            "total_amount": 113829.43
+          },
+          {
+            "vendor_id": "V014",
+            "vendor": "GulfRoute Freight WLL",
+            "currency_code": "USD",
+            "total_amount": 109896.84
+          },
+          {
+            "vendor_id": "V029",
+            "vendor": "Papertrail Records Ltd",
+            "currency_code": "USD",
+            "total_amount": 104914.9
+          }
+        ],
+        "memory_metric": "purchase_order_total",
+        "memory_groups": [
+          "vendor"
+        ],
+        "memory_filters": [],
+        "memory_currency": null,
+        "memory_relationships": [
+          "0502a397-906d-4ae6-bf0a-e3e2a3aa16e9"
+        ],
+        "memory_limit": 200,
+        "memory_period": null,
+        "subject_label": "Show purchase orders by vendor.",
+        "subject_kind": "topic",
+        "structured_status": "answered",
+        "warnings": [
+          "vendor_id to vendor_id (vendor) is many-to-one with confidence 0.9000 and referential coverage 100.00%. Key overlap and types support a reviewable candidate. Discovery does not approve this relationship for execution.",
+          "Excluded failed dataset(s) from querying: employees, nexora_operations."
+        ]
+      },
+      {
+        "question": "Break that down by quarter.",
+        "http_status": 200,
+        "status": "answered",
+        "route": "structured_data",
+        "continuity": "follow_up",
+        "validation": "passed",
+        "answer": "By vendor and quarter, the highest purchase order total is Workplace One Facilities Ltd in 2026-Q2 at 118,363.45 USD, followed by Meridian CRM Systems GmbH in 2026-Q1 at 91,318.48 USD and Studio Arc Workplace Design in 2026-Q1 at 89,124.2 USD. The result contains 88 total rows with 0 excluded rows. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount.",
+        "interpreted_intent": "Continue the previous cross-dataset query.",
+        "applied_filters": [],
+        "matched_record_count": 120,
+        "row_count": 88,
+        "sample_rows": [
+          {
+            "vendor": "Workplace One Facilities Ltd",
+            "period": "2026-Q2",
+            "currency_code": "USD",
+            "total_amount": 118363.45
+          },
+          {
+            "vendor": "Meridian CRM Systems GmbH",
+            "period": "2026-Q1",
+            "currency_code": "USD",
+            "total_amount": 91318.48
+          },
+          {
+            "vendor": "Studio Arc Workplace Design",
+            "period": "2026-Q1",
+            "currency_code": "USD",
+            "total_amount": 89124.2
+          },
+          {
+            "vendor": "Kiteworks Logistics Pte Ltd",
+            "period": "2026-Q3",
+            "currency_code": "USD",
+            "total_amount": 88824.06
+          },
+          {
+            "vendor": "MetroFiber Networks WLL",
+            "period": "2026-Q1",
+            "currency_code": "USD",
+            "total_amount": 77871.6
+          },
+          {
+            "vendor": "SecureStack Cybersecurity Inc",
+            "period": "2026-Q1",
+            "currency_code": "USD",
+            "total_amount": 73447.99
+          },
+          {
+            "vendor": "Cedar & Finch Legal LLP",
+            "period": "2026-Q2",
+            "currency_code": "USD",
+            "total_amount": 72707.57
+          },
+          {
+            "vendor": "Redwood Advisory Group Ltd",
+            "period": "2026-Q2",
+            "currency_code": "USD",
+            "total_amount": 66899.27
+          }
+        ],
+        "memory_metric": "purchase_order_total",
+        "memory_groups": [
+          "vendor"
+        ],
+        "memory_filters": [],
+        "memory_currency": null,
+        "memory_relationships": [
+          "0502a397-906d-4ae6-bf0a-e3e2a3aa16e9"
+        ],
+        "memory_limit": 200,
+        "memory_period": null,
+        "subject_label": "Break that down by quarter.",
+        "subject_kind": "topic",
+        "structured_status": "answered",
+        "warnings": [
+          "vendor_id to vendor_id (vendor) is many-to-one with confidence 0.9000 and referential coverage 100.00%. Key overlap and types support a reviewable candidate. Discovery does not approve this relationship for execution.",
+          "Excluded failed dataset(s) from querying: employees, nexora_operations."
+        ]
+      }
+    ],
+    "procurement": [
+      {
+        "question": "Who handles procurement?",
+        "http_status": 200,
+        "status": "clarification_needed",
+        "route": "hybrid",
+        "continuity": "fresh",
+        "validation": "corrected",
+        "answer": "Process owner: Procurement. Several people match that question: Daniel Walker, Isabella Lee, Liam Okafor, Priya Chen, Zara Shah. Which person do you mean?",
+        "interpreted_intent": "Organisational entity",
+        "applied_filters": [
+          "employee_directory.job_title contains Procurement"
+        ],
+        "matched_record_count": 5,
+        "row_count": 5,
+        "sample_rows": [
+          {
+            "first_name": "Daniel",
+            "last_name": "Walker",
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "first_name": "Isabella",
+            "last_name": "Lee",
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "first_name": "Liam",
+            "last_name": "Okafor",
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "first_name": "Priya",
+            "last_name": "Chen",
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "first_name": "Zara",
+            "last_name": "Shah",
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          }
+        ],
+        "memory_metric": null,
+        "memory_groups": null,
+        "memory_filters": null,
+        "memory_currency": null,
+        "memory_relationships": null,
+        "memory_limit": null,
+        "memory_period": null,
+        "subject_label": "procurement",
+        "subject_kind": "topic",
+        "structured_status": "answered",
+        "warnings": [
+          "Excluded failed dataset(s) from querying: employees, nexora_operations."
+        ]
+      },
+      {
+        "question": "Which department do the Procurement Specialists belong to?",
+        "http_status": 200,
+        "status": "answered",
+        "route": "hybrid",
+        "continuity": "fresh",
+        "validation": "corrected",
+        "answer": "Procurement Specialists belong to Operations.",
+        "interpreted_intent": "Organisational entity",
+        "applied_filters": [
+          "employee_directory.job_title = Procurement Specialist"
+        ],
+        "matched_record_count": 5,
+        "row_count": 5,
+        "sample_rows": [
+          {
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          },
+          {
+            "job_title": "Procurement Specialist",
+            "department": "Operations"
+          }
+        ],
+        "memory_metric": null,
+        "memory_groups": null,
+        "memory_filters": null,
+        "memory_currency": null,
+        "memory_relationships": null,
+        "memory_limit": null,
+        "memory_period": null,
+        "subject_label": "procurement",
+        "subject_kind": "topic",
+        "structured_status": "answered",
+        "warnings": [
+          "Excluded failed dataset(s) from querying: employees, nexora_operations."
+        ]
+      }
+    ]
+  },
+  "unknown_workspace": {
+    "http_status": 404,
+    "body": {
+      "detail": {
+        "code": "workspace_not_found",
+        "message": "Workspace does not exist."
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 import { FileSpreadsheet, Upload, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { LegacyImportsNotice } from "@/components/imports/legacy-imports-notice";
 import { importsPageClass } from "@/components/imports/imports-layout";
 import { primaryActionClass } from "@/components/overview/overview-layout";
 import { detailFromBody } from "@/lib/api/errors";
@@ -120,6 +121,7 @@ export function UploadForm({
         submit();
       }}
     >
+      <LegacyImportsNotice />
       <header className="flex max-w-2xl flex-col gap-2">
         <h1 className="text-h1 text-foreground">New import</h1>
         <p className="text-body-lg text-muted-foreground">

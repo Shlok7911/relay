@@ -19,7 +19,7 @@ from relay.assistant.catalog import load_routing_catalog
 from relay.assistant.context import (
     conversation_context_from_answer,
     infer_date_order,
-    is_follow_up,
+    prepare_turn,
     resolve_conversation_context,
 )
 from relay.assistant.errors import AssistantError
@@ -136,6 +136,7 @@ def post_assistant_query(
             planner=planner,
             explainer=explainer,
             synthesizer=synthesizer,
+            settings=get_settings(),
             date_order=date_order,
             memory=previous.structured_memory if previous is not None else None,
             conversation=previous,
@@ -172,11 +173,13 @@ def post_assistant_query(
 def _followed_up(question: str, previous) -> bool:
     if previous is None:
         return False
-    if previous.pending_clarification:
-        return True
-    if previous.original_question:
-        return is_follow_up(question, previous.original_question)
-    return False
+    return prepare_turn(question, previous).kind in {
+        "reference",
+        "continuation",
+        "structured_follow_up",
+        "clarification",
+        "unresolved",
+    }
 
 
 def _assistant_api_error(exc: AssistantError) -> APIError:

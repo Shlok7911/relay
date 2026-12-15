@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { answerSegments, citationLabel, type Citation } from "@/lib/assistant/answer";
+import {
+  citationLabel,
+  unansweredSuggestions,
+  visibleLimitations,
+  type Citation,
+} from "@/lib/assistant/answer";
+import { CitedProse } from "@/components/assistant/cited-prose";
 import {
   conflictLabel,
   statusHeading,
@@ -10,7 +16,7 @@ import {
 import { ComparisonNotice } from "@/components/assistant/comparison-notice";
 import { ExpenditureWinnerCards, expenditureWinnerGroups } from "@/components/assistant/expenditure-winners";
 import {
-  formatCellValue,
+  displayedCellValue,
   formatMetricValue,
   visibleResultColumns,
   type StructuredEvidence,
@@ -20,15 +26,19 @@ export function UnifiedAnswer({
   result,
   onClarificationSelect,
   onRetry,
+  onCitationSelect,
+  priorUserQuestions = [],
 }: {
   result: UnifiedAssistantResponse;
   onClarificationSelect?: (option: string) => void;
   onRetry?: () => void;
+  onCitationSelect?: (citation: Citation) => void;
+  priorUserQuestions?: string[];
 }) {
   if (result.status === "clarification_needed") {
     return (
-      <section role="status" className="max-w-3xl rounded-xl border border-info-border bg-info-background px-4 py-4">
-        <StatusBadge status={result.status} route={result.route} execution={result.execution} />
+      <section role="status" className="w-full max-w-full rounded-2xl border border-info-border bg-info-background px-4 py-4">
+        <StatusBadge status={result.status} route={result.route} />
         <h2 className="mt-2 text-h4 text-foreground">{statusHeading(result.status)}</h2>
         <p className="mt-2 whitespace-pre-wrap text-body text-foreground">
           {result.clarification_question ?? result.answer}
@@ -41,8 +51,8 @@ export function UnifiedAnswer({
 
   if (result.status === "provider_error") {
     return (
-      <section role="alert" className="max-w-3xl rounded-xl border border-danger-border bg-danger-subtle px-4 py-4">
-        <StatusBadge status={result.status} route={result.route} execution={result.execution} />
+      <section role="alert" className="w-full max-w-full rounded-2xl border border-danger-border bg-danger-subtle px-4 py-4">
+        <StatusBadge status={result.status} route={result.route} />
         <h2 className="mt-2 text-h4 text-foreground">{statusHeading(result.status)}</h2>
         <p className="mt-2 whitespace-pre-wrap text-body text-foreground">{userSafeAnswer(result)}</p>
         {onRetry ? (
@@ -58,30 +68,34 @@ export function UnifiedAnswer({
     );
   }
 
-  const tone =
-    result.status === "partial"
-      ? "border-warning-border bg-warning-subtle"
-      : result.status === "answered"
-        ? "border-card-border bg-card shadow-sm"
-        : "border-info-border bg-info-background";
+  const isInfoTone = result.status !== "answered" && result.status !== "partial";
+  const followUps = unansweredSuggestions(result.suggested_questions ?? [], priorUserQuestions);
+  const gapNoted =
+    visibleLimitations(result.limitations).length > 0 || visibleLimitations(result.missing_evidence).length > 0;
 
   return (
-    <article className={`max-w-3xl rounded-xl border px-4 py-4 ${tone}`}>
-      <StatusBadge status={result.status} route={result.route} execution={result.execution} />
-      {result.status !== "answered" ? (
+    <article
+      className={
+        isInfoTone
+          ? "w-full max-w-full rounded-2xl border border-info-border bg-info-background px-4 py-4"
+          : "w-full max-w-full"
+      }
+    >
+      <StatusBadge status={result.status} route={result.route} explained={gapNoted} />
+      {result.status !== "answered" && result.status !== "partial" ? (
         <h2 className="mt-2 text-h4 text-foreground">{statusHeading(result.status)}</h2>
       ) : null}
-      {result.sources_used.length > 0 ? (
-        <p className="mt-2 text-caption text-muted-foreground">Sources: {result.sources_used.join(", ")}</p>
-      ) : null}
-      <AnswerBody result={result} />
+      <AnswerBody result={result} onCitationSelect={onCitationSelect} />
       <FailedSourceNotes result={result} />
       <KpiCards evidence={result.structured_evidence} />
       <ResultsTable evidence={result.structured_evidence} />
+      <LimitationNote items={visibleLimitations(result.limitations)} />
+      <LimitationNote items={visibleLimitations(result.missing_evidence)} />
       <Conflicts conflicts={result.conflicts} />
+      <SuggestedQuestions questions={followUps} onSelect={onClarificationSelect} />
       {result.inferences.length > 0 ? (
-        <div className="mt-4 border-t border-border pt-3">
-          <h3 className="text-label text-muted-foreground uppercase">Inference</h3>
+        <details className="mt-4 border-t border-border pt-3">
+          <summary className="cursor-pointer text-label text-muted-foreground uppercase">Inference</summary>
           <ul className="mt-2 flex flex-col gap-1">
             {result.inferences.map((item) => (
               <li key={item} className="text-body-sm text-foreground">
@@ -90,61 +104,64 @@ export function UnifiedAnswer({
             ))}
           </ul>
           <p className="mt-1 text-caption text-muted-foreground">These points go beyond a direct quotation.</p>
-        </div>
+        </details>
       ) : null}
       {result.warnings.length > 0 || (result.structured_evidence?.exclusions.total_excluded ?? 0) > 0 ? (
-        <section role="status" className="mt-4 rounded-lg border border-warning-border bg-warning-subtle px-3 py-3">
-          <h3 className="text-label text-muted-foreground uppercase">Warnings</h3>
-          {(result.structured_evidence?.exclusions.total_excluded ?? 0) > 0 ? (
-            <p className="mt-1 text-body-sm text-foreground">
-              {result.structured_evidence!.exclusions.total_excluded.toLocaleString("en-US")} invalid or unevaluated
-              value(s) were excluded from the structured result.
-            </p>
-          ) : null}
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {result.warnings.map((warning) => (
-              <li key={warning} className="text-body-sm text-foreground">
-                {warning}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <details className="mt-4">
+          <summary className="cursor-pointer text-label text-muted-foreground uppercase">Warnings</summary>
+          <section role="status" className="mt-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-3">
+            {(result.structured_evidence?.exclusions.total_excluded ?? 0) > 0 ? (
+              <p className="text-body-sm text-foreground">
+                {result.structured_evidence!.exclusions.total_excluded.toLocaleString("en-US")} invalid or unevaluated
+                value(s) were excluded from the structured result.
+              </p>
+            ) : null}
+            <ul className="mt-1.5 flex flex-col gap-1">
+              {result.warnings.map((warning) => (
+                <li key={warning} className="text-body-sm text-foreground">
+                  {warning}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </details>
       ) : null}
-      {result.missing_evidence.length > 0 ? (
-        <p className="mt-3 text-body-sm text-muted-foreground">{result.missing_evidence.join(" ")}</p>
-      ) : null}
-      <CitationList citations={result.citations} />
+      <CitationList citations={result.citations} onCitationSelect={onCitationSelect} />
       <SupportingEvidence result={result} />
     </article>
   );
 }
 
-function AnswerBody({ result }: { result: UnifiedAssistantResponse }) {
-  const citations = new Map(result.citations.map((citation) => [citation.marker, citation]));
+function AnswerBody({
+  result,
+  onCitationSelect,
+}: {
+  result: UnifiedAssistantResponse;
+  onCitationSelect?: (citation: Citation) => void;
+}) {
   return (
-    <p className="mt-2 whitespace-pre-wrap text-body text-foreground">
-      {answerSegments(result.answer).map((segment, index) => {
-        if (segment.kind === "text") return <span key={index}>{segment.text}</span>;
-        const citation = citations.get(segment.marker);
-        if (!citation) return <span key={index}>{`[${segment.marker}]`}</span>;
-        return (
-          <a key={index} href={`#source-${citation.chunk_id}`} className="text-link">
-            [{segment.marker}]
-          </a>
-        );
-      })}
-    </p>
+    <CitedProse
+      className="mt-2"
+      answer={result.answer}
+      citations={result.citations}
+      onCitationSelect={onCitationSelect}
+    />
   );
+}
+
+function LimitationNote({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+  return <p className="mt-3 text-body-sm text-muted-foreground">{items.join(" ")}</p>;
 }
 
 function StatusBadge({
   status,
   route,
-  execution,
+  explained = false,
 }: {
   status: AnswerStatus;
   route: UnifiedAssistantResponse["route"];
-  execution: UnifiedAssistantResponse["execution"];
+  explained?: boolean;
 }) {
   const routeLabel =
     route === "hybrid"
@@ -154,14 +171,37 @@ function StatusBadge({
         : route === "structured_data"
           ? "Business data"
           : "Assistant";
-  const path = execution && execution.nodes.length > 0 ? execution.nodes.join(" → ") : "";
   return (
-    <div>
-      <p className="text-caption text-muted-foreground">
-        {routeLabel}
-        {status === "partial" ? " · partial" : ""}
-      </p>
-      {path ? <p className="mt-1 text-caption text-muted-foreground">Path: {path}</p> : null}
+    <p className="text-caption text-muted-foreground">
+      {routeLabel}
+      {status === "partial" && explained ? " · part of this question is not covered" : ""}
+    </p>
+  );
+}
+
+function SuggestedQuestions({
+  questions,
+  onSelect,
+}: {
+  questions: string[];
+  onSelect?: (option: string) => void;
+}) {
+  if (questions.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <h3 className="text-label text-muted-foreground uppercase">Continue</h3>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {questions.map((question) => (
+          <button
+            key={question}
+            type="button"
+            onClick={() => onSelect?.(question)}
+            className="rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-left text-body-sm text-foreground hover:bg-card"
+          >
+            {question}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -191,8 +231,7 @@ function ClarificationChips({
 }
 
 function FailedSourceNotes({ result }: { result: UnifiedAssistantResponse }) {
-  const notes = [result.document_error, result.structured_error].filter(Boolean);
-  if (notes.length === 0) return null;
+  if (!result.document_error && !result.structured_error) return null;
   return (
     <ul className="mt-3 flex flex-col gap-1">
       {result.document_error ? (
@@ -227,47 +266,50 @@ function ResultsTable({ evidence }: { evidence: StructuredEvidence | null }) {
   if (!evidence || evidence.result_columns.length === 0 || evidence.rows.length === 0) {
     return <ComparisonNotice comparison={evidence?.comparison ?? null} />;
   }
+  if (evidence.rows.length === 1 && evidence.aggregations.some((item) => item.value !== null && item.value !== undefined)) {
+    return <ComparisonNotice comparison={evidence.comparison} />;
+  }
   const columns = visibleResultColumns(evidence.result_columns, evidence.comparison);
   const winnerGroups = expenditureWinnerGroups(columns, evidence.rows);
   if (winnerGroups) return <ExpenditureWinnerCards groups={winnerGroups} />;
   return (
     <>
-    <ComparisonNotice comparison={evidence.comparison} />
-    <div className="mt-4 overflow-x-auto rounded-lg border border-border">
-      <table className="w-full border-collapse text-left text-body-sm">
-        <thead>
-          <tr className="border-b border-border bg-surface-secondary">
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                scope="col"
-                className="whitespace-nowrap px-3 py-2 text-caption font-medium text-muted-foreground"
-              >
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {evidence.rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className="border-b border-border last:border-b-0">
+      <ComparisonNotice comparison={evidence.comparison} />
+      <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+        <table className="w-full border-collapse text-left text-body-sm">
+          <thead>
+            <tr className="border-b border-border bg-surface-secondary">
               {columns.map((column) => (
-                <td key={column.key} className="whitespace-nowrap px-3 py-2 text-foreground">
-                  {formatCellValue(row[column.key], column.data_type)}
-                </td>
+                <th
+                  key={column.key}
+                  scope="col"
+                  className="whitespace-nowrap px-3 py-2 text-caption font-medium text-muted-foreground"
+                >
+                  {column.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="border-t border-border bg-surface-secondary px-3 py-1.5 text-caption text-muted-foreground">
-        Showing {evidence.row_count.toLocaleString("en-US")}
-        {evidence.total_row_count !== null && evidence.total_row_count > evidence.row_count
-          ? ` of ${evidence.total_row_count.toLocaleString("en-US")}`
-          : ""}{" "}
-        {evidence.row_count === 1 ? "row" : "rows"}
+          </thead>
+          <tbody>
+            {evidence.rows.map((row, rowIndex) => (
+              <tr key={rowIndex} className="border-b border-border last:border-b-0">
+                {columns.map((column) => (
+                  <td key={column.key} className="whitespace-nowrap px-3 py-2 text-foreground">
+                    {displayedCellValue(column.key, row[column.key], column.data_type, evidence.applied_filters)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="border-t border-border bg-surface-secondary px-3 py-1.5 text-caption text-muted-foreground">
+          Showing {evidence.row_count.toLocaleString("en-US")}
+          {evidence.total_row_count !== null && evidence.total_row_count > evidence.row_count
+            ? ` of ${evidence.total_row_count.toLocaleString("en-US")}`
+            : ""}{" "}
+          {evidence.row_count === 1 ? "row" : "rows"}
+        </div>
       </div>
-    </div>
     </>
   );
 }
@@ -288,31 +330,36 @@ function Conflicts({ conflicts }: { conflicts: EvidenceConflict[] }) {
   );
 }
 
-function CitationList({ citations }: { citations: Citation[] }) {
+function CitationList({
+  citations,
+  onCitationSelect,
+}: {
+  citations: Citation[];
+  onCitationSelect?: (citation: Citation) => void;
+}) {
   if (citations.length === 0) return null;
   return (
-    <div className="mt-4 border-t border-border pt-3">
-      <h3 className="text-label text-muted-foreground uppercase">Document sources</h3>
+    <details className="mt-4 border-t border-border pt-3">
+      <summary className="cursor-pointer text-label text-muted-foreground uppercase">Document sources</summary>
       <ul className="mt-2 flex flex-col gap-2">
         {citations.map((citation) => (
           <li key={citation.chunk_id}>
-            <details id={`source-${citation.chunk_id}`} className="rounded-lg border border-border bg-surface-secondary px-3 py-2">
-              <summary className="cursor-pointer text-body-sm text-foreground">
-                [{citation.marker}] {citationLabel(citation)}
-                {Number.isFinite(citation.similarity) ? ` · similarity ${citation.similarity.toFixed(2)}` : ""}
-              </summary>
-              <p className="mt-2 whitespace-pre-wrap text-body-sm text-foreground">{citation.excerpt}</p>
-              <Link
-                href={`/knowledge/${citation.document_id}#chunk-${citation.chunk_id}`}
-                className="mt-2 inline-flex text-body-sm text-link no-underline hover:underline"
+            <div className="rounded-lg border border-border bg-surface-secondary px-3 py-2">
+              <button
+                type="button"
+                className="text-left text-body-sm text-link underline decoration-border-strong underline-offset-2 hover:decoration-link"
+                data-document-id={citation.document_id}
+                data-chunk-id={citation.chunk_id}
+                onClick={() => onCitationSelect?.(citation)}
               >
-                Open source
-              </Link>
-            </details>
+                {citationLabel(citation)}
+              </button>
+              <p className="mt-2 whitespace-pre-wrap text-body-sm text-foreground">{citation.excerpt}</p>
+            </div>
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
 

@@ -1,4 +1,8 @@
 const COUNT_FORMAT = new Intl.NumberFormat("en");
+const MONEY_FORMAT = new Intl.NumberFormat("en", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 const TIMESTAMP_FORMAT = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -17,8 +21,26 @@ export function formatCount(value: number): string {
   return COUNT_FORMAT.format(value);
 }
 
+export function formatMoney(value: number, currency: string | null = null): string {
+  const amount = MONEY_FORMAT.format(value);
+  return currency ? `${currency} ${amount}` : amount;
+}
+
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
   return `${formatCount(count)} ${count === 1 ? singular : pluralForm}`;
+}
+
+export function documentTypeLabel(contentType: string, filename: string): string {
+  const lower = contentType.toLowerCase();
+  if (lower.includes("pdf")) return "PDF";
+  if (lower.includes("word") || lower.includes("docx") || filename.toLowerCase().endsWith(".docx")) {
+    return "Word";
+  }
+  if (lower.includes("markdown") || filename.toLowerCase().endsWith(".md")) return "Markdown";
+  if (lower.includes("text") || filename.toLowerCase().endsWith(".txt")) return "Text";
+  if (lower.includes("html")) return "HTML";
+  const ext = filename.includes(".") ? filename.slice(filename.lastIndexOf(".") + 1).toUpperCase() : "";
+  return ext || "Document";
 }
 
 export function formatTimestamp(iso: string): string {

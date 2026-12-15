@@ -152,17 +152,21 @@ describe("unified assistant query", () => {
     assert.equal(parsed.structured_evidence?.aggregations[0].value, 2000);
     const html = renderUnified(parsed);
     assert.match(html, /Engineering spent QAR 2,000/);
+    assert.match(html, /Document sources/);
+    assert.doesNotMatch(html, /\[travel-policy\]/);
     assert.match(html, /travel-policy\.md/);
     assert.match(html, /QAR 2,000/);
     assert.match(html, /Apparent discrepancy/);
     assert.match(html, /How this was calculated/);
     assert.match(html, /Documents and business data/);
+    assert.match(html, new RegExp(`data-document-id="${DOC}"`));
+    assert.match(html, new RegExp(`data-chunk-id="${CHUNK}"`));
   });
 
   it("renders every answer status", () => {
     const statuses = [
       ["answered", /Documents and business data/],
-      ["partial", /Partial answer/],
+      ["partial", /part of this question is not covered/],
       ["clarification_needed", /Clarification needed/],
       ["insufficient_evidence", /Not enough supporting evidence/],
       ["unsupported", /Outside current capabilities/],
@@ -175,11 +179,14 @@ describe("unified assistant query", () => {
           route: status === "clarification_needed" ? "clarification" : "hybrid",
           clarification_question: status === "clarification_needed" ? "Which period?" : null,
           clarification_options: status === "clarification_needed" ? ["2024", "2025"] : [],
+          limitations: status === "partial" ? ["The available documents do not establish the procurement requirement."] : [],
           answer: "Status body.",
         }),
       );
       assert.ok(parsed, status);
-      assert.match(renderUnified(parsed), pattern);
+      const html = renderUnified(parsed);
+      assert.match(html, pattern);
+      if (status === "partial") assert.doesNotMatch(html, /Partial answer/);
     }
   });
 
@@ -234,7 +241,7 @@ describe("unified assistant query", () => {
 
   it("renders loading copy and formats dates without inventing values", () => {
     const html = renderToStaticMarkup(<AssistantLoadingStatus step={0} />);
-    assert.match(html, /Understanding your question/);
+    assert.match(html, /Thinking/);
     assert.equal(formatCellValue("2025-04-01T00:00:00Z", "date"), "2025-04-01");
   });
 
@@ -292,7 +299,7 @@ describe("unified assistant query", () => {
     assert.doesNotMatch(html, /Variance<\/th>/);
   });
 
-  it("shows the graph path when the response includes execution status", () => {
+  it("parses execution status without exposing the graph path in the UI", () => {
     const parsed = parseUnifiedResponse(
       payload({
         execution: {
@@ -306,15 +313,19 @@ describe("unified assistant query", () => {
         },
       }),
     );
-    assert.ok(parsed);
+    if (parsed == null) {
+      throw new Error("response was not parsed");
+    }
     assert.equal(parsed.execution?.branch, "documents");
-    assert.match(renderUnified(parsed), /Path: load_context → route → documents/);
-    assert.equal(parseUnifiedResponse(payload()).execution, null);
+    const html = renderUnified(parsed);
+    assert.doesNotMatch(html, /How this was routed/);
+    assert.doesNotMatch(html, /Path: load_context/);
+    assert.equal(parseUnifiedResponse(payload())?.execution ?? null, null);
   });
 
-  it("renders an empty assistant transcript prompt without a source-mode toggle", () => {
+  it("renders an empty assistant transcript as null without a source-mode toggle", () => {
     const html = renderToStaticMarkup(<AssistantTranscript messages={[]} />);
-    assert.match(html, /searches documents and business data automatically/);
+    assert.equal(html, "");
     assert.doesNotMatch(html, /Business Data/);
     assert.doesNotMatch(html, /Assistant source mode/);
   });

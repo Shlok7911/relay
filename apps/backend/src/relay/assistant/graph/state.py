@@ -55,6 +55,9 @@ class GraphState(BaseModel):
 
     user_question: str = ""
     normalized_question: str = ""
+    latest_question: str = ""
+    scope_note: str = ""
+    scope_kind: str = "independent"
     continuity: ContinuityKind = "fresh"
     conversation: ConversationContext | None = None
     memory: StructuredMemory | None = None

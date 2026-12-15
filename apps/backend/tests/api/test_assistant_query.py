@@ -328,7 +328,7 @@ def test_unified_query_provider_failure(client, monkeypatch):
     def boom(*args, **kwargs):
         raise AssistantError("assistant_unavailable", "The assistant timed out.", status_code=503)
 
-    monkeypatch.setattr("relay.assistant.orchestrator.retrieve_document_evidence", boom)
+    monkeypatch.setattr("relay.assistant.orchestrator.retrieve_covered_documents", boom)
     monkeypatch.setattr("relay.assistant.orchestrator.answer_structured_question", boom)
     _install(client, router=router, embedder=HashEmbedder())
 

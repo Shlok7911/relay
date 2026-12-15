@@ -1,0 +1,357 @@
+[
+  {
+    "turn": 1,
+    "question": "What does our leave policy say?",
+    "http_status": 200,
+    "status": "partial",
+    "route": "documents",
+    "continuity": "fresh",
+    "interpreted_intent": "Retrieve the leave policy document",
+    "answer": "- Sick leave is up to 10 company-paid working days per year, subject to the local statutory scheme, with prompt notification to the manager and a medical certificate that may be requested for absence over 2 consecutive working days or where local law permits.\n- Maternity leave is 16 weeks paid as the company baseline for an eligible birth parent, with reasonable medical or expected-date evidence and People Ops approval.\n- Paternity / partner leave is 3 weeks paid for an eligible parent/partner, with birth or placement evidence and People Ops approval.\n**Carrying leave forward**\n- Up to 5 unused annual leave days may be carried into the next calendar year with manager approval.\n- Carried-forward days must be used by 31 March, otherwise they expire unless local law or a documented exception requires otherwise.\n- Statutory leave that cannot legally be forfeited is handled under the country addendum.\n- Leave encashment is not a standard employee election and is considered only on separation where contract or local law requires or permits it.\n**Parental and family leave**\n- People Ops should be notified as early as reasonably practicable, ideally 30 days before planned leave.\n- The global baseline is not a substitute for statutory maternity, paternity, adoption or parental entitlements, and People Ops issues a location-specific schedule after checking local law and employment terms.\n- Flexible return arrangements may be discussed but are not automatic.\n**Probation, cancellation and public holidays**\n- Leave accrues during probation.\n- Approval depends on operational coverage, but statutory leave cannot be denied where protected by law.\n- Managers may request rescheduling only for a documented operational reason.\n- Cancellation after approval should be exceptional and discussed with the employee, and the company reimburses non-refundable personal costs only if required by local law or separately approved.\n- Public holidays are based on the employing location, not the employee's temporary travel location.\nIn summary, the policy provides the baselines above while preserving statutory entitlements and requiring manager or People Ops approval as specified for each leave type.",
+    "clarification_question": null,
+    "clarification_options": [],
+    "citation_count": 4,
+    "citation_files": [
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md"
+    ],
+    "empty_citation_excerpts": 0,
+    "limitations": [
+      "The available documents do not establish leave types or rules beyond the entitlement rows and topics summarized above."
+    ],
+    "missing_evidence": [],
+    "warnings": [],
+    "applied_filters": [],
+    "aggregations": [],
+    "matched_record_count": 0,
+    "structured_status": null,
+    "structured_datasets": [],
+    "rows_preview": [],
+    "original_question": "What does our leave policy say?",
+    "pending_clarification": null,
+    "subject_label": "What does our leave policy say?",
+    "subject_kind": "topic",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "documents",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  },
+  {
+    "turn": 2,
+    "question": "What are the eligibility requirements for taking time off?",
+    "http_status": 200,
+    "status": "partial",
+    "route": "documents",
+    "continuity": "follow_up",
+    "interpreted_intent": "Retrieve the leave policy document and identify eligibility requirements for taking time off",
+    "answer": "Eligibility varies by leave type, and the evidence requirements differ for each type.\n\n**By leave type**\n- Annual leave is for employees, with a request made in the HR portal.\n- Sick leave requires notifying the manager promptly, and a medical certificate may be requested for absence over 2 consecutive working days or where local law permits.\n- For sick leave, the manager should be notified as soon as reasonably possible on the first day, preferably before the normal start time.\n- Maternity leave is for an eligible birth parent, with reasonable medical or expected-date evidence.\n- Paternity or partner leave is for an eligible parent or partner, with birth or placement evidence.\n- Approval depends on operational coverage, but statutory leave cannot be denied where protected by law.\n- For parental and family leave, People Ops should be notified as early as reasonably practicable, ideally 30 days before planned leave.\n- The global baseline is not a substitute for statutory maternity, paternity, adoption or parental entitlements, and People Ops issues a location-specific schedule after checking local law and employment terms.\nIn summary, employees are eligible for annual leave, while maternity and paternity or partner leave depend on being an eligible birth parent or eligible parent or partner respectively, with the evidence and notification requirements stated above.",
+    "clarification_question": null,
+    "clarification_options": [],
+    "citation_count": 4,
+    "citation_files": [
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md"
+    ],
+    "empty_citation_excerpts": 0,
+    "limitations": [],
+    "missing_evidence": [],
+    "warnings": [],
+    "applied_filters": [],
+    "aggregations": [],
+    "matched_record_count": 0,
+    "structured_status": null,
+    "structured_datasets": [],
+    "rows_preview": [],
+    "original_question": "What does our leave policy say?",
+    "pending_clarification": null,
+    "subject_label": "What are the eligibility requirements for taking time off?",
+    "subject_kind": "topic",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "documents",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  },
+  {
+    "turn": 3,
+    "question": "Who approves more than 10 consecutive working days of annual leave?",
+    "http_status": 200,
+    "status": "answered",
+    "route": "documents",
+    "continuity": "follow_up",
+    "interpreted_intent": "Retrieve the leave policy document and identify who approves more than 10 consecutive working days of annual leave",
+    "answer": "The department head approves annual leave of more than 10 consecutive working days.",
+    "clarification_question": null,
+    "clarification_options": [],
+    "citation_count": 2,
+    "citation_files": [
+      "leave_and_time_off_policy.md",
+      "leave_and_time_off_policy.md"
+    ],
+    "empty_citation_excerpts": 0,
+    "limitations": [],
+    "missing_evidence": [],
+    "warnings": [],
+    "applied_filters": [],
+    "aggregations": [],
+    "matched_record_count": 0,
+    "structured_status": null,
+    "structured_datasets": [],
+    "rows_preview": [],
+    "original_question": "What does our leave policy say?",
+    "pending_clarification": null,
+    "subject_label": "Who approves more than 10 consecutive working days of annual leave?",
+    "subject_kind": "topic",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "documents",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  },
+  {
+    "turn": 4,
+    "question": "Who is the department head?",
+    "http_status": 200,
+    "status": "clarification_needed",
+    "route": "hybrid",
+    "continuity": "fresh",
+    "interpreted_intent": "Organisational entity",
+    "answer": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+    "clarification_question": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+    "clarification_options": [
+      "Engineering",
+      "Product",
+      "Sales",
+      "Marketing",
+      "People & Culture",
+      "Finance & Legal",
+      "Operations"
+    ],
+    "citation_count": 2,
+    "citation_files": [
+      "employee_handbook.md",
+      "company_overview.md"
+    ],
+    "empty_citation_excerpts": 0,
+    "limitations": [],
+    "missing_evidence": [],
+    "warnings": [
+      "Excluded failed dataset(s) from querying: employees, nexora_operations."
+    ],
+    "applied_filters": [],
+    "aggregations": [],
+    "matched_record_count": 7,
+    "structured_status": "answered",
+    "structured_datasets": [
+      "department_master"
+    ],
+    "rows_preview": [
+      {
+        "department": "Engineering",
+        "department_head": "Maya Chen"
+      },
+      {
+        "department": "Product",
+        "department_head": "Daniel Okafor"
+      },
+      {
+        "department": "Sales",
+        "department_head": "Sofia Martinez"
+      },
+      {
+        "department": "Marketing",
+        "department_head": "Ethan Brooks"
+      }
+    ],
+    "original_question": "Who is the department head?",
+    "pending_clarification": "There are several department heads, so which department do you mean? Maya Chen for Engineering; Daniel Okafor for Product; Sofia Martinez for Sales; Ethan Brooks for Marketing; Priya Nair for People & Culture; Oliver Grant for Finance & Legal; Amina Rahman for Operations.",
+    "subject_label": "department head",
+    "subject_kind": "topic",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "hybrid",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  },
+  {
+    "turn": 5,
+    "question": "People & Culture",
+    "http_status": 200,
+    "status": "answered",
+    "route": "hybrid",
+    "continuity": "clarification",
+    "interpreted_intent": "Organisational entity",
+    "answer": "Priya Nair is the department head for People & Culture.",
+    "clarification_question": null,
+    "clarification_options": [],
+    "citation_count": 2,
+    "citation_files": [
+      "employee_handbook.md",
+      "company_overview.md"
+    ],
+    "empty_citation_excerpts": 0,
+    "limitations": [],
+    "missing_evidence": [],
+    "warnings": [
+      "Excluded failed dataset(s) from querying: employees, nexora_operations."
+    ],
+    "applied_filters": [
+      "department_master.department = People & Culture"
+    ],
+    "aggregations": [],
+    "matched_record_count": 1,
+    "structured_status": "answered",
+    "structured_datasets": [
+      "department_master"
+    ],
+    "rows_preview": [
+      {
+        "department": "People & Culture",
+        "department_head": "Priya Nair"
+      }
+    ],
+    "original_question": "Who is the department head?",
+    "pending_clarification": null,
+    "subject_label": "Priya Nair",
+    "subject_kind": "person",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "hybrid",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  },
+  {
+    "turn": 6,
+    "question": "What is the office wifi password?",
+    "http_status": 200,
+    "status": "unsupported",
+    "route": "unsupported",
+    "continuity": "fresh",
+    "interpreted_intent": "What is the office wifi password?",
+    "answer": "No document or dataset in the catalogs appears to cover office wifi credentials or IT network access. The catalogs contain HR policies and SOPs, finance and procurement documents, contracts, and structured datasets for employees, vendors, invoices, expenses, budgets, and projects, none of which indicate wifi password information.",
+    "clarification_question": null,
+    "clarification_options": [],
+    "citation_count": 0,
+    "citation_files": [],
+    "empty_citation_excerpts": 0,
+    "limitations": [],
+    "missing_evidence": [],
+    "warnings": [],
+    "applied_filters": [],
+    "aggregations": [],
+    "matched_record_count": 0,
+    "structured_status": null,
+    "structured_datasets": [],
+    "rows_preview": [],
+    "original_question": "What is the office wifi password?",
+    "pending_clarification": null,
+    "subject_label": "What is the office wifi password?",
+    "subject_kind": "topic",
+    "scope_kind": null,
+    "execution_outcome": null,
+    "execution_keys": [
+      "branch",
+      "nodes",
+      "records",
+      "retry_count",
+      "duration_ms",
+      "validation_status",
+      "continuity",
+      "abstention_reason",
+      "error_codes"
+    ],
+    "steps": [
+      "load_context",
+      "route",
+      "clarify",
+      "validate_evidence",
+      "synthesize",
+      "validate_answer"
+    ]
+  }
+]

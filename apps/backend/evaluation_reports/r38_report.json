@@ -2,7 +2,7 @@
   "benchmark_version": "r3.8",
   "question_count": 51,
   "numerical_case_count": 40,
-  "evaluated_at": "2026-12-14T19:58:40.021446+00:00",
+  "evaluated_at": "2026-12-15T15:22:13.050005+00:00",
   "workspace": "Northstar Systems Group",
   "intent_accuracy": {
     "passed": 57,
@@ -111,11 +111,11 @@
       "turn": 0,
       "question": "How many employees are in the company?",
       "expected_status": "answered",
-      "actual_status": "clarification_needed",
+      "actual_status": "answered",
       "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend.",
-      "matched_record_count": 0,
+      "matched_record_count": 170,
       "ok": true,
-      "answer": "More than one dataset can answer employee count. Which one should I use?"
+      "answer": "Employee count: total: 170. Calculation: count of matching records. Source: employee reference version 1."
     },
     {
       "case_id": "BQ-A-004",
@@ -166,11 +166,11 @@
       "turn": 0,
       "question": "How many employees are in the Engineering department?",
       "expected_status": "answered",
-      "actual_status": "clarification_needed",
+      "actual_status": "answered",
       "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend. Department filter Engineering.",
-      "matched_record_count": 0,
+      "matched_record_count": 25,
       "ok": true,
-      "answer": "More than one dataset can answer employee count. Which one should I use?"
+      "answer": "Employee count for Engineering: total: 25. Calculation: count of matching records. Source: employee reference version 1."
     },
     {
       "case_id": "BQ-A-009",
@@ -287,11 +287,11 @@
       "turn": 0,
       "question": "Show employee counts by department.",
       "expected_status": "answered",
-      "actual_status": "clarification_needed",
+      "actual_status": "answered",
       "methodology": "Count of employee_reference.csv rows. No hire date exists in that file, so this is headcount, not a joining trend. Grouped by department.",
-      "matched_record_count": 0,
+      "matched_record_count": 170,
       "ok": true,
-      "answer": "More than one dataset can answer employee count. Which one should I use?"
+      "answer": "Employee count: Product: 25; Marketing: 24; Operations: 24; Finance & Legal: 24; Engineering: 25; Sales: 24; People & Culture: 24. Calculation: count of matching records. Source: employee reference version 1."
     },
     {
       "case_id": "BQ-C-007",
@@ -302,7 +302,7 @@
       "methodology": "Sum of expense_transactions.amount grouped by the source currency column. transaction_date is inclusive. Negative refunds remain in the total. Currencies are not converted. 2025 department totals. The winner is chosen inside each currency. Currencies are not combined.",
       "matched_record_count": 400,
       "ok": true,
-      "answer": "Operations had the highest CAD transaction expenditure at 103230.95. Engineering had the highest EUR transaction expenditure at 47415.91. Sales had the highest GBP transaction expenditure at 295653.38. Engineering had the highest QAR transaction expenditure at 810422.61. Operations had the highest SGD transaction expenditure at 319153.49. Operations had the highest USD transaction expenditure at 85897.49. Source: expense transactions version 1. Currencies were not combined."
+      "answer": "Operations had the highest CAD transaction expenditure in 2025 at 103230.95. Engineering had the highest EUR transaction expenditure in 2025 at 47415.91. Sales had the highest GBP transaction expenditure in 2025 at 295653.38. Engineering had the highest QAR transaction expenditure in 2025 at 810422.61. Operations had the highest SGD transaction expenditure in 2025 at 319153.49. Operations had the highest USD transaction expenditure in 2025 at 85897.49. Source: expense transactions version 1. Currencies were not combined."
     },
     {
       "case_id": "BQ-C-008",

@@ -1,5 +1,4 @@
-import { ArrowRight, Inbox } from "lucide-react";
-import Link from "next/link";
+import { Inbox } from "lucide-react";
 import { OverviewEmpty } from "@/components/overview/overview-empty";
 import { OverviewPanel } from "@/components/overview/overview-panel";
 import { cn } from "@/lib/cn";
@@ -17,17 +16,8 @@ export function RecentImports({ state }: { state: RecentImportsState }) {
   return (
     <OverviewPanel
       id="recent-imports"
-      title="Recent imports"
+      title="Recent uploads"
       description="Latest files brought into this workspace."
-      action={
-        <Link
-          href="/imports"
-          className="inline-flex items-center gap-1 text-body-sm text-link no-underline hover:underline"
-        >
-          View all imports
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      }
     >
       {state.status === "empty" ? (
         <OverviewEmpty icon={Inbox} title={state.title} description={state.description} />

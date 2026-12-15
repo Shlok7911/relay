@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import time
+from decimal import Decimal, InvalidOperation
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -11,6 +13,20 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from relay.assistant.conflicts import classify_conflicts
+from relay.assistant.converse import document_prose, suggest_questions
+from relay.assistant.consistency import population_discrepancy
+from relay.assistant.entities import (
+    executive_contact_gap,
+    executive_role,
+    is_profile_question,
+    role_identity_answer,
+)
+from relay.assistant.presentation import (
+    detach_citation_markers,
+    document_answer_is_partial,
+    present_limitations,
+    strip_empty_sections,
+)
 from relay.assistant.errors import AssistantError
 from relay.assistant.evidence import pack_orchestration_evidence
 from relay.assistant.router import CapabilityRouter
@@ -34,7 +50,12 @@ from relay.core.config import Settings, get_settings
 from relay.core.llm_pace import before_model_request, retry_delay_seconds
 from relay.knowledge.embeddings import EmbeddingProvider
 from relay.structured.query.extremes import interpret_grouped_extreme
-from relay.structured.query.llm import StructuredAnswerExplainer, StructuredQueryPlanner
+from relay.structured.query.llm import (
+    StructuredAnswerExplainer,
+    StructuredQueryPlanner,
+    empty_result_explanation,
+    internal_plan_wording,
+)
 from relay.structured.query.continuity import StructuredMemory
 from relay.structured.query.plan import DateOrder
 
@@ -53,16 +74,42 @@ _INSTRUCTIONS = (
     "2. Distinguish documented rules (policy, contract, SOP) from actual business records.\n"
     "3. Put interpretations that the evidence does not state directly into inferences.\n"
     "4. Preserve financial figures, currencies, time periods, and units exactly as supplied.\n"
-    "5. Cite document excerpts only with the supplied marker numbers, like [1]. Never invent markers.\n"
+    "5. When a sentence states a document fact, end it with the supplied marker, like [1]. "
+    "Never invent markers. Do not write filenames, document titles, section names, or chunk identifiers in the answer.\n"
     "6. Refer to structured data by dataset name and version from the pack. Do not change IDs or values.\n"
     "7. Use the provided conflict classifications. Do not invent a new classification.\n"
-    "8. Explain missing evidence and warnings. Missing documents do not prove a policy does not exist.\n"
+    "8. If part of the question is not established, say what is missing in plain language. "
+    "Do not say a policy does not exist just because it is absent from the pack. "
+    "Do not mention retrieved excerpts, similarity, truncation, or evidence being supplied.\n"
     "9. Do not claim compliance or non-compliance unless the pack contains both the rule and the records.\n"
-    "10. If the pack cannot answer the question, set status to insufficient_evidence.\n"
-    "11. If only one source succeeded, set status to partial and say so.\n"
+    "10. If the pack cannot answer the question, set status to insufficient_evidence and explain that "
+    "the available documents do not establish the requested information. Do not fabricate an answer.\n"
+    "11. If only one source succeeded, set status to partial and say which part could not be completed.\n"
     "12. If structured_results.grouped_finding is present, that sentence is the maximum or tie "
     "already computed from the SQL rows. State it, including ties and figures. Do not recalculate "
-    "and do not present the other groups as if they were equal."
+    "and do not present the other groups as if they were equal.\n"
+    "13. Start with a direct answer in complete sentences. Do not repeat the question, open with a greeting, "
+    "or begin with 'According to the retrieved documents'.\n"
+    "14. If policy_notes say precedence is not established, say the documents appear inconsistent "
+    "and should be confirmed. Never invent which policy wins.\n"
+    "15. Set status to partial only when a requested fact is not established or a source failed. "
+    "Leave limitations empty when the question is fully answered. A truncated excerpt is not a user warning. "
+    "Limitations must name the missing fact. Never use generic retrieval notes.\n"
+    "16. Do not calculate new financial totals. Repeat figures from the pack.\n"
+    "17. Explain the answer the way a clear colleague would. Use short headings and bullet points when "
+    "the evidence covers several items, amounts, steps, or conditions. Include numbers, dates, conditions, "
+    "exceptions, and eligibility only when the pack states them. If a figure is not in the pack, say it "
+    "is not specified. Explain how the steps relate. Add one short summary sentence when there are several parts.\n"
+    "18. Stay close to the wording of the excerpts when you state a fact, so each cited sentence is supported "
+    "by that excerpt. Do not add facts, names, or numbers that the pack does not contain.\n"
+    "19. The question field is the only question to answer. answer_scope, when present, says how to use "
+    "earlier context. Use it to resolve a pronoun or a topic, then answer only what was just asked. "
+    "Do not repeat an earlier topic. A previous assistant answer is not in the pack and is not evidence. "
+    "If several people match a who-question, ask which person and list the names from the pack.\n"
+    "20. When a structured query ran and matched zero records, say that nothing was found and name the "
+    "grouping or date in ordinary language. Do not quote metric identifiers, continuation instructions, "
+    "join paths, or limits, and do not invent a reason for the empty result. If validation, execution, "
+    "or support failed, say that the query did not succeed."
 )
 
 _WIRE_SCHEMA: dict[str, Any] = {
@@ -171,6 +218,22 @@ def compose_assistant_answer(
 
     routing = result.routing
 
+    if "provider_unavailable" in routing.warnings and not _has_any_evidence(pack):
+        return _confirmed(
+            _finished(
+                pack,
+                conflicts,
+                status="provider_error",
+                answer=routing.reasoning_summary
+                or "The language model is unavailable, so this question was not answered. Retry when it is available.",
+                used_fallback=False,
+                synthesis_error=_provider_error_message(pack) if pack.document_error or pack.structured_error else routing.reasoning_summary,
+                routing=routing,
+            ),
+            session,
+            workspace_id,
+        )
+
     if pack.route in {"clarification", "unsupported"}:
         return _confirmed(
             _finished(
@@ -192,7 +255,7 @@ def compose_assistant_answer(
                 conflicts,
                 status="provider_error",
                 answer=_fallback_text(pack, conflicts),
-                used_fallback=True,
+                used_fallback=False,
                 synthesis_error=_provider_error_message(pack),
                 routing=routing,
             ),
@@ -200,8 +263,39 @@ def compose_assistant_answer(
             workspace_id,
         )
 
-    if pack.route != "hybrid":
+    if pack.route not in {"hybrid", "documents"}:
         return _confirmed(_non_hybrid_answer(pack, conflicts, status, routing=routing), session, workspace_id)
+
+    if pack.route == "documents" and pack.document_error is not None and (
+        pack.documents is None or not pack.documents.items
+    ):
+        return _confirmed(
+            _finished(
+                pack,
+                conflicts,
+                status="provider_error",
+                answer=_retrieval_failure_message(pack.document_error),
+                used_fallback=False,
+                synthesis_error=pack.document_error.message,
+                routing=routing,
+            ),
+            session,
+            workspace_id,
+        )
+
+    if pack.route == "documents" and (pack.documents is None or not pack.documents.items):
+        return _confirmed(
+            _finished(
+                pack,
+                conflicts,
+                status="insufficient_evidence",
+                answer="The available documents do not establish that.",
+                used_fallback=True,
+                routing=routing,
+            ),
+            session,
+            workspace_id,
+        )
 
     if not _has_any_evidence(pack):
         return _confirmed(
@@ -218,6 +312,23 @@ def compose_assistant_answer(
         )
 
     draft, synthesis_error = _run_synthesizer(pack, conflicts, synthesizer, settings)
+    if draft is None and pack.route == "documents":
+        prose = document_prose(pack, conflicts)
+        return _confirmed(
+            _finished(
+                pack,
+                conflicts,
+                status="partial" if document_answer_is_partial(pack) else "answered",
+                answer=prose,
+                citations=tuple(citation_from_item(item) for item in pack.documents.items),
+                used_fallback=True,
+                synthesis_error=synthesis_error,
+                limitations=(),
+                routing=routing,
+            ),
+            session,
+            workspace_id,
+        )
     if draft is None:
         fallback_status = "partial" if _has_any_evidence(pack) else "provider_error"
         if synthesis_error and "unavailable" in (synthesis_error or "") and not _has_any_evidence(pack):
@@ -240,6 +351,7 @@ def compose_assistant_answer(
         )
 
     text, citations, dropped = validate_synthesis(draft, pack)
+    text = detach_citation_markers(text)
     if session is not None and workspace_id is not None and citations:
         confirmed = confirm_answer_citations(session, workspace_id, citations)
         if len(confirmed) != len(citations):
@@ -248,12 +360,13 @@ def compose_assistant_answer(
             if not citations:
                 text = ""
     if not text:
+        prose = document_prose(pack, conflicts) if pack.route == "documents" else _fallback_text(pack, conflicts)
         return _confirmed(
             _finished(
                 pack,
                 conflicts,
                 status="partial" if _has_any_evidence(pack) else "insufficient_evidence",
-                answer=_fallback_text(pack, conflicts),
+                answer=prose,
                 citations=_retrieved_citations(pack),
                 used_fallback=True,
                 synthesis_error=synthesis_error or "unsupported_claim",
@@ -268,14 +381,7 @@ def compose_assistant_answer(
 
     final_status = _finalize_status(pack, conflicts, draft.status, dropped)
     inferences = tuple(item.strip() for item in draft.inferences if item and item.strip())
-    limitations = tuple(
-        dict.fromkeys(
-            (
-                *(item.strip() for item in draft.limitations if item and item.strip()),
-                *pack.missing_notes,
-            )
-        )
-    )
+    limitations = tuple(item.strip() for item in draft.limitations if item and item.strip())
     return _confirmed(
         _finished(
             pack,
@@ -356,7 +462,13 @@ def _non_hybrid_answer(
             "no_data": "insufficient_evidence",
         }.get(structured_status, "partial")  # type: ignore[assignment]
         prepared = pack.structured.prepared_answer if pack.structured is not None else None
-        if prepared and structured_status in {"answered", "clarification_needed", "unsupported", "no_data"}:
+        narrative = _single_currency_narrative(pack.structured) if structured_status == "answered" else None
+        empty = _natural_empty_answer(pack)
+        if empty:
+            answer = empty
+        elif narrative:
+            answer = narrative
+        elif prepared and structured_status in {"answered", "clarification_needed", "unsupported", "no_data"}:
             answer = prepared
         else:
             answer = _fallback_text(pack, conflicts)
@@ -408,6 +520,8 @@ def _finalize_status(
 ) -> AnswerStatus:
     if pack.document_error is not None or pack.structured_error is not None:
         return "partial"
+    if document_answer_is_partial(pack):
+        return "partial"
     kinds = {item.classification for item in conflicts}
     if "genuine_contradiction" in kinds:
         return "partial"
@@ -445,8 +559,25 @@ def _is_provider_failure(error: CapabilityFailure | None) -> bool:
         "assistant_unauthorized",
         "assistant_insufficient_credits",
         "assistant_not_configured",
+        "assistant_provider_unsupported",
         "capability_failed",
+        "embedding_unavailable",
+        "embedding_unauthorized",
+        "embedding_insufficient_credits",
+        "invalid_model_output",
     }
+
+
+def _retrieval_failure_message(error: CapabilityFailure) -> str:
+    if error.code.startswith("embedding_"):
+        return (
+            "The embedding service is unavailable, so no document passages were retrieved. "
+            "The configured embedding model was not changed. Retry when embeddings are available."
+        )
+    return (
+        "Document retrieval did not succeed, so this question was not answered from documents. "
+        "No passages were retrieved. Retry when the workspace service is available."
+    )
 
 
 def _provider_error_message(pack: EvidencePack) -> str:
@@ -454,6 +585,28 @@ def _provider_error_message(pack: EvidencePack) -> str:
         if error is not None:
             return error.message
     return "The assistant provider failed."
+
+
+def _natural_empty_answer(pack: EvidencePack) -> str | None:
+    """A successful query with no rows. Failure and unsupported results stay on their own wording."""
+
+    bundle = pack.structured
+    if bundle is None or pack.structured_error is not None or bundle.status != "answered":
+        return None
+    if bundle.row_count or bundle.matched_record_count:
+        return None
+    prepared = (bundle.prepared_answer or "").strip()
+    if prepared and not internal_plan_wording(prepared):
+        return prepared
+    groupings = list(bundle.continuity.group_by) if bundle.continuity is not None else []
+    if not groupings:
+        groupings = [column.label or column.key for column in bundle.result_columns if not column.is_aggregation]
+    return empty_result_explanation(
+        question=pack.question,
+        interpreted_intent=bundle.interpreted_intent or "",
+        applied_filters=list(bundle.applied_filters),
+        groupings=groupings,
+    )
 
 
 def _route_message(pack: EvidencePack, result: OrchestrationResult) -> str:
@@ -467,16 +620,93 @@ def _route_message(pack: EvidencePack, result: OrchestrationResult) -> str:
     return result.routing.reasoning_summary or "The available knowledge sources cannot answer that question."
 
 
+def _single_currency_narrative(bundle: StructuredEvidenceBundle | None) -> str | None:
+    """One sentence for a single recorded currency total. Grouped results stay in the table."""
+
+    if bundle is None or bundle.status != "answered":
+        return None
+    grouped = {column.key for column in bundle.result_columns} & {"department", "vendor", "project", "group"}
+    if grouped or len(bundle.rows) != 1:
+        return None
+    row = bundle.rows[0]
+    if any(row.get(key) for key in ("department", "vendor", "project", "group")):
+        return None
+    amount = _amount_text(row.get("total_amount"))
+    if amount is None:
+        for item in bundle.aggregations:
+            if item.value is not None and item.alias != "record_count" and item.alias != "source_row_count":
+                amount = _amount_text(item.value)
+                if amount is not None:
+                    break
+    if amount is None:
+        return None
+    currency = _currency_text(row, bundle)
+    if currency is None:
+        return None
+    metric = _metric_phrase(bundle.interpreted_intent)
+    period = _single_period(bundle.applied_filters)
+    if period:
+        return f"In {period}, {metric} recorded in {currency} was {currency} {amount}."
+    return f"{metric[:1].upper()}{metric[1:]} recorded in {currency} was {currency} {amount}."
+
+
+def _amount_text(value: object) -> str | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = Decimal(str(value).replace(",", ""))
+    except (InvalidOperation, ValueError):
+        return None
+    return f"{number:,.2f}"
+
+
+def _currency_text(row: dict, bundle: StructuredEvidenceBundle) -> str | None:
+    raw = row.get("currency_code") or row.get("currency")
+    if raw is not None and re.fullmatch(r"[A-Za-z]{3}", str(raw).strip()):
+        return str(raw).strip().upper()
+    for item in bundle.aggregations:
+        if item.currency and re.fullmatch(r"[A-Za-z]{3}", item.currency):
+            return item.currency.upper()
+    for text in bundle.applied_filters:
+        match = re.search(r"\bcurrency\s*=\s*([A-Za-z]{3})\b", text, re.IGNORECASE)
+        if match:
+            return match.group(1).upper()
+    return None
+
+
+def _single_period(filters: tuple[str, ...] | list[str]) -> str | None:
+    years: list[str] = []
+    for text in filters:
+        for match in re.finditer(r"\b((?:19|20)\d{2})\b", text):
+            if match.group(1) not in years:
+                years.append(match.group(1))
+    if len(years) == 1:
+        return years[0]
+    return None
+
+
+def _metric_phrase(intent: str | None) -> str:
+    text = (intent or "").strip().lower()
+    for label in (
+        "transaction expenditure",
+        "operating expenses",
+        "project expenditure",
+        "invoice total",
+        "department budget",
+        "employee count",
+    ):
+        if label in text:
+            return label
+    if not text:
+        return "the total"
+    return text.split(" from ")[0].split(" for ")[0].strip() or "the total"
+
+
 def _fallback_text(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) -> str:
     parts: list[str] = []
-    executed = pack.required_capabilities or ()
-    if executed:
-        labels = []
-        if "documents" in executed:
-            labels.append("document retrieval")
-        if "structured_data" in executed:
-            labels.append("structured querying")
-        parts.append("Capabilities executed: " + " and ".join(labels) + ".")
+    narrative = _single_currency_narrative(pack.structured)
+    if narrative:
+        parts.append(narrative)
     if pack.document_error is not None:
         parts.append(f"Document retrieval failed: {pack.document_error.message}")
     if pack.structured_error is not None:
@@ -484,7 +714,8 @@ def _fallback_text(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) 
     if pack.document_error is not None or pack.structured_error is not None:
         parts.append("This is a partial result because one knowledge source did not complete.")
     parts.extend(_document_summary(pack.documents))
-    parts.extend(_structured_summary(pack.structured, pack.question))
+    if narrative is None:
+        parts.extend(_structured_summary(pack.structured, pack.question))
     for conflict in conflicts:
         parts.append(f"{conflict.classification.replace('_', ' ')}: {conflict.summary}")
     for note in pack.missing_notes:
@@ -592,8 +823,10 @@ def _structured_summary(bundle: StructuredEvidenceBundle | None, question: str =
         )
     elif bundle.status == "clarification_needed":
         parts.append(bundle.clarification_question or "Structured querying needs clarification.")
-    elif bundle.status in {"no_data", "unsupported"}:
-        parts.append("No structured records were returned.")
+    elif bundle.status == "no_data":
+        parts.append("The structured data needed for this question is not available. No result was produced.")
+    elif bundle.status == "unsupported":
+        parts.append("This question is not supported by the available structured data. No result was produced.")
     if bundle.excluded_record_count:
         parts.append(f"{bundle.excluded_record_count} value(s) were excluded for data-quality reasons.")
     if bundle.warnings:
@@ -640,7 +873,35 @@ def _finished(
         )
     )
     sources = pack.structured.sources if pack.structured is not None else ()
-    limits = limitations or pack.missing_notes
+    answer = strip_empty_sections(answer)
+    identity = role_identity_answer(pack.question, pack) or executive_contact_gap(pack.question, pack)
+    discrepancy = None
+    if identity:
+        answer = identity
+    else:
+        discrepancy = population_discrepancy(pack)
+        if discrepancy:
+            answer = discrepancy
+            status = "answered"
+    limits = present_limitations(limitations, pack, answer)
+    missing = tuple(item for item in pack.missing_notes if item in limits)
+    limits = tuple(item for item in limits if item not in missing)
+    if identity or discrepancy or (is_profile_question(pack.question) and "do not establish" in answer.lower()):
+        missing = ()
+        limits = ()
+    conflicts = _visible_conflicts(pack, conflicts, answer)
+    citations = tuple(item for item in citations if (item.excerpt or "").strip() and item.filename)
+    if not citations:
+        citations = _citations_for_answer(answer, pack)
+    structured = _calculation_bundle(pack)
+    sources = structured.sources if structured is not None else ()
+    if identity and " is the " not in identity:
+        citations = ()
+        sources = ()
+        structured = _calculation_bundle(pack, force_clear=True)
+        status = "insufficient_evidence"
+    elif identity:
+        status = "answered"
     return AssistantAnswer(
         status=status,
         question=pack.question,
@@ -651,18 +912,85 @@ def _finished(
         citations=citations,
         structured_sources=sources,
         document_evidence=pack.documents,
-        structured_evidence=pack.structured,
+        structured_evidence=structured,
         conflicts=conflicts,
         inferences=inferences,
         limitations=limits,
         warnings=warnings,
-        missing_evidence=pack.missing_notes,
+        missing_evidence=missing,
         document_error=pack.document_error,
         structured_error=pack.structured_error,
         used_fallback=used_fallback,
         synthesis_error=synthesis_error,
         dropped_claims=dropped_claims,
+        suggested_questions=suggest_questions(pack, conflicts),
     )
+
+
+def _visible_conflicts(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...], answer: str) -> tuple[EvidenceConflict, ...]:
+    hidden = {"missing_evidence"}
+    if (
+        is_profile_question(pack.question)
+        or executive_role(pack.question)
+        or executive_contact_gap(pack.question, pack)
+        or population_discrepancy(pack)
+        or "do not establish" in answer.lower()
+    ):
+        hidden.update({"unresolved_ambiguity", "genuine_contradiction", "apparent_discrepancy"})
+    answer_l = answer.lower()
+    kept = []
+    for item in conflicts:
+        if item.classification in hidden:
+            continue
+        summary = (item.summary or "").strip().lower()
+        if summary and summary in answer_l:
+            continue
+        kept.append(item)
+    return tuple(kept)
+
+
+def _calculation_bundle(pack: EvidencePack, *, force_clear: bool = False) -> StructuredEvidenceBundle | None:
+    bundle = pack.structured
+    if bundle is None:
+        return None
+    meaningful = (
+        not force_clear
+        and not is_profile_question(pack.question)
+        and (
+            any(item.value is not None for item in bundle.aggregations)
+            or (bundle.status == "answered" and bool(bundle.rows or bundle.applied_filters))
+        )
+    )
+    if meaningful:
+        return bundle
+    return bundle.model_copy(
+        update={
+            "interpreted_intent": None,
+            "sources": (),
+            "columns_used": (),
+            "column_ids": (),
+            "applied_filters": (),
+        }
+    )
+
+
+def _citations_for_answer(answer: str, pack: EvidencePack):
+    """Attach a retrieved passage only when one of the answer's sentences is supported by it."""
+
+    if pack.documents is None or executive_role(pack.question):
+        return ()
+    from relay.knowledge.grounding import claim_text_supported
+
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", answer) if len(part.strip()) >= 40]
+    if not sentences:
+        return ()
+    chosen = []
+    for item in pack.documents.items:
+        if not item.kept or not item.excerpt.strip():
+            continue
+        if any(claim_text_supported(sentence, item.excerpt) for sentence in sentences):
+            chosen.append(citation_from_item(item))
+    return tuple(chosen)
 
 
 def _require_provider_config(settings: Settings) -> None:

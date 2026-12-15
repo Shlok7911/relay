@@ -6,12 +6,15 @@ intelligence path, which runs the existing compiler and read-only executor.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from time import perf_counter
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from relay.structured.evaluation.attribution import AttributedFailure, attribute
@@ -41,13 +44,50 @@ class NumericalReport:
     case_results: list[dict[str, object]] = field(default_factory=list)
 
 
+@contextmanager
+def benchmark_headcount(session: Session, workspace_id: UUID) -> Iterator[str]:
+    """Point the numerical benchmark at employee_reference, then restore the workspace.
+
+    The three headcount cases expect the employee_reference counts. An unconfigured
+    workspace correctly asks for clarification, so the benchmark declares the source
+    for the run and puts the previous setting back before it returns.
+    """
+
+    from relay.models.structured import StructuredDataset
+    from relay.structured.governance import resolve_headcount_source, set_headcount_source
+
+    previous = resolve_headcount_source(session, workspace_id)
+    datasets = session.scalars(
+        select(StructuredDataset).where(StructuredDataset.workspace_id == workspace_id)
+    ).all()
+    match = next((item for item in datasets if "employee_reference" in item.name.lower()), None)
+    if match is None:
+        raise RuntimeError(
+            "employee_reference is not loaded, so the headcount benchmark cannot declare its source."
+        )
+    set_headcount_source(session, workspace_id, match.id)
+    try:
+        yield match.name
+    finally:
+        if previous.status == "configured" and previous.dataset_id is not None:
+            set_headcount_source(session, workspace_id, previous.dataset_id)
+        else:
+            set_headcount_source(session, workspace_id, None)
+        session.commit()
+
+
 def grade_execution(
     session: Session,
     workspace_id: UUID,
     *,
     today: date = _TODAY,
 ) -> NumericalReport:
+    from relay.structured.governance import resolve_headcount_source
+
     catalog = load_workspace_catalog(session, workspace_id)
+    headcount = resolve_headcount_source(session, workspace_id)
+    headcount_dataset_id = headcount.dataset_id if headcount.status == "configured" else None
+    headcount_unavailable_reason = headcount.reason if headcount.status == "unavailable" else None
     failures: list[AttributedFailure] = []
     results: list[dict[str, object]] = []
     evaluated = 0
@@ -71,6 +111,8 @@ def grade_execution(
                     started=perf_counter(),
                     today=today,
                     memory=memory,
+                    headcount_dataset_id=headcount_dataset_id,
+                    headcount_unavailable_reason=headcount_unavailable_reason,
                 )
             except Exception as exc:
                 item = attribute(

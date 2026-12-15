@@ -57,6 +57,8 @@ def test_headcount_without_config_clarifies():
     result = understand_question("How many employees are in the company?", catalog, today=date(2026, 12, 14))
     assert result.action == "clarify"
     assert set(result.options) == {"employee reference", "employee directory"}
+    assert "authoritative headcount source" in (result.message or "").lower()
+    assert "not chosen automatically" in (result.message or "").lower()
 
 
 def test_headcount_uses_configured_directory():

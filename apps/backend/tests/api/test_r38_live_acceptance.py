@@ -16,7 +16,7 @@ from sqlalchemy.pool import NullPool
 from relay.core.config import get_settings
 from relay.main import create_app
 from relay.models import Workspace
-from relay.structured.evaluation.execute_grade import grade_execution
+from relay.structured.evaluation.execute_grade import benchmark_headcount, grade_execution
 from relay.structured.evaluation.grade import grade_benchmark, render_report
 from relay.structured.evaluation.plan_grade import grade_plans
 from relay.structured.evaluation.report import build_report, dump_report
@@ -41,7 +41,8 @@ def test_live_northstar_numerical_evaluation(tmp_path: Path):
     try:
         intent = grade_benchmark()
         plans = grade_plans()
-        numerical = grade_execution(session, workspace.id)
+        with benchmark_headcount(session, workspace.id):
+            numerical = grade_execution(session, workspace.id)
         payload = build_report(intent, plans, numerical, workspace=workspace.name)
         report_path = Path(__file__).resolve().parents[2] / "evaluation_reports" / "r38_report.json"
         report_path.parent.mkdir(parents=True, exist_ok=True)

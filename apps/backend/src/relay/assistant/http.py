@@ -35,6 +35,7 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
         excluded_record_count=structured.excluded_record_count if structured is not None else 0,
         used_fallback=answer.used_fallback,
         dropped_claims=answer.dropped_claims,
+        suggested_questions=list(answer.suggested_questions),
         conversation_context=context,
         sources_used=sources,
         provenance=_provenance(answer),

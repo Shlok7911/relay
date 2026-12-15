@@ -662,6 +662,14 @@ body {
   color: var(--accent-foreground);
 }
 
+/* User bubbles use the accent selection colors, so the highlight would
+   otherwise match the bubble and look unselectable. */
+.user-message::selection,
+.composer-field::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
 @layer base {
   :where(a) {
     color: var(--link);

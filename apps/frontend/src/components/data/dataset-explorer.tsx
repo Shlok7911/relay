@@ -24,6 +24,7 @@ import {
   type RecordPage,
   type RoleOption,
 } from "@/lib/data/parse";
+import { formatDatasetLabel } from "@/lib/data/dataset-labels";
 import { validateDatasetFile } from "@/lib/data/validate-file";
 import { formatBytes } from "@/lib/imports/format";
 import { formatTimestamp } from "@/lib/overview/format";
@@ -227,7 +228,9 @@ function ExplorerBody({
           Data Explorer
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-h1 text-foreground">{dataset.name}</h1>
+          <h1 className="text-h1 text-foreground" title={dataset.name}>
+            {formatDatasetLabel(dataset.name)}
+          </h1>
           <DatasetStatus status={status} />
         </div>
         <p className="text-body text-muted-foreground" suppressHydrationWarning>

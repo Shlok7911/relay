@@ -7,7 +7,7 @@ import pytest
 
 from relay.structured.query.catalog import CatalogColumn, CatalogTable, WorkspaceCatalog
 from relay.structured.query.executor import ExclusionCounts, ExecutionResult
-from relay.structured.query.intelligence import understand_question
+from relay.structured.query.intelligence import build_plan, understand_question
 from relay.structured.query.plan import (
     AggregationSpec,
     ColumnSelection,
@@ -257,6 +257,21 @@ def test_operating_expenses_do_not_require_a_transaction_date():
         ],
     )
     check_temporal_compatibility("Show operating expenses by quarter.", validate_plan(plan, catalog))
+
+
+def test_function_words_are_not_read_as_departments():
+    quarter = _understand("What are operating expenses by quarter for FY2026?")
+    assert quarter.metric_id == "operating_expenses"
+    assert quarter.grain == "quarter"
+    assert quarter.period_label == "2026"
+    assert not any(item.kind == "department" for item in quarter.filters)
+    plan = build_plan(quarter, quarter.primary)
+    assert plan is not None and plan.filters is not None
+    assert {item.value for item in plan.filters.conditions} == {2026}
+    spend = _understand("What is transaction expenditure by department in 2025?")
+    assert spend.metric_id == "transaction_expenditure"
+    assert spend.group_by == ("department",)
+    assert not any(item.value in {"is", "are"} for item in spend.filters)
 
 
 def test_filters_are_kept_and_unsupported_filters_are_not_dropped():

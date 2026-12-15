@@ -1,19 +1,42 @@
-import { ArrowRight, BookOpen, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Database, GitBranch, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { OverviewPanel } from "@/components/overview/overview-panel";
 
 export function QuickActions() {
   return (
-    <OverviewPanel id="quick-actions" title="Quick actions" description="Where to go next in this workspace.">
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <OverviewPanel id="quick-actions" title="Quick actions" description="Continue in the current product experience.">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <li>
-          <ActionLink href="/imports/new" icon={Upload} label="New import" detail="Upload a CSV or Excel workbook" />
+          <ActionLink
+            href="/assistant"
+            icon={Sparkles}
+            label="Ask Assistant"
+            detail="Questions across knowledge and business data"
+          />
         </li>
         <li>
-          <ActionLink href="/knowledge" icon={BookOpen} label="Knowledge" detail="Upload a policy or vendor document" />
+          <ActionLink
+            href="/knowledge"
+            icon={BookOpen}
+            label="Browse Knowledge"
+            detail="Policies, contracts, and indexed documents"
+          />
         </li>
         <li>
-          <ActionLink href="/assistant" icon={Sparkles} label="AI Assistant" detail="Ask about uploaded documents" />
+          <ActionLink
+            href="/data"
+            icon={Database}
+            label="Explore datasets"
+            detail="Inspect CSV and Excel datasets"
+          />
+        </li>
+        <li>
+          <ActionLink
+            href="/relationships"
+            icon={GitBranch}
+            label="View relationships"
+            detail="Approved connections used in queries"
+          />
         </li>
       </ul>
     </OverviewPanel>
@@ -26,7 +49,7 @@ function ActionLink({
   label,
   detail,
 }: {
-  href: "/imports/new" | "/knowledge" | "/assistant";
+  href: "/assistant" | "/knowledge" | "/data" | "/relationships";
   icon: LucideIcon;
   label: string;
   detail: string;

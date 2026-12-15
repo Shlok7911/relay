@@ -190,6 +190,8 @@ class DocumentEvidenceBundle(BaseModel):
     retrieval_method: str | None = None
     reranked: bool = False
     threshold: float = 0.0
+    coverage_gaps: tuple[str, ...] = ()
+    truncated_markers: tuple[int, ...] = ()
 
 
 class CapabilityFailure(BaseModel):
@@ -213,6 +215,7 @@ class OrchestrationResult(BaseModel):
     structured_error: CapabilityFailure | None = None
     executed_in_parallel: bool = False
     duration_ms: float = 0.0
+    scope_note: str = ""
 
     @property
     def executed_capabilities(self) -> tuple[CapabilityKind, ...]:
@@ -291,6 +294,7 @@ class EvidencePack(BaseModel):
     routing_warnings: tuple[str, ...] = ()
     executed_in_parallel: bool = False
     missing_notes: tuple[str, ...] = ()
+    scope_note: str = ""
 
 
 class EvidenceConflict(BaseModel):
@@ -339,6 +343,19 @@ class SynthesisDraft(BaseModel):
     notes: str = ""
 
 
+class AnalyticalIntent(BaseModel):
+    """Metric facts that a clarification must not replace."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    clarification_dimension: str | None = None
+    attribute: str | None = None
+    aggregation: str | None = None
+    metric_id: str | None = None
+    dataset_name: str | None = None
+    group_by: list[str] = Field(default_factory=list)
+
+
 class ConversationContext(BaseModel):
     """Client-carried follow-up hints. IDs are re-checked against the workspace catalog."""
 
@@ -355,6 +372,10 @@ class ConversationContext(BaseModel):
     pending_clarification: str | None = None
     pending_options: list[str] = Field(default_factory=list)
     structured_memory: StructuredMemory | None = None
+    subject_label: str | None = None
+    subject_kind: str | None = None
+    clarification_dimension: str | None = None
+    analytical_intent: AnalyticalIntent | None = None
 
 
 class NodeRecord(BaseModel):
@@ -410,6 +431,7 @@ class AssistantAnswer(BaseModel):
     used_fallback: bool = False
     synthesis_error: str | None = None
     dropped_claims: bool = False
+    suggested_questions: tuple[str, ...] = ()
     execution: ExecutionReport | None = None
 
 

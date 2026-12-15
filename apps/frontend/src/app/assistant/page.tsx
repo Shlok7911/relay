@@ -11,14 +11,7 @@ export const metadata: Metadata = {
 
 export default function AssistantPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <header className="flex max-w-2xl flex-col gap-2">
-        <h1 className="text-h1 text-foreground">AI Assistant</h1>
-        <p className="text-body-lg text-muted-foreground">
-          Ask in plain language. Relay decides whether to search documents, query business data, or use both, then
-          returns one evidence-backed answer.
-        </p>
-      </header>
+    <div className="-mx-4 -my-6 flex h-[calc(100dvh-var(--header-height))] flex-col lg:-mx-8 lg:-my-8">
       <AssistantChat />
     </div>
   );

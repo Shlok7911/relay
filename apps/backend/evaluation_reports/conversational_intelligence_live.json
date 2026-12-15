@@ -1,0 +1,464 @@
+{
+  "workspace_id": "6b01b8ce-4ed0-4831-8199-881be1f1093a",
+  "turns": [
+    {
+      "question": "What does our leave policy say?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "documents",
+      "continuity": "fresh",
+      "validation": "passed",
+      "answer": "The leave policy sets out global baselines for annual leave, sick leave, maternity leave, and paternity/partner leave, with approval and evidence requirements for each type.\n**Entitlements and approvals**\n- Annual leave is 25 working days per full year, pro-rated, for employees who request it in the HR portal, with manager approval and department head approval for more than 10 consecutive working days.\n- Sick leave is up to 10 company-paid working days per year, subject to the local statutory scheme, with prompt notification to the manager and a medical certificate that may be requested for absence over 2 consecutive working days or where local law permits.\n- Maternity leave is a 16 weeks paid company baseline for an eligible birth parent with reasonable medical/expected-date evidence, approved by People Ops.\n- Paternity / partner leave is 3 weeks paid for an eligible parent/partner with birth or placement evidence, approved by People Ops.\n**Carry-forward and expiry**\n- Up to 5 unused annual leave days may be carried into the next calendar year with manager approval.\n- Carried-forward days must be used by 31 March; otherwise they expire unless local law or a documented exception requires otherwise.\n- Statutory leave that cannot legally be forfeited is handled under the country addendum.\n- Leave encashment is not a standard employee election; it is considered only on separation where contract/local law requires or permits it.\n**Parental and family leave**\n- People Ops should be notified as early as reasonably practicable, ideally 30 days before planned leave.\n- The global baseline is not a substitute for statutory maternity, paternity, adoption or parental entitlements, and People Ops issues a location-specific schedule after checking local law and employment terms.\n- Flexible return arrangements may be discussed but are not automatic.\n**Probation, cancellation and public holidays**\n- Leave accrues during probation, and approval depends on operational coverage, but statutory leave cannot be denied where protected by law.\n- Managers may request rescheduling only for a documented operational reason.\n- Cancellation after approval should be exceptional and discussed with the employee, and the company reimburses non-refundable personal costs only if required by local law or separately approved.\n- Public holidays are based on the employing location, not the employee's temporary travel location.\nIn summary, the policy provides the global baselines above while preserving statutory and location-specific entitlements.",
+      "limitations": [],
+      "citations": [
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "2. Leave entitlement matrix",
+          "excerpt": "| Leave type | Global company baseline | Eligibility / evidence | Approval |\n|---|---:|---|---|\n| Annual leave | 25 working days per full year, pro-rated | Employees; request in HR portal | Manager; department head for >10 consecutive working days |\n| Sick leave | Up to 10 company-paid working days per year, subject to local statutory scheme | Notify manager promptly; medical certificate may be requested for absence over 2 consecutive working days or where local law permits | Manager records; Pe"
+        },
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "4. Carry-forward and expiry",
+          "excerpt": "4. Carry-forward and expiry\n\nUp to 5 unused annual leave days may be carried into the next calendar year with manager approval. Carried-forward days must be used by 31 March; otherwise they expire unless local law or a documented exception requires otherwise. Statutory leave that cannot legally be forfeited is handled under the country addendum. Leave encashment is not a standard employee election; it is considered only on separation where contract/local law requires or permits it."
+        },
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "7. Parental and family leave",
+          "excerpt": "7. Parental and family leave\n\nNotify People Ops as early as reasonably practicable, ideally 30 days before planned leave. The global baseline is not a substitute for statutory maternity, paternity, adoption or parental entitlements. People Ops issues a location-specific schedule after checking local law and employment terms. Flexible return arrangements may be discussed but are not automatic."
+        },
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "8. Leave during probation, cancellation and public holidays",
+          "excerpt": "8. Leave during probation, cancellation and public holidays\n\nLeave accrues during probation. Approval depends on operational coverage; statutory leave cannot be denied where protected by law. Managers may request rescheduling only for a documented operational reason. Cancellation after approval should be exceptional and discussed with the employee; the company reimburses non-refundable personal costs only if required by local law or separately approved. Public holidays are based on the employing"
+        }
+      ],
+      "structured_sources": [],
+      "row_count": null,
+      "sample_rows": [],
+      "applied_filters": [],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "What does our leave policy say?",
+      "subject_kind": "topic"
+    },
+    {
+      "question": "Who is our HR lead?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "hybrid",
+      "continuity": "fresh",
+      "validation": "passed",
+      "answer": "Priya Nair is the department head for People & Culture in department_master version 1.",
+      "limitations": [],
+      "citations": [],
+      "structured_sources": [
+        {
+          "dataset_name": "department_master",
+          "table_name": "department_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "department": "People & Culture",
+          "department_head": "Priya Nair"
+        }
+      ],
+      "applied_filters": [
+        "department_master.department = People & Culture"
+      ],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person"
+    },
+    {
+      "question": "What's her email?",
+      "http_status": 200,
+      "status": "partial",
+      "route": "hybrid",
+      "continuity": "follow_up",
+      "validation": "corrected",
+      "answer": "The available company records do not include an email address for Priya Nair.",
+      "limitations": [
+        "Priya Nair's email address is not established in the available documents."
+      ],
+      "citations": [
+        {
+          "filename": "employee_handbook.md",
+          "section": "2. Organization and terminology",
+          "excerpt": "2. Organization and terminology\n\nDepartments are Engineering (CC-100), Product (CC-200), Sales (CC-300), Marketing (CC-400), People & Culture (CC-500), Finance & Legal (CC-600) and Operations (CC-700). The department heads are Maya Chen, Daniel Okafor, Sofia Martinez, Ethan Brooks, Priya Nair, Oliver Grant and Amina Rahman respectively. The company fiscal year is 1 January\u201331 December and group reporting currency is USD. Employee IDs use EMP-1xxx and must match the Business Operations & Intellig"
+        },
+        {
+          "filename": "contract_CTR-2026-005.md",
+          "section": "Vendor Contract CTR-2026-005",
+          "excerpt": "Vendor Contract CTR-2026-005\n\n| Document control | Value |\n|---|---|\n| Document ID | CTR-2026-005 |\n| Version | 1.0 |\n| Creation date | 2026-12-13 |\n| Owner | Contract owner: Priya Nair |\n| Classification | Internal \u2014 synthetic test data |"
+        },
+        {
+          "filename": "contract_CTR-2026-012.md",
+          "section": "Vendor Contract CTR-2026-012",
+          "excerpt": "Vendor Contract CTR-2026-012\n\n| Document control | Value |\n|---|---|\n| Document ID | CTR-2026-012 |\n| Version | 1.0 |\n| Creation date | 2026-12-13 |\n| Owner | Contract owner: Priya Nair |\n| Classification | Internal \u2014 synthetic test data |"
+        },
+        {
+          "filename": "company_overview.md",
+          "section": "Organization",
+          "excerpt": "Organization\n\n| Department | Cost centre | Head | Business unit | Headcount |\n|---|---|---|---|---:|\n| Engineering | CC-100 | Maya Chen | Technology | 310 |\n| Product | CC-200 | Daniel Okafor | Technology | 105 |\n| Sales | CC-300 | Sofia Martinez | Commercial | 170 |\n| Marketing | CC-400 | Ethan Brooks | Commercial | 85 |\n| People & Culture | CC-500 | Priya Nair | Corporate | 45 |\n| Finance & Legal | CC-600 | Oliver Grant | Corporate | 70 |\n| Operations | CC-700 | Amina Rahman | Corporate | 175 "
+        },
+        {
+          "filename": "sop-011_initiating_a_promotion_review.md",
+          "section": "Responsible roles",
+          "excerpt": "Responsible roles\n\nManager; People & Culture; Finance; department head"
+        },
+        {
+          "filename": "sop-010_requesting_an_employment_letter.md",
+          "section": "Expected processing time",
+          "excerpt": "Expected processing time\n\n3 business days for standard letter."
+        },
+        {
+          "filename": "qbr_q1_2025.md",
+          "section": "Action log",
+          "excerpt": "Action log\n\n| Action | Owner | Due |\n|---|---|---|\n| Publish monthly cost and commitment dashboard | Oliver Grant | 2025-04-18 |\n| Refresh critical vendor scorecards | Amina Rahman | 2025-04-18 |\n| Update project dependency log | Maya Chen | 2025-04-18 |\n| Validate budget recovery assumptions | Financial Controller | 2025-04-18 |"
+        },
+        {
+          "filename": "qbr_q4_2025.md",
+          "section": "Action log",
+          "excerpt": "Action log\n\n| Action | Owner | Due |\n|---|---|---|\n| Publish monthly cost and commitment dashboard | Oliver Grant | 2026-01-22 |\n| Refresh critical vendor scorecards | Amina Rahman | 2026-01-22 |\n| Update project dependency log | Maya Chen | 2026-01-22 |\n| Validate budget recovery assumptions | Financial Controller | 2026-01-22 |"
+        }
+      ],
+      "structured_sources": [],
+      "row_count": 0,
+      "sample_rows": [],
+      "applied_filters": [],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person"
+    },
+    {
+      "question": "What about her department?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "hybrid",
+      "continuity": "follow_up",
+      "validation": "corrected",
+      "answer": "The department for Priya Nair is People & Culture.",
+      "limitations": [],
+      "citations": [
+        {
+          "filename": "employee_handbook.md",
+          "section": "2. Organization and terminology",
+          "excerpt": "2. Organization and terminology\n\nDepartments are Engineering (CC-100), Product (CC-200), Sales (CC-300), Marketing (CC-400), People & Culture (CC-500), Finance & Legal (CC-600) and Operations (CC-700). The department heads are Maya Chen, Daniel Okafor, Sofia Martinez, Ethan Brooks, Priya Nair, Oliver Grant and Amina Rahman respectively. The company fiscal year is 1 January\u201331 December and group reporting currency is USD. Employee IDs use EMP-1xxx and must match the Business Operations & Intellig"
+        },
+        {
+          "filename": "company_overview.md",
+          "section": "Organization",
+          "excerpt": "Organization\n\n| Department | Cost centre | Head | Business unit | Headcount |\n|---|---|---|---|---:|\n| Engineering | CC-100 | Maya Chen | Technology | 310 |\n| Product | CC-200 | Daniel Okafor | Technology | 105 |\n| Sales | CC-300 | Sofia Martinez | Commercial | 170 |\n| Marketing | CC-400 | Ethan Brooks | Commercial | 85 |\n| People & Culture | CC-500 | Priya Nair | Corporate | 45 |\n| Finance & Legal | CC-600 | Oliver Grant | Corporate | 70 |\n| Operations | CC-700 | Amina Rahman | Corporate | 175 "
+        }
+      ],
+      "structured_sources": [
+        {
+          "dataset_name": "department_master",
+          "table_name": "department_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "department": "People & Culture"
+        }
+      ],
+      "applied_filters": [
+        "department_master.department_head = Priya Nair"
+      ],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person"
+    },
+    {
+      "question": "What about sick leave?",
+      "http_status": 200,
+      "status": "partial",
+      "route": "documents",
+      "continuity": "fresh",
+      "validation": "passed",
+      "answer": "Sick leave is up to 10 company-paid working days per year, subject to the local statutory scheme.\n- Record the absence in HRIS on return, or through a designated representative if unable to do so.\n- The manager records the absence and People Ops validates it.\n**Evidence and follow-up**\n- A medical certificate may be requested for absence over 2 consecutive working days or where local law permits.\n- For absences longer than 5 consecutive working days, People Ops coordinates a return-to-work plan.\n- Medical details are confidential and should be minimised.\nIn short, notify your manager promptly on the first day, record the absence in HRIS on return, and expect People Ops validation and, for longer absences, a coordinated return-to-work plan.",
+      "limitations": [],
+      "citations": [
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "2. Leave entitlement matrix",
+          "excerpt": "| Leave type | Global company baseline | Eligibility / evidence | Approval |\n|---|---:|---|---|\n| Annual leave | 25 working days per full year, pro-rated | Employees; request in HR portal | Manager; department head for >10 consecutive working days |\n| Sick leave | Up to 10 company-paid working days per year, subject to local statutory scheme | Notify manager promptly; medical certificate may be requested for absence over 2 consecutive working days or where local law permits | Manager records; Pe"
+        },
+        {
+          "filename": "leave_and_time_off_policy.md",
+          "section": "6. Sick leave and extended absence",
+          "excerpt": "6. Sick leave and extended absence\n\nNotify the manager as soon as reasonably possible on the first day, preferably before the normal start time. Record absence in HRIS on return or through a designated representative if unable. For absences longer than 5 consecutive working days, People Ops coordinates a return-to-work plan. Medical details are confidential and should be minimised."
+        }
+      ],
+      "structured_sources": [],
+      "row_count": null,
+      "sample_rows": [],
+      "applied_filters": [],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "What about sick leave?",
+      "subject_kind": "topic"
+    },
+    {
+      "question": "Who handles procurement?",
+      "http_status": 200,
+      "status": "clarification_needed",
+      "route": "hybrid",
+      "continuity": "fresh",
+      "validation": "corrected",
+      "answer": "Process owner: Procurement. Several people match that question: Daniel Walker, Isabella Lee, Liam Okafor, Priya Chen, Zara Shah. Which person do you mean?",
+      "limitations": [],
+      "citations": [
+        {
+          "filename": "ops-sop-008_contract_renewal.md",
+          "section": "3. Responsible roles",
+          "excerpt": "3. Responsible roles\n\nProcess owner: Legal / Procurement. Requester, department head, Procurement, Finance, Legal, Security and Internal Audit support as applicable."
+        },
+        {
+          "filename": "ops-sop-002_vendor_evaluation.md",
+          "section": "3. Responsible roles",
+          "excerpt": "3. Responsible roles\n\nProcess owner: Procurement. Requester, department head, Procurement, Finance, Legal, Security and Internal Audit support as applicable."
+        },
+        {
+          "filename": "ops-sop-003_procurement_approvals.md",
+          "section": "3. Responsible roles",
+          "excerpt": "3. Responsible roles\n\nProcess owner: Procurement. Requester, department head, Procurement, Finance, Legal, Security and Internal Audit support as applicable."
+        },
+        {
+          "filename": "ops-sop-009_purchase_order_creation.md",
+          "section": "3. Responsible roles",
+          "excerpt": "3. Responsible roles\n\nProcess owner: Procurement. Requester, department head, Procurement, Finance, Legal, Security and Internal Audit support as applicable."
+        },
+        {
+          "filename": "ops-sop-001_vendor_onboarding.md",
+          "section": "3. Responsible roles",
+          "excerpt": "3. Responsible roles\n\nProcess owner: Procurement. Requester, department head, Procurement, Finance, Legal, Security and Internal Audit support as applicable."
+        }
+      ],
+      "structured_sources": [
+        {
+          "dataset_name": "employee_directory",
+          "table_name": "employee_directory",
+          "version_number": 1
+        },
+        {
+          "dataset_name": "department_master",
+          "table_name": "department_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 5,
+      "sample_rows": [
+        {
+          "first_name": "Daniel",
+          "last_name": "Walker",
+          "job_title": "Procurement Specialist",
+          "department": "Operations",
+          "department_head": "Amina Rahman"
+        },
+        {
+          "first_name": "Isabella",
+          "last_name": "Lee",
+          "job_title": "Procurement Specialist",
+          "department": "Operations",
+          "department_head": "Amina Rahman"
+        },
+        {
+          "first_name": "Liam",
+          "last_name": "Okafor",
+          "job_title": "Procurement Specialist",
+          "department": "Operations",
+          "department_head": "Amina Rahman"
+        },
+        {
+          "first_name": "Priya",
+          "last_name": "Chen",
+          "job_title": "Procurement Specialist",
+          "department": "Operations",
+          "department_head": "Amina Rahman"
+        }
+      ],
+      "applied_filters": [
+        "employee_directory.job_title contains procurement",
+        "department_master.department = Procurement"
+      ],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "procurement",
+      "subject_kind": "person"
+    }
+  ],
+  "structured_switch": [
+    {
+      "question": "Show purchase orders by vendor.",
+      "http_status": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "continuity": "fresh",
+      "validation": "passed",
+      "answer": "Purchase orders by vendor total 120 matched records across 35 vendors in USD, led by Workplace One Facilities Ltd (V015) at 160404.04, Kiteworks Logistics Pte Ltd (V013) at 140762.09, and Cedar & Finch Legal LLP (V010) at 138305.73. Other leading vendors include MetroFiber Networks WLL at 119871.71 USD and Studio Arc Workplace Design at 118411.34 USD, with no rows excluded. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount. Values: vendor_id=V015, vendor=Workplace One Facilities Ltd, currency_code=USD, total_amount=160404.04 | vendor_id=V013, vendor=Kiteworks Logistics Pte Ltd, currency_code=USD, total_amount=140762.09 | vendor_id=V010, vendor=Cedar & Finch Legal LLP, currency_code=USD, total_amount=138305.73 | vendor_id=V027, vendor=MetroFiber Networks WLL, currency_code=USD, total_amount=119871.71 | vendor_id=V035, vendor=Studio Arc Workplace Design, currency_code=USD, total_amount=118411.34 | vendor_id=V008, vendor=Northbank Strategy Partners, currency_code=USD, total_amount=113829.43 | vendor_id=V014, vendor=GulfRoute Freight WLL, currency_code=USD, total_amount=109896.84 | vendor_id=V029, vendor=Papertrail Records Ltd, currency_code=USD, total_amount=104914.9 | vendor_id=V005, vendor=Meridian CRM Systems GmbH, currency_code=USD, total_amount=103086.93 | vendor_id=V001, vendor=AetherCloud Hosting Ltd, currency_code=USD, total_amount=99834.45 | vendor_id=V002, vendor=BluePeak Data Services Pte Ltd, currency_code=USD, total_amount=94885.15 | vendor_id=V023, vendor=SignalFrame Research GmbH, currency_code=USD, total_amount=93863.28 | vendor_id=V019, vendor=HarborShield Insurance plc, currency_code=USD, total_amount=91024.63 | vendor_id=V018, vendor=MapleCore Systems Ltd, currency_code=USD, total_amount=90292.88 | vendor_id=V004, vendor=LedgerLeaf Technologies Ltd, currency_code=USD, total_amount=87855.73 | vendor_id=V017, vendor=VectorPoint Hardware Inc, currency_code=USD, total_amount=86613.73 | vendor_id=V009, vendor=Redwood Advisory Group Ltd, currency_code=USD, total_amount=84328.25 | vendor_id=V033, vendor=CloudHarbor Backup Pte Ltd, currency_code=USD, total_amount=83039.51 | vendor_id=V007, vendor=Copper Kite Media WLL, currency_code=USD, total_amount=80287.81 | vendor_id=V028, vendor=SecureStack Cybersecurity Inc, currency_code=USD, total_amount=80249.54 | vendor_id=V026, vendor=GreenGrid Utilities Ltd, currency_code=USD, total_amount=76837.6 | vendor_id=V020, vendor=SummitRisk Assurance Pte Ltd, currency_code=USD, total_amount=76615.52 | vendor_id=V003, vendor=OrbitDesk Software Inc, currency_code=USD, total_amount=76342.44 | vendor_id=V011, vendor=Al Safa Legal Consultants WLL, currency_code=USD, total_amount=74748.93 | vendor_id=V025, vendor=Crescent Hospitality WLL, currency_code=USD, total_amount=72261.88 | vendor_id=V031, vendor=Westward Engineering Services, currency_code=USD, total_amount=68440.33 | vendor_id=V024, vendor=Atlas Travel Management Ltd, currency_code=USD, total_amount=65909.57 | vendor_id=V006, vendor=Brightline Creative Agency, currency_code=USD, total_amount=65227.17 | vendor_id=V021, vendor=ClearPath Learning Ltd, currency_code=USD, total_amount=61690.51 | vendor_id=V034, vendor=Evergreen Mobility WLL, currency_code=USD, total_amount=61412.04 | vendor_id=V012, vendor=PeopleBridge Talent Ltd, currency_code=USD, total_amount=60861.31 | vendor_id=V030, vendor=Blue Dhow Catering WLL, currency_code=USD, total_amount=51362.19 | vendor_id=V016, vendor=Doha Office Services WLL, currency_code=USD, total_amount=50406.97 | vendor_id=V022, vendor=NimblePay Payments Ltd, currency_code=USD, total_amount=45600.58 | vendor_id=V032, vendor=Pioneer Tax & Audit LLP, currency_code=USD, total_amount=28470.99.",
+      "limitations": [],
+      "citations": [],
+      "structured_sources": [
+        {
+          "dataset_name": "purchase_orders",
+          "table_name": "purchase_orders",
+          "version_number": 1
+        },
+        {
+          "dataset_name": "vendor_master",
+          "table_name": "vendor_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 35,
+      "sample_rows": [
+        {
+          "vendor_id": "V015",
+          "vendor": "Workplace One Facilities Ltd",
+          "currency_code": "USD",
+          "total_amount": 160404.04
+        },
+        {
+          "vendor_id": "V013",
+          "vendor": "Kiteworks Logistics Pte Ltd",
+          "currency_code": "USD",
+          "total_amount": 140762.09
+        },
+        {
+          "vendor_id": "V010",
+          "vendor": "Cedar & Finch Legal LLP",
+          "currency_code": "USD",
+          "total_amount": 138305.73
+        },
+        {
+          "vendor_id": "V027",
+          "vendor": "MetroFiber Networks WLL",
+          "currency_code": "USD",
+          "total_amount": 119871.71
+        }
+      ],
+      "applied_filters": [],
+      "memory_metric": "purchase_order_total",
+      "memory_groups": [
+        "vendor"
+      ],
+      "memory_period": null,
+      "subject_label": "Show purchase orders by vendor.",
+      "subject_kind": "topic"
+    },
+    {
+      "question": "Only for 2025.",
+      "http_status": 200,
+      "status": "answered",
+      "route": "structured_data",
+      "continuity": "follow_up",
+      "validation": "passed",
+      "answer": "No matching records were found for: Continue purchase_order_total on purchase_orders at grain purchase_orders.total_amount. Approved path: vendor_id -> vendor_id (0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Limit 200. Source currency stays grouped and is not converted.. Join path: purchase_orders v1.vendor_id -> vendor_master v1.vendor_id (many_to_one, 0502a397-906d-4ae6-bf0a-e3e2a3aa16e9). Aggregation grain: purchase_orders.total_amount.",
+      "limitations": [
+        "Structured querying returned no matching records for the requested filters."
+      ],
+      "citations": [],
+      "structured_sources": [
+        {
+          "dataset_name": "purchase_orders",
+          "table_name": "purchase_orders",
+          "version_number": 1
+        },
+        {
+          "dataset_name": "vendor_master",
+          "table_name": "vendor_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 0,
+      "sample_rows": [],
+      "applied_filters": [
+        "purchase_orders.po_date between 2025-01-01 and 2025-12-31 (inclusive)"
+      ],
+      "memory_metric": "purchase_order_total",
+      "memory_groups": [
+        "vendor"
+      ],
+      "memory_period": "2025",
+      "subject_label": "Only for 2025.",
+      "subject_kind": "topic"
+    },
+    {
+      "question": "Who is our HR lead?",
+      "http_status": 200,
+      "status": "answered",
+      "route": "hybrid",
+      "continuity": "fresh",
+      "validation": "passed",
+      "answer": "Priya Nair is the department head for People & Culture in department_master version 1.",
+      "limitations": [],
+      "citations": [],
+      "structured_sources": [
+        {
+          "dataset_name": "department_master",
+          "table_name": "department_master",
+          "version_number": 1
+        }
+      ],
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "department": "People & Culture",
+          "department_head": "Priya Nair"
+        }
+      ],
+      "applied_filters": [
+        "department_master.department = People & Culture"
+      ],
+      "memory_metric": null,
+      "memory_groups": null,
+      "memory_period": null,
+      "subject_label": "Priya Nair",
+      "subject_kind": "person"
+    }
+  ],
+  "ambiguous_pronoun": {
+    "question": "What's her email?",
+    "http_status": 200,
+    "status": "clarification_needed",
+    "route": "clarification",
+    "continuity": "clarification",
+    "validation": "passed",
+    "answer": "Which person do you mean?",
+    "limitations": [],
+    "citations": [],
+    "structured_sources": [],
+    "row_count": null,
+    "sample_rows": [],
+    "applied_filters": [],
+    "memory_metric": null,
+    "memory_groups": null,
+    "memory_period": null,
+    "subject_label": "leave policy",
+    "subject_kind": "topic"
+  },
+  "foreign_workspace": {
+    "status_code": 404,
+    "body": {
+      "detail": {
+        "code": "workspace_not_found",
+        "message": "Workspace does not exist."
+      }
+    }
+  }
+}

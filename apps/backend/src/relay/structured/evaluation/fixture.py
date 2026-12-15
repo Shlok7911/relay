@@ -62,6 +62,7 @@ def northstar_schema() -> WorkspaceCatalog:
             ("vendor_name", "string", "vendor_name"),
             ("amount", "decimal", "amount"),
             ("currency", "string", "currency"),
+            ("project_id", "string", "project_id"),
         ],
         "expenses",
     )

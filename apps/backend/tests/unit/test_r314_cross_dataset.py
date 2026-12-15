@@ -9,6 +9,7 @@ from relay.structured.relationships.business import (
     combination_decision,
     interpret_business,
 )
+from relay.structured.relationships.questions import interpret_cross_dataset
 
 
 def test_pending_project_path_is_not_executed():
@@ -19,6 +20,49 @@ def test_pending_project_path_is_not_executed():
     assert outcome.response is not None
     assert outcome.response.status == "clarification_needed"
     assert "not approved" in outcome.response.answer.lower() or "no approved" in outcome.response.answer.lower()
+
+
+def test_cross_dataset_entry_keeps_po_and_invoice_project_questions():
+    """Same-table expense project grouping must not skip PO/invoice governance."""
+
+    catalog, *_rest = _catalog(include_relationship=False)
+    workspace_id = uuid4()
+    po = interpret_cross_dataset(
+        None,  # type: ignore[arg-type]
+        workspace_id,
+        "What is the total purchase order value by project?",
+        catalog,
+        memory=None,
+        started=0,
+        timeout_ms=1000,
+    )
+    assert po is not None
+    assert po.response is not None
+    assert po.response.status == "clarification_needed"
+    assert "not approved" in po.response.answer.lower() or "no approved" in po.response.answer.lower()
+    invoice = interpret_cross_dataset(
+        None,  # type: ignore[arg-type]
+        workspace_id,
+        "What are invoice totals by project?",
+        catalog,
+        memory=None,
+        started=0,
+        timeout_ms=1000,
+    )
+    # Fixture catalog has no invoices table; the point is the business path still runs.
+    assert invoice is not None
+    assert invoice.response is not None
+    assert invoice.response.status in {"clarification_needed", "unsupported"}
+    expense = interpret_cross_dataset(
+        None,  # type: ignore[arg-type]
+        workspace_id,
+        "Show 2024 transaction expenditure grouped by project.",
+        catalog,
+        memory=None,
+        started=0,
+        timeout_ms=1000,
+    )
+    assert expense is None
 
 
 def test_approved_vendor_path_sums_the_purchase_order_grain():

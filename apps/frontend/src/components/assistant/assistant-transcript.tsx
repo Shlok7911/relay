@@ -1,14 +1,13 @@
-import Link from "next/link";
 import { StructuredAnswer } from "@/components/assistant/structured-answer";
 import { UnifiedAnswer } from "@/components/assistant/unified-answer";
 import {
-  answerSegments,
   citationLabel,
   sourceCountLabel,
   type AssistantAnswer,
   type Citation,
   type RetrievalHit,
 } from "@/lib/assistant/answer";
+import { CitedProse } from "@/components/assistant/cited-prose";
 import type { UnifiedAssistantResponse } from "@/lib/assistant/query";
 import type { StructuredQueryResult } from "@/lib/assistant/structured";
 
@@ -24,29 +23,33 @@ export function AssistantTranscript({
   onClarificationSelect,
   onRetry,
   onUnifiedClarification,
+  onCitationSelect,
+  priorUserQuestions = [],
 }: {
   messages: ChatMessage[];
   onClarificationSelect?: (option: string, originalQuestion: string) => void;
   onRetry?: (question: string) => void;
   onUnifiedClarification?: (option: string) => void;
+  onCitationSelect?: (citation: Citation) => void;
+  priorUserQuestions?: string[];
 }) {
   if (messages.length === 0) {
-    return (
-      <p className="text-body text-muted-foreground">
-        Ask a question about this workspace. Relay searches documents and business data automatically.
-      </p>
-    );
+    return null;
   }
   return (
-    <ol className="flex flex-col gap-4" aria-live="polite">
+    <ol className="flex flex-col gap-5" aria-live="polite" data-assistant-transcript="true">
       {messages.map((message) => (
-        <li key={message.id}>
+        <li key={message.id} className={message.role === "user" ? "flex justify-end" : "flex justify-start"}>
           {message.role === "user" ? <UserMessage text={message.text} /> : null}
-          {message.role === "assistant" ? <AssistantMessage result={message.result} /> : null}
+          {message.role === "assistant" ? (
+            <AssistantMessage result={message.result} onCitationSelect={onCitationSelect} />
+          ) : null}
           {message.role === "unified" ? (
             <UnifiedAnswer
               result={message.result}
               onClarificationSelect={onUnifiedClarification}
+              onCitationSelect={onCitationSelect}
+              priorUserQuestions={priorUserQuestions}
               onRetry={
                 message.result.status === "provider_error"
                   ? () => onRetry?.(message.result.conversation_context.original_question ?? message.result.question)
@@ -58,7 +61,10 @@ export function AssistantTranscript({
             <StructuredAnswer result={message.result} onClarificationSelect={onClarificationSelect} />
           ) : null}
           {message.role === "error" ? (
-            <div role="alert" className="rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-body text-foreground">
+            <div
+              role="alert"
+              className="w-full max-w-full rounded-2xl border border-danger-border bg-danger-subtle px-4 py-3 text-body text-foreground"
+            >
               <p>{message.message}</p>
               {message.retryQuestion && onRetry ? (
                 <button
@@ -79,16 +85,22 @@ export function AssistantTranscript({
 
 function UserMessage({ text }: { text: string }) {
   return (
-    <div className="ml-auto max-w-2xl rounded-xl bg-accent px-4 py-3 text-body text-accent-foreground">
+    <div className="user-message w-fit max-w-[85%] cursor-text select-text whitespace-pre-wrap rounded-2xl bg-accent px-4 py-2.5 text-body text-accent-foreground">
       {text}
     </div>
   );
 }
 
-function AssistantMessage({ result }: { result: AssistantAnswer }) {
+function AssistantMessage({
+  result,
+  onCitationSelect,
+}: {
+  result: AssistantAnswer;
+  onCitationSelect?: (citation: Citation) => void;
+}) {
   if (result.insufficient_evidence) {
     return (
-      <section role="status" className="max-w-3xl rounded-xl border border-info-border bg-info-background px-4 py-4">
+      <section role="status" className="w-full max-w-full rounded-2xl border border-info-border bg-info-background px-4 py-4">
         <h2 className="text-h4 text-foreground">Not enough information</h2>
         <p className="mt-2 whitespace-pre-wrap text-body text-foreground">{result.answer}</p>
         <SourceSummary result={result} />
@@ -96,23 +108,11 @@ function AssistantMessage({ result }: { result: AssistantAnswer }) {
       </section>
     );
   }
-  const citations = new Map(result.citations.map((citation) => [citation.marker, citation]));
   const conflicts = result.conflicts ?? [];
   return (
-    <article className="max-w-3xl rounded-xl border border-card-border bg-card px-4 py-4 shadow-sm">
+    <article className="w-full max-w-full">
       <SourceSummary result={result} />
-      <p className="whitespace-pre-wrap text-body text-foreground">
-        {answerSegments(result.answer).map((segment, index) => {
-          if (segment.kind === "text") return <span key={index}>{segment.text}</span>;
-          const citation = citations.get(segment.marker);
-          if (!citation) return <span key={index}>{`[${segment.marker}]`}</span>;
-          return (
-            <a key={index} href={`#source-${citation.chunk_id}`} className="text-link">
-              [{segment.marker}]
-            </a>
-          );
-        })}
-      </p>
+      <CitedProse answer={result.answer} citations={result.citations} onCitationSelect={onCitationSelect} />
       {result.inferences.length > 0 ? (
         <div className="mt-4 border-t border-border pt-3">
           <h3 className="text-label text-muted-foreground uppercase">Inference</h3>
@@ -143,7 +143,7 @@ function AssistantMessage({ result }: { result: AssistantAnswer }) {
         <ul className="mt-2 flex flex-col gap-2">
           {result.citations.map((citation) => (
             <li key={citation.chunk_id}>
-              <SourceCitation citation={citation} />
+              <SourceCitation citation={citation} onCitationSelect={onCitationSelect} />
             </li>
           ))}
         </ul>
@@ -214,19 +214,25 @@ function RetrievalRow({ hit }: { hit: RetrievalHit }) {
   );
 }
 
-function SourceCitation({ citation }: { citation: Citation }) {
+function SourceCitation({
+  citation,
+  onCitationSelect,
+}: {
+  citation: Citation;
+  onCitationSelect?: (citation: Citation) => void;
+}) {
   return (
-    <details id={`source-${citation.chunk_id}`} className="rounded-lg border border-border bg-surface-secondary px-3 py-2">
-      <summary className="cursor-pointer text-body-sm text-foreground">
-        [{citation.marker}] {citationLabel(citation)}
-      </summary>
-      <p className="mt-2 whitespace-pre-wrap text-body-sm text-foreground">{citation.excerpt}</p>
-      <Link
-        href={`/knowledge/${citation.document_id}#chunk-${citation.chunk_id}`}
-        className="mt-2 inline-flex text-body-sm text-link no-underline hover:underline"
+    <div className="rounded-lg border border-border bg-surface-secondary px-3 py-2">
+      <button
+        type="button"
+        className="text-left text-body-sm text-link underline decoration-border-strong underline-offset-2 hover:decoration-link"
+        data-document-id={citation.document_id}
+        data-chunk-id={citation.chunk_id}
+        onClick={() => onCitationSelect?.(citation)}
       >
-        Open source
-      </Link>
-    </details>
+        [{citation.marker}] {citationLabel(citation)}
+      </button>
+      <p className="mt-2 whitespace-pre-wrap text-body-sm text-foreground">{citation.excerpt}</p>
+    </div>
   );
 }

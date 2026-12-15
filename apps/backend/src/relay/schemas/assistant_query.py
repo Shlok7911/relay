@@ -77,6 +77,7 @@ class AssistantQueryResponse(BaseModel):
     excluded_record_count: int = 0
     used_fallback: bool = False
     dropped_claims: bool = False
+    suggested_questions: list[str] = Field(default_factory=list)
     conversation_context: ConversationContext
     sources_used: list[str] = Field(default_factory=list)
     provenance: dict[str, Any] = Field(default_factory=dict)

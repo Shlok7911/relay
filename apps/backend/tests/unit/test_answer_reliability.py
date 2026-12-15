@@ -143,6 +143,20 @@ def test_a_keyword_overlap_without_support_is_not_enough():
     assert claim_text_supported("Reports are due within thirty days.", excerpt) is True
 
 
+def test_an_unrelated_negation_does_not_drop_a_supported_table_row():
+    excerpt = (
+        "4. Approval hierarchy\n"
+        "| Above USD 10,000 or unbudgeted commitment | CFO; CEO where delegation requires |\n"
+        "No employee may approve their own claim."
+    )
+    claim = (
+        "The employee expense reimbursement policy states a different hierarchy: "
+        "above USD 10,000 or an unbudgeted commitment requires CFO, and CEO where delegation requires"
+    )
+    assert claim_text_supported(claim, excerpt) is True
+    assert claim_text_supported("An employee may approve their own claim.", excerpt) is False
+
+
 def test_identifiers_and_dates_must_appear_in_the_cited_excerpt():
     excerpt = "Contract CTR-2024-014 notice deadline is 60 days before expiry. Effective date: 2024-01-01."
 
