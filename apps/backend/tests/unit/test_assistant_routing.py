@@ -294,6 +294,122 @@ def test_openrouter_router_uses_strict_json_schema_and_validates_ids():
     assert user["question"] == "Reimbursement limits and claims?"
     assert "sample_values" not in json.dumps(user["catalog"])
     assert request["extra_body"]["provider"]["require_parameters"] is True
+    assert request["extra_body"]["reasoning"] == {"effort": "low"}
+    assert request["max_completion_tokens"] == 8192
+    assert request["response_format"]["type"] == "json_schema"
+
+
+def _valid_route_payload(**overrides) -> dict:
+    payload = {
+        "route": "documents",
+        "interpreted_intent": "Find the annual leave policy",
+        "candidate_document_ids": [],
+        "candidate_dataset_ids": [],
+        "clarification_question": None,
+        "clarification_options": [],
+        "reasoning_summary": "Policy language.",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_truncated_json_is_never_a_routing_decision(caplog):
+    catalog, doc_id, _dataset_id = _catalog()
+    partial = '{"route": "documents", "interpreted_intent": "leave policy", "note": "EMPLOYEE-SALARY-9912"'
+    healed = _valid_route_payload(
+        candidate_document_ids=[str(doc_id)],
+        reasoning_summary="Closed by the provider after the cutoff.",
+    )
+    client = _FakeClient(
+        [
+            _completion(partial, finish_reason="length"),
+            _completion(healed, finish_reason="length"),
+        ]
+    )
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    with caplog.at_level(logging.WARNING), pytest.raises(AssistantError) as exc:
+        decide_route("What is the leave policy?", catalog, router=router)
+
+    assert exc.value.code == "invalid_model_output"
+    assert exc.value.status_code == 502
+    assert exc.value.message == "The assistant returned an unusable routing decision."
+    assert len(client.chat.completions.calls) == 2
+    assert "compact JSON object only" in client.chat.completions.calls[1]["messages"][-1]["content"]
+    assert (
+        "capability router parse failed model=meta/muse-ember-1.1:free "
+        "exception=JSONDecodeError finish_reason=length content_empty=False"
+    ) in caplog.text
+    assert (
+        "capability router parse failed model=meta/muse-ember-1.1:free "
+        "exception=none finish_reason=length content_empty=False"
+    ) in caplog.text
+    assert partial not in caplog.text
+    assert "EMPLOYEE-SALARY-9912" not in caplog.text
+    assert "Closed by the provider" not in caplog.text
+    for request in client.chat.completions.calls:
+        assert request["max_completion_tokens"] == 8192
+        assert request["response_format"]["json_schema"]["strict"] is True
+        assert request["extra_body"]["reasoning"] == {"effort": "low"}
+
+
+def test_complete_structured_response_is_accepted_only_after_truncation_retry():
+    catalog, doc_id, dataset_id = _catalog()
+    invented = str(uuid4())
+    partial = '{"route": "unsupported", "interpreted_intent":'
+    complete = _valid_route_payload(
+        route="hybrid",
+        interpreted_intent="Policy and spend",
+        candidate_document_ids=[str(doc_id), invented],
+        candidate_dataset_ids=[str(dataset_id)],
+        reasoning_summary="Needs both sources.",
+    )
+    client = _FakeClient(
+        [
+            _completion(partial, finish_reason="length"),
+            _completion(complete, finish_reason="stop"),
+        ]
+    )
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    decision = decide_route("Reimbursement limits and claims?", catalog, router=router)
+
+    assert decision.route == "hybrid"
+    assert decision.required_capabilities == ("documents", "structured_data")
+    assert decision.candidate_document_ids == (doc_id,)
+    assert decision.candidate_dataset_ids == (dataset_id,)
+    assert invented in decision.dropped_document_ids
+    assert len(client.chat.completions.calls) == 2
+    request = client.chat.completions.calls[1]
+    schema = request["response_format"]["json_schema"]
+    assert request["response_format"]["type"] == "json_schema"
+    assert schema["name"] == "relay_assistant_route"
+    assert schema["strict"] is True
+    assert schema["schema"]["additionalProperties"] is False
+    assert request["max_completion_tokens"] == 8192
+    assert request["extra_body"]["provider"]["require_parameters"] is True
+    assert request["extra_body"]["reasoning"] == {"effort": "low"}
+
+
+def test_openai_router_keeps_the_smaller_budget_without_openrouter_controls():
+    catalog, doc_id, _dataset_id = _catalog()
+    client = _FakeClient(
+        [_completion(_valid_route_payload(route="documents", candidate_document_ids=[str(doc_id)]))]
+    )
+    router = OpenAICapabilityRouter(
+        _settings(rag_llm_provider="openai", rag_llm_model="gpt-4.1-mini"),
+        client=client,
+    )
+
+    decision = decide_route("What is the leave policy?", catalog, router=router)
+
+    assert decision.route == "documents"
+    assert decision.candidate_document_ids == (doc_id,)
+    request = client.chat.completions.calls[0]
+    assert request["max_completion_tokens"] == 4000
+    assert request["store"] is False
+    assert "extra_body" not in request
+    assert request["response_format"]["json_schema"]["strict"] is True
 
 
 def test_router_rejects_unusable_model_output():

@@ -16,6 +16,10 @@ logger = get_logger(__name__)
 
 _SCHEMA_NAME = "relay_assistant_route"
 _MAX_COMPLETION_TOKENS = 4000
+# liquid/lfm-3-1.7b:free allows 8192 completion tokens. It reasons before the
+# JSON, and those tokens share this budget. 4000 ends the object early
+# (finish_reason=length) before json.loads can succeed.
+_OPENROUTER_MAX_COMPLETION_TOKENS = 8192
 _RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 _AUTH_STATUS = frozenset({401, 403})
 _COMPLETE_FINISH = frozenset({None, "stop"})
@@ -153,6 +157,10 @@ def _completion_request(settings: Settings, messages: list[dict[str, str]]) -> d
     if provider == "openai":
         body["store"] = False
     if provider == "openrouter":
+        # Chat Completions structured output: response_format json_schema, strict.
+        # reasoning.effort=low keeps the pre-answer trace near a fifth of the
+        # completion budget. The budget is this model's provider maximum.
+        body["max_completion_tokens"] = _OPENROUTER_MAX_COMPLETION_TOKENS
         body["extra_body"] = {
             "provider": {"require_parameters": True},
             "reasoning": {"effort": "low"},
@@ -232,7 +240,9 @@ def _parse_completion(completion: Any, *, model: str) -> tuple[dict[str, Any] | 
             loaded = None
             parse_error = type(exc)
         parsed = loaded if isinstance(loaded, dict) else None
-    if parsed is not None and finish in _COMPLETE_FINISH | {"length"}:
+    # A length finish is a cut-off generation. Bracket healing can make the
+    # fragment json.loads; that object is still not a routing decision.
+    if parsed is not None and finish in _COMPLETE_FINISH:
         return parsed, False
     _log_parse_failure(
         model=_safe_model_id(getattr(completion, "model", None), model),
