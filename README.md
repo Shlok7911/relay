@@ -269,8 +269,10 @@ Create local env files from the examples. **Never commit real secrets.**
 | `RAG_RETRIEVAL_MODE` | Backend | No | `vector` (default) or `hybrid` |
 | `RAG_TOP_K` / `RAG_MIN_SIMILARITY` | Backend | No | Retrieval knobs |
 | `AUTH_MODE` | Backend | No | `dev_header` (default). Identity mode is not implemented |
+| `RELAY_SERVICE_SECRET` | Backend and frontend | On public deploy | Shared server-side secret. FastAPI expects `X-Relay-Service-Token`. Not a `NEXT_PUBLIC_` variable |
+| `RELAY_DEMO_MODE` | Backend and frontend | On public deploy | `true` blocks writes, uploads, imports, and workspace changes. Read-only queries stay available |
+| `RELAY_WORKSPACE_ID` | Backend and frontend | Frontend yes; backend on public deploy | Workspace the BFF sends. When set on FastAPI, a different `X-Workspace-Id` is rejected |
 | `RELAY_API_BASE` | Frontend | Yes | Backend origin, default `http://127.0.0.1:8000` |
-| `RELAY_WORKSPACE_ID` | Frontend | Yes | UUID of the workspace the BFF will send as `X-Workspace-Id` |
 
 Placeholder files: [`apps/backend/.env.example`](apps/backend/.env.example), [`apps/frontend/.env.example`](apps/frontend/.env.example).
 

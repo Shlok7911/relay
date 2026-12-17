@@ -6,10 +6,15 @@ const WORKSPACE_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type RelayConfig =
-  | { ok: true; base: string; workspaceId: string }
+  | { ok: true; base: string; workspaceId: string; serviceToken: string }
   | {
       ok: false;
-      code: "workspace_not_configured" | "workspace_disabled" | "workspace_invalid" | "api_base_invalid";
+      code:
+        | "workspace_not_configured"
+        | "workspace_disabled"
+        | "workspace_invalid"
+        | "api_base_invalid"
+        | "service_secret_not_configured";
       message: string;
     };
 
@@ -23,6 +28,14 @@ export async function readRelayConfig(): Promise<RelayConfig> {
     };
   }
   const workspaceId = process.env.RELAY_WORKSPACE_ID?.trim() ?? "";
+  const serviceToken = process.env.RELAY_SERVICE_SECRET?.trim() ?? "";
+  if (demoModeEnabled() && !serviceToken) {
+    return {
+      ok: false,
+      code: "service_secret_not_configured",
+      message: "The workspace service credential is not configured.",
+    };
+  }
   if (!workspaceId) {
     return {
       ok: false,
@@ -43,10 +56,15 @@ export async function readRelayConfig(): Promise<RelayConfig> {
     if (url.protocol !== "http:" && url.protocol !== "https:") {
       return { ok: false, code: "api_base_invalid", message: "The workspace service address is not valid." };
     }
-    return { ok: true, base: url.toString().replace(/\/$/, ""), workspaceId };
+    return { ok: true, base: url.toString().replace(/\/$/, ""), workspaceId, serviceToken };
   } catch {
     return { ok: false, code: "api_base_invalid", message: "The workspace service address is not valid." };
   }
+}
+
+function demoModeEnabled(): boolean {
+  const raw = process.env.RELAY_DEMO_MODE?.trim().toLowerCase() ?? "";
+  return raw === "1" || raw === "true" || raw === "yes";
 }
 
 export function configFailure(config: Extract<RelayConfig, { ok: false }>): RelayFailure {

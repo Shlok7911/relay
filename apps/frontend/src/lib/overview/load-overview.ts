@@ -1,5 +1,6 @@
 import { readRelayFailure } from "@/lib/api/errors";
-import { readRelayConfig } from "@/lib/api/relay";
+import { readRelayConfig, type RelayConfig } from "@/lib/api/relay";
+import { relayServiceHeaders } from "@/lib/api/upstream";
 import {
   parseStructuredQueryResponse,
   type StructuredQueryResult,
@@ -47,18 +48,18 @@ export async function loadOverview(): Promise<OverviewResult> {
     return { ok: false, message: config.message };
   }
 
-  const workspaceResult = await fetchWorkspace(config.base, config.workspaceId);
+  const workspaceResult = await fetchWorkspace(config);
   if (!workspaceResult.ok) {
     return { ok: false, message: workspaceResult.message };
   }
 
   const [datasetsResult, documentsResult, headcountResult, currencyResult, relationshipsResult] =
     await Promise.all([
-      fetchJson(config.base, config.workspaceId, "datasets"),
-      fetchJson(config.base, config.workspaceId, "documents"),
-      fetchJson(config.base, config.workspaceId, "datasets/headcount-source"),
-      fetchJson(config.base, config.workspaceId, "datasets/reporting-currency"),
-      fetchJson(config.base, config.workspaceId, "relationships"),
+      fetchJson(config, "datasets"),
+      fetchJson(config, "documents"),
+      fetchJson(config, "datasets/headcount-source"),
+      fetchJson(config, "datasets/reporting-currency"),
+      fetchJson(config, "relationships"),
     ]);
 
   const datasets = datasetsResult.ok ? parseDatasetList(datasetsResult.body) : null;
@@ -73,9 +74,9 @@ export async function loadOverview(): Promise<OverviewResult> {
 
   const runEmployeeQuery = headcount?.status === "configured";
   const [expenditureQuery, employeeQuery] = await Promise.all([
-    runStructuredQuery(config.base, config.workspaceId, EXPENDITURE_BY_QUARTER_QUESTION),
+    runStructuredQuery(config, EXPENDITURE_BY_QUARTER_QUESTION),
     runEmployeeQuery
-      ? runStructuredQuery(config.base, config.workspaceId, EMPLOYEE_COUNT_QUESTION)
+      ? runStructuredQuery(config, EMPLOYEE_COUNT_QUESTION)
       : Promise.resolve(null),
   ]);
 
@@ -108,17 +109,15 @@ function shellWorkspace(): OverviewWorkspace {
   return { name: ACTIVE_WORKSPACE_NAME, id: null, slug: null };
 }
 
+type RelayReady = Extract<RelayConfig, { ok: true }>;
+
 async function fetchWorkspace(
-  base: string,
-  workspaceId: string,
+  config: RelayReady,
 ): Promise<{ ok: true; workspace: OverviewWorkspace } | { ok: false; message: string }> {
   let response: Response;
   try {
-    response = await fetch(`${base}/api/v1/workspaces/${encodeURIComponent(workspaceId)}`, {
-      headers: {
-        Accept: "application/json",
-        "X-Workspace-Id": workspaceId,
-      },
+    response = await fetch(`${config.base}/api/v1/workspaces/${encodeURIComponent(config.workspaceId)}`, {
+      headers: relayServiceHeaders(config),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -154,17 +153,13 @@ async function fetchWorkspace(
 }
 
 async function fetchJson(
-  base: string,
-  workspaceId: string,
+  config: RelayReady,
   path: string,
 ): Promise<{ ok: true; body: unknown } | { ok: false; error: string }> {
   let response: Response;
   try {
-    response = await fetch(`${base}/api/v1/${path}`, {
-      headers: {
-        Accept: "application/json",
-        "X-Workspace-Id": workspaceId,
-      },
+    response = await fetch(`${config.base}/api/v1/${path}`, {
+      headers: relayServiceHeaders(config),
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
     });
@@ -183,19 +178,14 @@ async function fetchJson(
 }
 
 async function runStructuredQuery(
-  base: string,
-  workspaceId: string,
+  config: RelayReady,
   question: string,
 ): Promise<StructuredQueryResult | null> {
   let response: Response;
   try {
-    response = await fetch(`${base}/api/v1/datasets/query`, {
+    response = await fetch(`${config.base}/api/v1/datasets/query`, {
       method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        "X-Workspace-Id": workspaceId,
-      },
+      headers: relayServiceHeaders(config, { "Content-Type": "application/json" }),
       body: JSON.stringify({ question }),
       cache: "no-store",
       signal: AbortSignal.timeout(25000),

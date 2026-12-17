@@ -92,8 +92,19 @@ describe("relay proxy relationship allowlist", () => {
     assert.equal(allowed("POST", ["datasets", datasetId]), false);
     assert.equal(allowed("GET", ["datasets", datasetId, "file"]), false);
     assert.equal(allowed("PUT", ["datasets", datasetId, "columns", columnId]), false);
-    assert.match(source, /headers\.set\("X-Workspace-Id", config\.workspaceId\)/);
+    const upstream = readFileSync(
+      fileURLToPath(new URL("../../../../lib/api/upstream.ts", import.meta.url)),
+      "utf8",
+    );
+    const relayConfig = readFileSync(fileURLToPath(new URL("../../../../lib/api/relay.ts", import.meta.url)), "utf8");
+    assert.match(source, /relayServiceHeaders\(config\)/);
+    assert.match(upstream, /headers\.set\("X-Workspace-Id", config\.workspaceId\)/);
+    assert.match(upstream, /X-Relay-Service-Token/);
+    assert.match(relayConfig, /RELAY_SERVICE_SECRET/);
+    assert.doesNotMatch(relayConfig, /NEXT_PUBLIC_RELAY_SERVICE_SECRET/);
     assert.doesNotMatch(source, /request\.headers\.get\("x-workspace-id"\)/i);
+    assert.doesNotMatch(source, /request\.headers\.get\("authorization"\)/i);
+    assert.doesNotMatch(source, /request\.headers\.get\("x-relay-service-token"\)/i);
   });
 
   it("returns not_found before contacting the workspace service", () => {
@@ -104,6 +115,6 @@ describe("relay proxy relationship allowlist", () => {
     assert.ok(guard < missing && missing < connect);
     assert.match(source, /export async function PATCH/);
     assert.match(source, /export async function DELETE/);
-    assert.match(source, /X-Workspace-Id/);
+    assert.match(source, /relayServiceHeaders\(config\)/);
   });
 });

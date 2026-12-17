@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { configFailure, readRelayConfig } from "@/lib/api/relay";
+import { relayServiceHeaders } from "@/lib/api/upstream";
 
 const JOB = "[0-9a-fA-F-]{36}";
 
@@ -77,9 +78,7 @@ async function forward(request: Request, parts: string[]): Promise<Response> {
     return jsonError(failure.status, failure.code, failure.message);
   }
 
-  const headers = new Headers();
-  headers.set("Accept", "application/json");
-  headers.set("X-Workspace-Id", config.workspaceId);
+  const headers = relayServiceHeaders(config);
   const contentType = request.headers.get("content-type");
   if (contentType && request.method !== "GET") headers.set("content-type", contentType);
   const length = request.headers.get("content-length");

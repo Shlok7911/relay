@@ -1,5 +1,6 @@
 import { networkFailure, readRelayFailure, type RelayFailure } from "@/lib/api/errors";
 import { configFailure, readRelayConfig } from "@/lib/api/relay";
+import { relayServiceHeaders } from "@/lib/api/upstream";
 import { assistSnapshotFrom, type AssistSnapshot } from "@/lib/imports/assist";
 import { mappingMode } from "@/lib/imports/mapping";
 import {
@@ -53,10 +54,7 @@ export async function loadMappingAssist(jobId: string): Promise<AssistSnapshot> 
   let response: Response;
   try {
     response = await fetch(`${config.base}/api/v1/imports/${encodeURIComponent(jobId)}/mapping-assist`, {
-      headers: {
-        Accept: "application/json",
-        "X-Workspace-Id": config.workspaceId,
-      },
+      headers: relayServiceHeaders(config),
       cache: "no-store",
       signal: AbortSignal.timeout(60_000),
     });
@@ -142,10 +140,7 @@ async function loadJson<T>(path: string, parse: (value: unknown) => T | null, in
   let response: Response;
   try {
     response = await fetch(`${config.base}/api/v1/${path}`, {
-      headers: {
-        Accept: "application/json",
-        "X-Workspace-Id": config.workspaceId,
-      },
+      headers: relayServiceHeaders(config),
       cache: "no-store",
       signal: AbortSignal.timeout(60_000),
     });

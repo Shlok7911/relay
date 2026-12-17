@@ -1,5 +1,6 @@
 import { readRelayFailure } from "@/lib/api/errors";
 import { readRelayConfig } from "@/lib/api/relay";
+import { relayServiceHeaders } from "@/lib/api/upstream";
 import { parseChunkList, parseDocument, parseDocumentList, type KnowledgeChunk, type KnowledgeDocument } from "@/lib/knowledge/parse";
 
 export async function loadDocuments(): Promise<{ documents: KnowledgeDocument[]; error: string | null }> {
@@ -30,7 +31,7 @@ async function relayFetch(path: string): Promise<{ ok: true; body: unknown } | {
   let response: Response;
   try {
     response = await fetch(`${config.base}/api/v1/${path}`, {
-      headers: { Accept: "application/json", "X-Workspace-Id": config.workspaceId },
+      headers: relayServiceHeaders(config),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });

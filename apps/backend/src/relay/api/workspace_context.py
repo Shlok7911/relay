@@ -2,8 +2,11 @@
 
 Route modules accept ``WorkspaceContext`` and do not read a client workspace
 header. In ``dev_header`` mode this module checks that header against a
-workspace row. The identity adapter is not wired: a membership grant is the
-authorization source, and a disagreeing header is rejected.
+workspace row. The header selects context. It is not a credential.
+
+When ``RELAY_WORKSPACE_ID`` is set, the header must match that workspace.
+The identity adapter is not wired: a membership grant is the authorization
+source, and a disagreeing header is rejected.
 """
 
 from collections.abc import Callable
@@ -51,10 +54,12 @@ def require_workspace(
     """Supply workspace context. The header is read only in this dependency."""
 
     require_dev_mode()
-    return resolve_dev_header(
+    context = resolve_dev_header(
         workspace_header,
         exists=lambda workspace_id: session.get(Workspace, workspace_id) is not None,
     )
+    _enforce_configured_workspace(context.workspace_id)
+    return context
 
 
 def resolve_dev_header(
@@ -92,6 +97,24 @@ def resolve_identity(grant: MembershipGrant, header_value: str | None) -> Worksp
         principal_id=grant.principal_id,
         auth_mode="identity",
     )
+
+
+def _enforce_configured_workspace(workspace_id: UUID) -> None:
+    """Reject a header that tries to leave the deployed workspace.
+
+    An empty setting keeps local multi-workspace tests unchanged.
+    """
+
+    raw = get_settings().configured_workspace_id.strip()
+    if not raw:
+        return
+    pinned = _parse_uuid(raw)
+    if pinned is None or pinned != workspace_id:
+        raise APIError(
+            403,
+            "workspace_mismatch",
+            "The workspace header does not match the configured workspace.",
+        )
 
 
 def _identity_not_implemented() -> APIError:

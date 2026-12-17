@@ -3810,11 +3810,16 @@ def _answered(
 
 
 def _rate_book(session: Session, workspace_id: UUID) -> RateBook:
+    from relay.core.config import get_settings
     from relay.fx.service import DatabaseRateBook
     from relay.structured.governance import fx_policy_for_workspace
 
     stored = fx_policy_for_workspace(session, workspace_id)
-    return DatabaseRateBook(session, policy=stored.as_rate_policy())
+    return DatabaseRateBook(
+        session,
+        policy=stored.as_rate_policy(),
+        allow_refresh=not get_settings().demo_mode,
+    )
 
 
 def _answer_spot(

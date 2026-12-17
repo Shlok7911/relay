@@ -67,6 +67,13 @@ class Settings(BaseSettings):
     rag_hybrid_lexical_weight: float = Field(default=1.0, ge=0, le=10)
     rag_debug_retrieval: bool = False
     auth_mode: Literal["dev_header", "identity"] = "dev_header"
+    # Shared with the Vercel BFF. Empty keeps local tests unchanged.
+    # When set, every /api request must send the same value.
+    # Demo mode with an empty secret fails closed.
+    service_secret: str = Field(default="", validation_alias=AliasChoices("RELAY_SERVICE_SECRET"))
+    demo_mode: bool = Field(default=False, validation_alias=AliasChoices("RELAY_DEMO_MODE"))
+    # When set, X-Workspace-Id must match this workspace. It is not a credential.
+    configured_workspace_id: str = Field(default="", validation_alias=AliasChoices("RELAY_WORKSPACE_ID"))
     upload_max_bytes: int = 25 * 1024 * 1024
     temp_dir: str = ""
     fx_preferred_provider: str = "frankfurter"

@@ -34,7 +34,10 @@ def _load_backend_env() -> None:
         if not stripped or stripped.startswith("#") or "=" not in stripped:
             continue
         key, value = stripped.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
+        parsed = value.strip()
+        if len(parsed) >= 2 and parsed[0] == parsed[-1] and parsed[0] in {'"', "'"}:
+            parsed = parsed[1:-1]
+        os.environ.setdefault(key.strip(), parsed)
     get_settings.cache_clear()
 
 
@@ -42,6 +45,8 @@ def _load_backend_env() -> None:
 def database():
     _load_backend_env()
     url = get_settings().database_url
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
     admin = create_engine(url, pool_pre_ping=True, poolclass=NullPool)
     try:
         with admin.connect() as probe:

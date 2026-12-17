@@ -1,12 +1,14 @@
 """Deterministic routing validation and OpenRouter JSON-schema wiring."""
 
 import json
+import logging
 from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 
 from relay.assistant.errors import AssistantError
+from relay.assistant.orchestrator import select_route
 from relay.assistant.plan import parse_routing_draft, validate_routing_decision
 from relay.assistant.router import OpenAICapabilityRouter, build_capability_router, decide_route
 from relay.assistant.schemas import (
@@ -319,3 +321,154 @@ def test_build_router_requires_configuration():
     with pytest.raises(AssistantError) as exc:
         build_capability_router(_settings(openrouter_api_key=None, openai_api_key=None))
     assert exc.value.code == "assistant_not_configured"
+
+
+_API_KEY = "sk-or-v1-supersecretkey"
+_SERVICE_TOKEN = "relay-service-token-9912"
+_PROMPT = "What is the standard Priority 1 SLA for employee Alice?"
+_DOCUMENT = "CONFIDENTIAL leave policy: Alice earns 9912 QAR."
+
+
+class _OpenRouterStatusError(Exception):
+    def __init__(self, status_code: int, body: dict | None, *, response: object | None = None) -> None:
+        self.status_code = status_code
+        self.body = body
+        self.response = response
+        self.request = SimpleNamespace(headers={"Authorization": f"Bearer {_API_KEY}"})
+        super().__init__(f"provider error Authorization: Bearer {_API_KEY}")
+
+
+def _parameter_error_body() -> dict:
+    return {
+        "error": {
+            "message": "No endpoints found that can handle the requested parameters.",
+            "code": 404,
+            "metadata": {
+                "provider_name": "ExampleProvider",
+                "raw": json.dumps(
+                    {
+                        "error": {"message": f"upstream rejected parameters token={_SERVICE_TOKEN}", "code": 404},
+                        "messages": [{"role": "user", "content": _PROMPT}],
+                        "document": _DOCUMENT,
+                    }
+                ),
+                "messages": [{"role": "system", "content": _PROMPT}],
+                "authorization": f"Bearer {_API_KEY}",
+            },
+        }
+    }
+
+
+def test_openrouter_error_logs_status_and_sanitized_body(caplog):
+    catalog, _, _ = _catalog()
+    secret_header = f"Bearer {_API_KEY}"
+    response = SimpleNamespace(
+        headers={"Authorization": secret_header},
+        text=json.dumps({"error": {"message": _DOCUMENT, "code": 400}}),
+        json=lambda: {"error": {"message": "Provider returned an error.", "code": 400}},
+    )
+    client = _FakeClient([_OpenRouterStatusError(400, None, response=response)])
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    with caplog.at_level(logging.WARNING), pytest.raises(AssistantError) as exc:
+        decide_route(_PROMPT, catalog, router=router)
+
+    assert exc.value.code == "invalid_model_output"
+    assert exc.value.status_code == 502
+    assert exc.value.message == "The assistant returned an unusable routing decision."
+    assert _API_KEY not in exc.value.message
+    assert "assistant router failed status=400 error=_OpenRouterStatusError" in caplog.text
+    assert "body=code=400 message=Provider returned an error." in caplog.text
+    assert _API_KEY not in caplog.text
+    assert _SERVICE_TOKEN not in caplog.text
+    assert secret_header not in caplog.text
+    assert _PROMPT not in caplog.text
+    assert _DOCUMENT not in caplog.text
+    request = client.chat.completions.calls[0]
+    assert request["response_format"]["json_schema"]["strict"] is True
+    assert request["extra_body"]["provider"]["require_parameters"] is True
+    assert request["extra_body"]["reasoning"] == {"effort": "low"}
+    assert request["model"] == "meta/muse-ember-1.1:free"
+
+
+def test_retryable_openrouter_error_keeps_the_unavailable_response(caplog):
+    catalog, _, _ = _catalog()
+    client = _FakeClient(
+        [_OpenRouterStatusError(502, {"error": {"message": "Provider returned an error.", "code": 502}})]
+    )
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    with caplog.at_level(logging.WARNING), pytest.raises(AssistantError) as exc:
+        decide_route(_PROMPT, catalog, router=router)
+
+    assert exc.value.code == "assistant_unavailable"
+    assert exc.value.status_code == 503
+    assert exc.value.message == "The assistant is unavailable."
+    assert "status=502" in caplog.text
+    assert "body=code=502 message=Provider returned an error." in caplog.text
+    assert _API_KEY not in caplog.text
+    assert _PROMPT not in caplog.text
+
+
+def test_unsupported_parameters_keep_the_provider_unavailable_route(caplog):
+    client = _FakeClient([_OpenRouterStatusError(404, _parameter_error_body())])
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    with caplog.at_level(logging.WARNING):
+        decision = select_route(
+            SimpleNamespace(),
+            uuid4(),
+            _PROMPT,
+            router=router,
+            catalog=RoutingCatalog(),
+        )
+
+    assert decision.route == "unsupported"
+    assert decision.warnings == ("provider_unavailable",)
+    assert decision.required_capabilities == ()
+    assert "no provider endpoint supports the request parameters" in caplog.text
+    assert "model=meta/muse-ember-1.1:free" in caplog.text
+    assert "status=404" in caplog.text
+    assert "message=No endpoints found that can handle the requested parameters." in caplog.text
+    assert "provider_name=ExampleProvider" in caplog.text
+    assert "upstream rejected parameters" in caplog.text
+    assert _API_KEY not in caplog.text
+    assert _SERVICE_TOKEN not in caplog.text
+    assert _PROMPT not in caplog.text
+    assert _DOCUMENT not in caplog.text
+    assert '"messages"' not in caplog.text
+    request = client.chat.completions.calls[0]
+    assert request["response_format"]["json_schema"]["strict"] is True
+    assert request["extra_body"]["provider"]["require_parameters"] is True
+
+
+def test_parse_failure_logs_model_exception_finish_and_empty_content(caplog):
+    catalog, _, _ = _catalog()
+    leaked = '{"route": "documents", "note": "EMPLOYEE-SALARY-9912"'
+    client = _FakeClient([_completion(leaked, finish_reason="stop")])
+    router = OpenAICapabilityRouter(_settings(), client=client)
+
+    with caplog.at_level(logging.WARNING), pytest.raises(AssistantError) as exc:
+        decide_route("What is the leave policy?", catalog, router=router)
+
+    assert exc.value.code == "invalid_model_output"
+    assert exc.value.status_code == 502
+    assert exc.value.message == "The assistant returned an unusable routing decision."
+    assert (
+        "capability router parse failed model=meta/muse-ember-1.1:free "
+        "exception=JSONDecodeError finish_reason=stop content_empty=False"
+    ) in caplog.text
+    assert leaked not in caplog.text
+    assert "EMPLOYEE-SALARY-9912" not in caplog.text
+
+    empty = _FakeClient([_completion("  ", finish_reason="content_filter")])
+    empty_router = OpenAICapabilityRouter(_settings(), client=empty)
+    caplog.clear()
+    with caplog.at_level(logging.WARNING), pytest.raises(AssistantError) as empty_exc:
+        decide_route("What is the leave policy?", catalog, router=empty_router)
+
+    assert empty_exc.value.code == "invalid_model_output"
+    assert (
+        "capability router parse failed model=meta/muse-ember-1.1:free "
+        "exception=none finish_reason=content_filter content_empty=True"
+    ) in caplog.text

@@ -159,10 +159,11 @@ There is currently no `test` or `typecheck` script in `package.json`; use the co
 Browser code calls `/api/relay/...`. The route handler in `src/app/api/relay/[...path]/route.ts`:
 
 1. Rejects methods/paths that are not allow-listed.
-2. Reads `RELAY_API_BASE` and `RELAY_WORKSPACE_ID` on the server.
-3. Forwards to FastAPI with `X-Workspace-Id` and a 120s timeout.
+2. Reads `RELAY_API_BASE`, `RELAY_WORKSPACE_ID`, and `RELAY_SERVICE_SECRET` on the server.
+3. Forwards to FastAPI with `X-Workspace-Id`, `X-Relay-Service-Token`, and a 120s timeout.
+4. Ignores browser `X-Workspace-Id`, `Authorization`, and `X-Relay-Service-Token` headers.
 
-Do not expose the workspace header from client-side fetch helpers for privileged calls — go through the BFF.
+Do not expose the workspace header or service secret from client-side fetch helpers — go through the BFF. Direct server-component calls use the same server-side headers. On the public demo, set `RELAY_DEMO_MODE=true` on FastAPI so writes are rejected even if a caller has the service secret.
 
 ## Workspace configuration
 

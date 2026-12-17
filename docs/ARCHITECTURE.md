@@ -103,7 +103,10 @@ Shared error type: `APIError` with stable `code` / `message` payloads.
 
 `relay.api.workspace_context.require_workspace` is the **only** place that reads the client workspace header.
 
-- Default `AUTH_MODE=dev_header`: validate `X-Workspace-Id` as a UUID and require a matching `Workspace` row.
+- Default `AUTH_MODE=dev_header`: validate `X-Workspace-Id` as a UUID and require a matching `Workspace` row. The header is context, not a credential.
+- When `RELAY_SERVICE_SECRET` is set, `/api` requests must send the same value in `X-Relay-Service-Token`. Comparison is constant-time. The Vercel BFF attaches it server-side and does not accept it from the browser.
+- When `RELAY_WORKSPACE_ID` is set on the backend, the header must match that workspace.
+- `RELAY_DEMO_MODE=true` allows reads and read-only assistant/dataset queries, and rejects writes, uploads, imports, and workspace changes. `/docs`, `/redoc`, and `/openapi.json` are disabled when demo mode or the service secret is set.
 - `AUTH_MODE=identity`: not wired; dependency refuses with `identity_not_implemented`.
 - Route handlers accept `WorkspaceContext` and scope queries by `workspace_id`.
 

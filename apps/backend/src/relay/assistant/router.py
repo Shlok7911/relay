@@ -1,6 +1,7 @@
 """LLM capability router with strict JSON schema and catalog-bound IDs."""
 
 import json
+import re
 import time
 from typing import Any, Protocol
 
@@ -19,6 +20,15 @@ _RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 _AUTH_STATUS = frozenset({401, 403})
 _COMPLETE_FINISH = frozenset({None, "stop"})
 _SUPPORTED_PROVIDERS = frozenset({"openai", "openrouter"})
+# Temporary provider diagnostics. These strings are the only error text that may be logged.
+_DIAGNOSTIC_BODY_LIMIT = 400
+_SECRET_RE = re.compile(
+    r"\b(?:bearer|authorization)\b\s*[:=]?\s*\S+"
+    r"|sk-[A-Za-z0-9_\-]{8,}"
+    r"|\b(?:api[_-]?key|access[_-]?token|service[_-]?secret|token|secret)\b\s*[:=]\s*\S+",
+    re.IGNORECASE,
+)
+_ECHOED_TRANSCRIPT_RE = re.compile(r'(?i)"(?:messages|role)"\s*:')
 
 _INSTRUCTIONS = (
     "You decide which Relay knowledge capabilities are required for a business question. "
@@ -179,7 +189,11 @@ def _call_once(settings: Settings, client: Any, body: dict[str, Any]) -> tuple[d
         try:
             completion = client.chat.completions.create(**body)
         except Exception as exc:
-            last_error = _error_for_exception(exc)
+            last_error = _error_for_exception(
+                exc,
+                model=str(body.get("model") or ""),
+                provider=_provider_name(settings),
+            )
             if attempt >= attempts or not _retryable(exc):
                 raise last_error from exc
             delay = retry_delay_seconds(settings, exc, attempt, started)
@@ -188,15 +202,16 @@ def _call_once(settings: Settings, client: Any, body: dict[str, Any]) -> tuple[d
             if delay > 0:
                 time.sleep(delay)
             continue
-        return _parse_completion(completion)
+        return _parse_completion(completion, model=str(body.get("model") or ""))
     if last_error is not None:
         raise last_error
     raise AssistantError("assistant_unavailable", "The assistant is unavailable.", status_code=503)
 
 
-def _parse_completion(completion: Any) -> tuple[dict[str, Any] | None, bool]:
+def _parse_completion(completion: Any, *, model: str) -> tuple[dict[str, Any] | None, bool]:
     choices = getattr(completion, "choices", None) or []
     if not choices:
+        _log_parse_failure(model=model, exception_class=None, finish_reason=None, content_empty=True)
         return None, False
     choice = choices[0]
     finish = getattr(choice, "finish_reason", None)
@@ -209,14 +224,22 @@ def _parse_completion(completion: Any) -> tuple[dict[str, Any] | None, bool]:
         )
     content = getattr(message, "content", None) if message is not None else None
     parsed = None
+    parse_error: type[BaseException] | None = None
     if isinstance(content, str) and content.strip():
         try:
             loaded = json.loads(content)
-        except (json.JSONDecodeError, TypeError, ValueError):
+        except (json.JSONDecodeError, TypeError, ValueError) as exc:
             loaded = None
+            parse_error = type(exc)
         parsed = loaded if isinstance(loaded, dict) else None
     if parsed is not None and finish in _COMPLETE_FINISH | {"length"}:
         return parsed, False
+    _log_parse_failure(
+        model=_safe_model_id(getattr(completion, "model", None), model),
+        exception_class=parse_error,
+        finish_reason=finish,
+        content_empty=_content_empty(content),
+    )
     if finish == "length":
         return None, True
     return None, False
@@ -246,11 +269,11 @@ def _retryable(exc: BaseException) -> bool:
     return isinstance(status, int) and status in _RETRYABLE_STATUS
 
 
-def _error_for_exception(exc: BaseException) -> AssistantError:
+def _error_for_exception(exc: BaseException, *, model: str, provider: str) -> AssistantError:
     names = {item.__name__ for item in type(exc).mro()}
     status = getattr(exc, "status_code", None)
     status = status if isinstance(status, int) else None
-    logger.warning("assistant router failed status=%s error=%s", status, type(exc).__name__)
+    _log_provider_error(exc, status=status, model=model, provider=provider)
     if "APITimeoutError" in names:
         return AssistantError("assistant_unavailable", "The assistant timed out.", status_code=503)
     if status in _AUTH_STATUS:
@@ -278,3 +301,183 @@ def _error_for_exception(exc: BaseException) -> AssistantError:
 
 def _json_dumps(payload: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False)
+
+
+def _log_provider_error(exc: BaseException, *, status: int | None, model: str, provider: str) -> None:
+    """Log a provider failure without credentials, prompts, or document text.
+
+    OpenRouter's response body is reduced to status, error code, and message.
+    The mapped AssistantError shown to the user is unchanged.
+    """
+
+    if provider != "openrouter":
+        logger.warning("assistant router failed status=%s error=%s", status, type(exc).__name__)
+        return
+    sanitized = _sanitized_provider_body(_provider_error_payload(exc))
+    logger.warning(
+        "assistant router failed status=%s error=%s body=%s",
+        status,
+        type(exc).__name__,
+        sanitized or "-",
+    )
+    if _parameters_unsupported(sanitized):
+        logger.warning(
+            "capability router: no provider endpoint supports the request parameters model=%s status=%s",
+            _safe_model_id(model, model),
+            status,
+        )
+
+
+def _log_parse_failure(
+    *,
+    model: str,
+    exception_class: type[BaseException] | None,
+    finish_reason: Any,
+    content_empty: bool,
+) -> None:
+    logger.warning(
+        "capability router parse failed model=%s exception=%s finish_reason=%s content_empty=%s",
+        _safe_model_id(model, model),
+        exception_class.__name__ if exception_class is not None else "none",
+        finish_reason if finish_reason is not None else "none",
+        content_empty,
+    )
+
+
+def _provider_error_payload(exc: BaseException) -> Any:
+    """Provider error body only. Request headers and the outbound prompt are ignored."""
+
+    body = getattr(exc, "body", None)
+    if body not in (None, ""):
+        return body
+    response = getattr(exc, "response", None)
+    if response is None:
+        return None
+    parser = getattr(response, "json", None)
+    if callable(parser):
+        try:
+            parsed = parser()
+        except Exception:
+            parsed = None
+        if parsed not in (None, ""):
+            return parsed
+    text = getattr(response, "text", None)
+    if isinstance(text, str) and text.strip():
+        return text
+    return None
+
+
+def _sanitized_provider_body(body: Any) -> str:
+    summary = _summarize_provider_body(body)
+    if not summary:
+        return ""
+    redacted = _SECRET_RE.sub("[redacted]", summary)
+    flattened = " ".join(redacted.split())
+    if len(flattened) > _DIAGNOSTIC_BODY_LIMIT:
+        return flattened[:_DIAGNOSTIC_BODY_LIMIT] + "…"
+    return flattened
+
+
+def _summarize_provider_body(body: Any) -> str:
+    if isinstance(body, str):
+        return _safe_error_text(body)
+    if not isinstance(body, dict):
+        return ""
+    error = body.get("error", body)
+    if isinstance(error, str):
+        return _safe_error_text(error)
+    if not isinstance(error, dict):
+        return ""
+    return " ".join(_error_fields(error)).strip()
+
+
+def _error_fields(error: dict[str, Any]) -> list[str]:
+    parts: list[str] = []
+    for key in ("code", "type", "param"):
+        value = error.get(key)
+        if isinstance(value, bool) or value is None:
+            continue
+        if isinstance(value, (int, float)) or (isinstance(value, str) and value.strip()):
+            parts.append(f"{key}={_safe_error_text(str(value))}")
+    message = error.get("message")
+    if isinstance(message, str) and message.strip():
+        parts.append(f"message={_safe_error_text(message)}")
+    metadata = error.get("metadata")
+    if isinstance(metadata, dict):
+        provider_name = metadata.get("provider_name")
+        if isinstance(provider_name, str) and provider_name.strip():
+            parts.append(f"provider_name={_safe_error_text(provider_name)}")
+        raw_summary = _summarize_raw_error(metadata.get("raw"))
+        if raw_summary:
+            parts.append(f"raw={raw_summary}")
+    return parts
+
+
+def _summarize_raw_error(raw: Any) -> str:
+    parsed = raw
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return ""
+        try:
+            parsed = json.loads(text)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            return ""
+    if not isinstance(parsed, dict):
+        return ""
+    error = parsed.get("error", parsed)
+    if isinstance(error, str):
+        return _safe_error_text(error)
+    if not isinstance(error, dict):
+        return ""
+    parts: list[str] = []
+    code = error.get("code")
+    if isinstance(code, (int, float, str)) and not isinstance(code, bool):
+        parts.append(f"code={_safe_error_text(str(code))}")
+    message = error.get("message")
+    if isinstance(message, str) and message.strip():
+        parts.append(f"message={_safe_error_text(message)}")
+    return " ".join(parts)
+
+
+def _safe_error_text(value: str) -> str:
+    text = " ".join(value.split())
+    if _ECHOED_TRANSCRIPT_RE.search(text):
+        return "[redacted]"
+    if len(text) > 240:
+        return text[:240] + "…"
+    return text
+
+
+def _parameters_unsupported(text: str) -> bool:
+    lowered = text.lower()
+    if "parameter" not in lowered:
+        return False
+    return any(
+        phrase in lowered
+        for phrase in (
+            "no endpoint",
+            "no provider",
+            "does not support",
+            "do not support",
+            "not support",
+        )
+    )
+
+
+def _content_empty(content: Any) -> bool:
+    if content is None:
+        return True
+    if isinstance(content, str):
+        return not content.strip()
+    return False
+
+
+def _safe_model_id(value: Any, fallback: str = "") -> str:
+    for candidate in (value, fallback):
+        if not isinstance(candidate, str):
+            continue
+        text = candidate.strip()
+        if text and len(text) <= 120 and " " not in text and "\n" not in text and "\r" not in text:
+            return text
+    return "unknown"
