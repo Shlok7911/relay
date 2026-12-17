@@ -57,7 +57,7 @@ from relay.structured.query.executor import (
     execute_validated_plan,
 )
 from relay.structured.query.expenditure import _DOCUMENT as _DOCUMENT_CUE
-from relay.structured.query.extremes import _number, resolve_grouped_extreme
+from relay.structured.query.extremes import _join_names, _number, resolve_grouped_extreme
 from relay.structured.query.plan import (
     FX_CONVERSION_LIMIT,
     MAX_LIMIT,
@@ -3461,6 +3461,14 @@ def _winners_answer(
     return _ranked(understanding, binding, result, per_period=True)
 
 
+def _currency_relevant(understanding: QuestionUnderstanding, binding: MetricBinding) -> bool:
+    """Counts and other non-monetary measures are not split or excused by currency."""
+
+    if understanding.aggregation == "count":
+        return False
+    return binding.measure is not None or binding.currency_column is not None or bool(binding.fixed_currency)
+
+
 def _ranked(
     understanding: QuestionUnderstanding,
     binding: MetricBinding,
@@ -3468,32 +3476,39 @@ def _ranked(
     *,
     per_period: bool,
 ) -> tuple[str, list[dict[str, object]], list[ResultColumnView]]:
+    relevant = _currency_relevant(understanding, binding)
     buckets: dict[str, list[Mapping[str, object]]] = {}
-    for row in result.rows:
-        buckets.setdefault(_currency_of(row, binding), []).append(row)
+    if relevant:
+        for row in result.rows:
+            buckets.setdefault(_currency_of(row, binding), []).append(row)
+    else:
+        buckets[""] = list(result.rows)
     sentences: list[str] = []
     winner_rows: list[dict[str, object]] = []
     direction = understanding.extreme or "max"
     for currency in sorted(buckets, key=lambda item: (item == "Not recorded", item)):
         rows = buckets[currency]
+        shown = currency if relevant else None
         if per_period:
             periods: dict[str, list[Mapping[str, object]]] = {}
             for row in rows:
                 periods.setdefault(_period_of(row) or "unlabeled period", []).append(row)
             for period in sorted(periods):
-                sentence, picked = _pick(understanding, periods[period], currency, period, direction)
+                sentence, picked = _pick(understanding, periods[period], shown, period, direction)
                 sentences.append(sentence)
                 winner_rows.extend(picked)
         else:
-            sentence, picked = _pick(understanding, rows, currency, "", direction)
+            sentence, picked = _pick(understanding, rows, shown, "", direction)
             if understanding.period_label and " at " in sentence:
                 sentence = sentence.replace(" at ", f" in {understanding.period_label} at ", 1)
             sentences.append(sentence)
             winner_rows.extend(picked)
     source = f"{binding.dataset_label} version {binding.table.version_number}"
-    answer = " ".join(sentences) + f" Source: {source}. Currencies were not combined."
-    if any(currency == "Not recorded" for currency in buckets):
-        answer += " No currency is recorded on this dataset, and none was inferred."
+    answer = " ".join(sentences) + f" Source: {source}."
+    if relevant:
+        answer += " Currencies were not combined."
+        if any(currency == "Not recorded" for currency in buckets):
+            answer += " No currency is recorded on this dataset, and none was inferred."
     columns = [
         ResultColumnView(key="metric", label="Metric", data_type="string"),
         ResultColumnView(key="currency", label="Currency", data_type="string"),
@@ -3501,6 +3516,10 @@ def _ranked(
         ResultColumnView(key="group", label="Group", data_type="string"),
         ResultColumnView(key="amount", label="Amount", data_type="decimal", is_aggregation=True),
     ]
+    if not relevant:
+        columns = [item for item in columns if item.key != "currency"]
+        for row in winner_rows:
+            row.pop("currency", None)
     if not understanding.period_label and not any(str(row.get("period") or "").strip() for row in winner_rows):
         columns = [item for item in columns if item.key != "period"]
         for row in winner_rows:
@@ -3508,37 +3527,81 @@ def _ranked(
     return answer, winner_rows, columns
 
 
+def _measure_key(rows: Sequence[Mapping[str, object]]) -> str | None:
+    """The aggregated number in these rows. A count column counts even when amount is absent."""
+
+    keys = list(dict.fromkeys(key for row in rows for key in row))
+
+    def preference(key: str) -> int:
+        lowered = key.lower()
+        if lowered in {"total_amount", "amount", "sum"} or lowered.endswith("_amount"):
+            return 0
+        if lowered in {"record_count", "count"} or lowered.endswith("_count"):
+            return 1
+        return 5
+
+    numeric = [key for key in keys if any(_number(row.get(key)) is not None for row in rows)]
+    pool = numeric or [key for key in keys if preference(key) < 5]
+    if not pool:
+        return None
+    return min(
+        pool,
+        key=lambda key: (
+            preference(key),
+            -sum(_number(row.get(key)) is not None for row in rows),
+        ),
+    )
+
+
 def _pick(
     understanding: QuestionUnderstanding,
     rows: Sequence[Mapping[str, object]],
-    currency: str,
+    currency: str | None,
     period: str,
     direction: str,
 ) -> tuple[str, list[dict[str, object]]]:
+    measure = _measure_key(rows)
     prepared = []
+    missing: list[str] = []
     for row in rows:
         label = _group_of(row) or _period_of(row) or "total"
-        prepared.append({"group": label, "total_amount": row.get("total_amount")})
-    question = "highest value" if direction == "max" else "lowest value"
+        value = row.get(measure) if measure is not None else None
+        if _number(value) is None and label != "total":
+            missing.append(label)
+        prepared.append({"group": label, "total_amount": value})
+    metric = understanding.metric_label or "value"
     if direction == "max":
-        question = f"Which group had the highest {understanding.metric_label or 'value'}?"
+        question = f"Which group had the highest {metric}?"
     else:
-        question = f"Which group had the lowest {understanding.metric_label or 'value'}?"
+        question = f"Which group had the lowest {metric}?"
     found = resolve_grouped_extreme(question, prepared, sources=())
-    amount = _money(found.rendered) if found is not None else None
+    amount = found.rendered if found is not None else None
+    if currency and amount is not None:
+        amount = _money(amount) or amount
     names = found.labels if found is not None else ()
     where = f" in {period}" if period else ""
+    phrase = f"{currency} {metric}" if currency else metric
+    adjective = "highest" if direction == "max" else "lowest"
     if not names:
-        sentence = f"No {currency} {understanding.metric_label} winner{where}."
+        if found is not None and "no numeric" in found.sentence:
+            sentence = (
+                f"The grouped results have no numeric {phrase}{where}, so the {adjective} value cannot be identified."
+            )
+        else:
+            sentence = f"No {phrase} winner{where}."
     elif len(names) == 1:
-        adjective = "highest" if direction == "max" else "lowest"
-        sentence = f"{names[0]} had the {adjective} {currency} {understanding.metric_label}{where} at {amount}."
+        sentence = f"{names[0]} had the {adjective} {phrase}{where} at {amount}."
     else:
-        sentence = f"{', '.join(names)} tied for the {currency} {understanding.metric_label}{where} at {amount}."
+        sentence = f"{_join_names(names)} are tied for the {adjective} {phrase}{where} at {amount}."
+    recorded_missing = list(dict.fromkeys(label for label in missing if label not in names))
+    if names and recorded_missing:
+        absent = _join_names(recorded_missing)
+        verb = "was" if len(recorded_missing) == 1 else "were"
+        sentence += f" {absent} had no recorded {metric} and {verb} not ranked."
     picked = [
         {
             "metric": understanding.metric_label,
-            "currency": currency,
+            "currency": currency or "",
             "period": period or _period_of(row),
             "group": name,
             "amount": amount,

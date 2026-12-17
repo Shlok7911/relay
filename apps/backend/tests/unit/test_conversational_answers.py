@@ -109,10 +109,13 @@ def test_leave_table_becomes_a_structured_answer_without_invented_rows():
     answer = compose_assistant_answer(_documents("What is our leave policy?", (_item(LEAVE_TABLE),)))
     assert answer.status == "answered"
     assert answer.used_fallback is True
-    assert "**Annual leave**" in answer.answer
+    assert "Annual leave:" in answer.answer
     assert "25 working days per full year, pro-rated" in answer.answer
-    assert "**Sick leave**" in answer.answer
+    assert "Sick leave:" in answer.answer
     assert "10 company-paid working days" in answer.answer
+    assert "Eligibility" not in answer.answer
+    assert "Approval" not in answer.answer
+    assert "HR portal" not in answer.answer
     assert "Casual leave" not in answer.answer
     assert "Document evidence" not in answer.answer
     assert "[1]" not in answer.answer
@@ -137,8 +140,8 @@ def test_dispute_process_stays_in_complete_sentences():
             (_item(DISPUTE, filename="procurement_and_purchasing_policy.md", section="Invoice controls"),),
         )
     )
-    assert answer.answer.startswith("**Invoice controls**")
     assert "Disputed invoices are held" in answer.answer
+    assert not answer.answer.startswith("**")
     assert "undisputed portion may be paid if contract permits" in answer.answer
     assert answer.answer.rstrip().endswith(".")
     assert "retrieved excerpts" not in answer.answer.lower()

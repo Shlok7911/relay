@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from relay.assistant.conflicts import classify_conflicts, directory_count_question, headcount_statement_role
-from relay.assistant.converse import document_prose, suggest_questions
+from relay.assistant.converse import answer_copies_source_structure, document_prose, suggest_questions
 from relay.assistant.consistency import population_discrepancy
 from relay.assistant.entities import (
     executive_contact_gap,
@@ -911,6 +911,9 @@ def _finished(
     answer = strip_empty_sections(collapse_repeated_passages(answer))
     if not used_fallback:
         answer = shape_generated_answer(pack.question, answer)
+    excerpts = tuple(item.excerpt for item in pack.documents.items if item.kept) if pack.documents is not None else ()
+    if excerpts and answer_copies_source_structure(pack.question, answer, excerpts):
+        answer = document_prose(pack, conflicts)
     identity = role_identity_answer(pack.question, pack) or executive_contact_gap(pack.question, pack)
     discrepancy = None
     if identity:

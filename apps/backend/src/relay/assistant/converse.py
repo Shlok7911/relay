@@ -11,6 +11,26 @@ from relay.assistant.schemas import EvidenceConflict, EvidencePack
 from relay.knowledge.terms import content_tokens
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
+_OVERVIEW = re.compile(
+    r"\b(?:what does|what do|summarise|summarize|overview|tell me about|what(?:'s| is) our)\b",
+    re.IGNORECASE,
+)
+_LIST_ALL = re.compile(r"\b(all|every|each|list|enumerate|breakdown|full)\b", re.IGNORECASE)
+_HARD_QUALIFICATION = re.compile(
+    r"\b(unless|except|exception|subject to|local law|statutory|expire|expires|expired|"
+    r"override|must be used|provided that)\b",
+    re.IGNORECASE,
+)
+_LIMIT_RULE = re.compile(
+    r"\b(up to|at most|at least|no more than|maximum of|limited to)\b",
+    re.IGNORECASE,
+)
+_PROCEDURE = re.compile(
+    r"\b(submit|notify|portal|as soon as|should be|before a request|request of)\b",
+    re.IGNORECASE,
+)
+_CONCISE_FACTS = 4
+_CONCISE_QUALIFICATIONS = 3
 
 
 def document_prose(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) -> str:
@@ -42,7 +62,9 @@ def document_prose(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) 
                 blocks.append(conflict.summary)
     if not blocks:
         return "The available documents do not establish that."
-    return "\n\n".join(blocks)
+    if wants_detailed_answer(pack.question):
+        return "\n\n".join(blocks)
+    return _dedupe_sentences(" ".join(blocks))
 
 
 def suggest_questions(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) -> tuple[str, ...]:
@@ -124,41 +146,239 @@ def _asks_why(question: str) -> bool:
     return bool(re.search(r"\bwhy\b", question, re.IGNORECASE))
 
 
+def answer_copies_source_structure(question: str, answer: str, excerpts: tuple[str, ...] | list[str]) -> bool:
+    """True when an ordinary answer still pastes headings, tables, or unrequested columns."""
+
+    if wants_detailed_answer(question) or not (answer or "").strip():
+        return False
+    if (answer or "").count("|") >= 4:
+        return True
+    if re.search(r"(?m)^#{1,6}\s+\S", answer):
+        return True
+    verbatim = 0
+    for excerpt in excerpts:
+        for raw in excerpt.splitlines():
+            line = raw.strip()
+            if len(line) >= 70 and not line.startswith("|") and not line.startswith("#") and line.lower() in answer.lower():
+                verbatim += 1
+        for header, rows in _markdown_tables(excerpt):
+            asked = set(_fact_column_indexes(question, header, rows))
+            for index, name in enumerate(header):
+                if index == 0 or index in asked:
+                    continue
+                label = name.strip()
+                if len(label) < 4:
+                    continue
+                if re.search(rf"(?<![A-Za-z]){re.escape(label)}\s*:", answer, re.IGNORECASE):
+                    return True
+    bold = re.findall(r"\*\*([^*]+)\*\*", answer)
+    if len(bold) >= 2 and len({item.lower() for item in bold}) < len(bold):
+        return True
+    return verbatim >= 2
+
+
 def _excerpt_block(excerpt: str, section: str | None, question: str) -> str:
     pieces: list[str] = []
-    table = _markdown_table(excerpt)
-    if table is not None:
-        header, rows = table
+    detailed = wants_detailed_answer(question)
+    for header, rows in _markdown_tables(excerpt):
         chosen = _matching_rows(question, rows)
-        rendered = _render_table(header, chosen) if chosen else ""
+        if not chosen and _is_quantified_table(rows) and (detailed or _OVERVIEW.search(question)):
+            chosen = rows
+        if not detailed:
+            chosen = _cap_overview_rows(question, chosen)
+        rendered = ""
+        if chosen and detailed:
+            rendered = _render_table(header, chosen)
+        elif chosen:
+            rendered = _render_facts(question, header, chosen)
         if rendered:
             pieces.append(rendered)
-    sentences = _supporting_sentences(excerpt, question)
     covered = "\n".join(pieces).lower()
-    extra = [sentence for sentence in sentences if sentence.lower() not in covered]
-    if pieces:
-        extra = extra[:2]
+    if detailed or not pieces:
+        sentences = _supporting_sentences(excerpt, question)
+        extra = [sentence for sentence in sentences if sentence.lower() not in covered]
+        if pieces:
+            extra = extra[:2]
+    else:
+        extra = _qualification_sentences(excerpt, covered)
     if extra:
         body = " ".join(_finish(sentence) for sentence in extra)
         heading = (section or "").strip()
-        if heading and heading.lower() not in body.lower() and heading.lower() not in covered:
+        if detailed and heading and heading.lower() not in body.lower() and heading.lower() not in covered:
             body = f"**{heading}**\n{body}"
         pieces.append(body)
     return "\n\n".join(pieces)
 
 
-def _markdown_table(excerpt: str) -> tuple[list[str], list[list[str]]] | None:
-    lines = [line.strip() for line in excerpt.splitlines() if line.strip().startswith("|")]
-    if len(lines) < 3:
-        return None
-    header = _cells(lines[0])
-    if not re.search(r"-{3,}", lines[1]):
-        return None
-    rows = [_cells(line) for line in lines[2:]]
-    rows = [row for row in rows if any(cell and set(cell) - set("-: ") for cell in row)]
-    if len(header) < 2 or not rows:
-        return None
-    return header, rows
+def _dedupe_sentences(text: str) -> str:
+    kept: list[str] = []
+    norms: list[str] = []
+    for sentence in _SENTENCE.split(text):
+        cleaned = " ".join(sentence.split()).strip()
+        if not cleaned:
+            continue
+        norm = cleaned.lower().rstrip(".")
+        if any(norm == previous or (len(norm) >= 24 and (norm in previous or previous in norm)) for previous in norms):
+            continue
+        norms.append(norm)
+        kept.append(cleaned if cleaned[-1:] in ".!?" else f"{cleaned}.")
+    return " ".join(kept)
+
+
+def _cap_overview_rows(question: str, rows: list[list[str]]) -> list[list[str]]:
+    """A broad overview keeps the leading facts. A named row or a list request keeps its matches."""
+
+    if len(rows) <= _CONCISE_FACTS or _LIST_ALL.search(question) or _OVERVIEW.search(question) is None:
+        return rows
+    named = [row for row in rows if row and row[0] and row[0].lower() in question.lower()]
+    if named:
+        return rows
+    return rows[:_CONCISE_FACTS]
+
+
+def _is_quantified_table(rows: list[list[str]]) -> bool:
+    """A matrix of measured facts, not a key-value document-control sheet."""
+
+    if not rows:
+        return False
+    quantified = 0
+    for row in rows:
+        for cell in row[1:]:
+            if re.search(r"\d", cell or "") and re.search(r"[A-Za-z]{3,}", cell or ""):
+                quantified += 1
+                break
+    return quantified / len(rows) >= 0.5
+
+
+def _fact_column_indexes(question: str, header: list[str], rows: list[list[str]]) -> list[int]:
+    """Columns the question asks for, otherwise the column that states the measured fact."""
+
+    question_tokens = content_tokens(question)
+    asked: list[int] = []
+    for index, name in enumerate(header):
+        if index == 0:
+            continue
+        if _related(question_tokens, content_tokens(name)):
+            asked.append(index)
+    if asked:
+        return asked
+    if len(header) <= 1:
+        return []
+
+    def score(index: int) -> tuple[int, int]:
+        cells = [row[index] for row in rows if index < len(row)]
+        digits = sum(1 for cell in cells if re.search(r"\d", cell or ""))
+        return digits, -index
+
+    best = max(range(1, len(header)), key=score)
+    if score(best)[0] == 0:
+        return [1]
+    return [best]
+
+
+def _related(left: set[str], right: set[str]) -> bool:
+    if left & right:
+        return True
+    for one in left:
+        for other in right:
+            if len(one) >= 5 and len(other) >= 5 and (one.startswith(other[:5]) or other.startswith(one[:5])):
+                return True
+    return False
+
+
+def _render_facts(question: str, header: list[str], rows: list[list[str]]) -> str:
+    indexes = _fact_column_indexes(question, header, rows)
+    sentences: list[str] = []
+    for row in rows:
+        label = row[0].strip() if row else ""
+        if not label:
+            continue
+        values: list[str] = []
+        for index in indexes:
+            if index >= len(row):
+                continue
+            value = row[index].strip()
+            if not value or set(value) <= set("-: "):
+                continue
+            name = header[index].strip() if index < len(header) else ""
+            if len(indexes) > 1 and name:
+                values.append(f"{name}: {value}")
+            else:
+                values.append(value)
+        if values:
+            sentences.append(f"{label}: {'; '.join(values)}.")
+    return " ".join(sentences)
+
+
+def _qualification_sentences(excerpt: str, covered: str) -> list[str]:
+    """Limits and exceptions that change the answer, ahead of general cautions."""
+
+    numeric: list[tuple[int, str]] = []
+    other: list[tuple[int, str]] = []
+    for index, sentence in enumerate(_prose_sentences(excerpt)):
+        if sentence.lower() in covered:
+            continue
+        if "=" in sentence:
+            continue
+        hard = _HARD_QUALIFICATION.search(sentence) is not None
+        if _PROCEDURE.search(sentence) and not hard:
+            continue
+        if not hard and _LIMIT_RULE.search(sentence) is None:
+            continue
+        bucket = numeric if re.search(r"\d", sentence) else other
+        bucket.append((index, sentence))
+    ranked = numeric[:_CONCISE_QUALIFICATIONS]
+    for item in other:
+        if len(ranked) >= _CONCISE_QUALIFICATIONS:
+            break
+        ranked.append(item)
+    ranked.sort(key=lambda item: item[0])
+    return [sentence for _index, sentence in ranked]
+
+
+def _prose_sentences(excerpt: str) -> list[str]:
+    lines: list[str] = []
+    in_example = False
+    for raw in excerpt.splitlines():
+        line = raw.strip()
+        if line.startswith("#"):
+            in_example = "example" in line.lower()
+            continue
+        if in_example or not line or line.startswith("|") or set(line) <= set("#-*: "):
+            continue
+        lines.append(line)
+    text = " ".join(lines)
+    return [part.strip() for part in _SENTENCE.split(text) if part.strip()]
+
+
+def _markdown_tables(excerpt: str) -> list[tuple[list[str], list[list[str]]]]:
+    """Each header-plus-separator block is its own table. Later tables are not merged."""
+
+    lines = excerpt.splitlines()
+    tables: list[tuple[list[str], list[list[str]]]] = []
+    index = 0
+    while index < len(lines):
+        current = lines[index].strip()
+        following = lines[index + 1].strip() if index + 1 < len(lines) else ""
+        if current.startswith("|") and _is_separator(following):
+            header = _cells(current)
+            index += 2
+            rows: list[list[str]] = []
+            while index < len(lines) and lines[index].strip().startswith("|") and not _is_separator(lines[index]):
+                row = _cells(lines[index])
+                if any(cell and set(cell) - set("-: ") for cell in row):
+                    rows.append(row)
+                index += 1
+            if len(header) >= 2 and rows:
+                tables.append((header, rows))
+            continue
+        index += 1
+    return tables
+
+
+def _is_separator(line: str) -> bool:
+    stripped = line.strip()
+    return stripped.startswith("|") and re.search(r"-{3,}", stripped) is not None and re.search(r"[A-Za-z0-9]", stripped) is None
 
 
 def _cells(line: str) -> list[str]:
