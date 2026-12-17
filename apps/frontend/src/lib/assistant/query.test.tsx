@@ -152,7 +152,7 @@ describe("unified assistant query", () => {
     assert.equal(parsed.structured_evidence?.aggregations[0].value, 2000);
     const html = renderUnified(parsed);
     assert.match(html, /Engineering spent QAR 2,000/);
-    assert.match(html, /Document sources/);
+    assert.match(html, /Sources &amp; Evidence/);
     assert.doesNotMatch(html, /\[travel-policy\]/);
     assert.match(html, /travel-policy\.md/);
     assert.match(html, /QAR 2,000/);

@@ -40,6 +40,8 @@ def population_discrepancy(pack: EvidencePack) -> str | None:
 
     if _HEADCOUNT.search(pack.question) is None:
         return None
+    if re.search(r"\b(?:by|per|each|every)\s+departments?\b", pack.question, re.IGNORECASE):
+        return None
     counted = _structured_count(pack)
     if counted is None:
         return None
@@ -94,7 +96,7 @@ def _documented_workforce(pack: EvidencePack) -> tuple[int, str, str] | None:
     fallback: tuple[int, str, str] | None = None
     for item in documents.items:
         excerpt = item.excerpt.strip()
-        if not excerpt:
+        if not excerpt or not _census_document(item.filename, excerpt):
             continue
         found = _EMPLOYS.search(excerpt) or _WORKFORCE.search(excerpt)
         if found is None:
@@ -115,12 +117,24 @@ def _listed_department_headcounts(pack: EvidencePack) -> tuple[str, str] | None:
     if documents is None:
         return None
     for item in documents.items:
+        if not _census_document(item.filename, item.excerpt):
+            continue
         listed = _department_headcounts(item.excerpt)
         if len(listed) < 3:
             continue
         shown = ", ".join(f"{name} {count:,}" for name, count in listed[:6])
         return item.filename, shown
     return None
+
+
+def _census_document(filename: str, excerpt: str) -> bool:
+    """Policy and handbook files are rules, not a current workforce census."""
+
+    name = filename.lower()
+    if any(token in name for token in ("policy", "handbook", "sop", "procedure")):
+        lowered = excerpt.lower()
+        return "headcount" in lowered or "planning baseline" in lowered
+    return True
 
 
 def _department_headcounts(excerpt: str) -> list[tuple[str, int]]:

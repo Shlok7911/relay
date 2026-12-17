@@ -12,7 +12,7 @@ from uuid import UUID
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from relay.assistant.conflicts import classify_conflicts
+from relay.assistant.conflicts import classify_conflicts, directory_count_question, headcount_statement_role
 from relay.assistant.converse import document_prose, suggest_questions
 from relay.assistant.consistency import population_discrepancy
 from relay.assistant.entities import (
@@ -22,10 +22,14 @@ from relay.assistant.entities import (
     role_identity_answer,
 )
 from relay.assistant.presentation import (
+    collapse_repeated_passages,
     detach_citation_markers,
     document_answer_is_partial,
     present_limitations,
+    shape_generated_answer,
     strip_empty_sections,
+    substantive_excerpt,
+    wants_detailed_answer,
 )
 from relay.assistant.errors import AssistantError
 from relay.assistant.evidence import pack_orchestration_evidence
@@ -69,6 +73,12 @@ _SUPPORTED_PROVIDERS = frozenset({"openai", "openrouter"})
 _INSTRUCTIONS = (
     "You write a grounded business answer using ONLY the supplied evidence pack. "
     "You never query a database, never write SQL, and never invent sources.\n"
+    "Answer first. Explain only what the question needs. Evidence stays in citation markers "
+    "and in the pack, not pasted into the answer.\n"
+    "The payload field answer_length is binding. When it is concise, write 2 to 4 sentences "
+    "that answer the exact question, then stop. When it is detailed, a longer explanation is appropriate "
+    "because the user asked for one. Do not apply a word limit that drops a figure, date, condition, "
+    "exception, scope, or other qualification that would change the meaning.\n"
     "Rules:\n"
     "1. Answer only from document excerpts and structured results in the pack.\n"
     "2. Distinguish documented rules (policy, contract, SOP) from actual business records.\n"
@@ -88,7 +98,7 @@ _INSTRUCTIONS = (
     "12. If structured_results.grouped_finding is present, that sentence is the maximum or tie "
     "already computed from the SQL rows. State it, including ties and figures. Do not recalculate "
     "and do not present the other groups as if they were equal.\n"
-    "13. Start with a direct answer in complete sentences. Do not repeat the question, open with a greeting, "
+    "13. Start with the direct answer. Do not repeat the question, open with a greeting, "
     "or begin with 'According to the retrieved documents'.\n"
     "14. If policy_notes say precedence is not established, say the documents appear inconsistent "
     "and should be confirmed. Never invent which policy wins.\n"
@@ -96,12 +106,14 @@ _INSTRUCTIONS = (
     "Leave limitations empty when the question is fully answered. A truncated excerpt is not a user warning. "
     "Limitations must name the missing fact. Never use generic retrieval notes.\n"
     "16. Do not calculate new financial totals. Repeat figures from the pack.\n"
-    "17. Explain the answer the way a clear colleague would. Use short headings and bullet points when "
-    "the evidence covers several items, amounts, steps, or conditions. Include numbers, dates, conditions, "
-    "exceptions, and eligibility only when the pack states them. If a figure is not in the pack, say it "
-    "is not specified. Explain how the steps relate. Add one short summary sentence when there are several parts.\n"
-    "18. Stay close to the wording of the excerpts when you state a fact, so each cited sentence is supported "
-    "by that excerpt. Do not add facts, names, or numbers that the pack does not contain.\n"
+    "17. For a concise answer, do not reproduce a retrieved passage, repeat a section heading, "
+    "or summarise the whole document. State the fact in your own short sentence and end that sentence "
+    "with its marker. One statement of a fact is enough. Do not open with a heading, a document title, "
+    "or a restatement of the question, and do not close with a summary of what you just said.\n"
+    "18. Each cited sentence must be supported by that excerpt, including every number, date, condition, "
+    "exception, and geographical or time limit that changes the answer. Do not add facts, names, or numbers "
+    "that the pack does not contain. If the pack does not establish the answer, set status to "
+    "insufficient_evidence and say so. Do not guess.\n"
     "19. The question field is the only question to answer. answer_scope, when present, says how to use "
     "earlier context. Use it to resolve a pronoun or a topic, then answer only what was just asked. "
     "Do not repeat an earlier topic. A previous assistant answer is not in the pack and is not evidence. "
@@ -360,6 +372,24 @@ def compose_assistant_answer(
             if not citations:
                 text = ""
     if not text:
+        if draft.status == "insufficient_evidence":
+            return _confirmed(
+                _finished(
+                    pack,
+                    conflicts,
+                    status="insufficient_evidence",
+                    answer="The available documents do not establish that.",
+                    citations=(),
+                    used_fallback=False,
+                    synthesis_error=synthesis_error,
+                    dropped_claims=True,
+                    inferences=tuple(item.strip() for item in draft.inferences if item.strip()),
+                    limitations=tuple(item.strip() for item in draft.limitations if item.strip()),
+                    routing=routing,
+                ),
+                session,
+                workspace_id,
+            )
         prose = document_prose(pack, conflicts) if pack.route == "documents" else _fallback_text(pack, conflicts)
         return _confirmed(
             _finished(
@@ -713,7 +743,12 @@ def _fallback_text(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) 
         parts.append(f"Structured querying failed: {pack.structured_error.message}")
     if pack.document_error is not None or pack.structured_error is not None:
         parts.append("This is a partial result because one knowledge source did not complete.")
-    parts.extend(_document_summary(pack.documents))
+    if not (
+        directory_count_question(pack.question)
+        and pack.structured is not None
+        and pack.structured.has_records()
+    ):
+        parts.extend(_document_summary(pack.documents))
     if narrative is None:
         parts.extend(_structured_summary(pack.structured, pack.question))
     for conflict in conflicts:
@@ -873,7 +908,9 @@ def _finished(
         )
     )
     sources = pack.structured.sources if pack.structured is not None else ()
-    answer = strip_empty_sections(answer)
+    answer = strip_empty_sections(collapse_repeated_passages(answer))
+    if not used_fallback:
+        answer = shape_generated_answer(pack.question, answer)
     identity = role_identity_answer(pack.question, pack) or executive_contact_gap(pack.question, pack)
     discrepancy = None
     if identity:
@@ -890,9 +927,13 @@ def _finished(
         missing = ()
         limits = ()
     conflicts = _visible_conflicts(pack, conflicts, answer)
-    citations = tuple(item for item in citations if (item.excerpt or "").strip() and item.filename)
-    if not citations:
-        citations = _citations_for_answer(answer, pack)
+    if not identity and not discrepancy:
+        shortened = _concise_grouped_count(pack, answer)
+        if shortened:
+            answer = shortened
+    citations = _usable_citations(citations, pack, answer)
+    if not citations and pack.route != "structured_data" and not directory_count_question(pack.question):
+        citations = _usable_citations(_citations_for_answer(answer, pack), pack, answer)
     structured = _calculation_bundle(pack)
     sources = structured.sources if structured is not None else ()
     if identity and " is the " not in identity:
@@ -925,6 +966,109 @@ def _finished(
         dropped_claims=dropped_claims,
         suggested_questions=suggest_questions(pack, conflicts),
     )
+
+
+def _concise_grouped_count(pack: EvidencePack, answer: str) -> str | None:
+    """Lead with the total when the department breakdown is already in the result table."""
+
+    if wants_detailed_answer(pack.question):
+        return None
+    bundle = pack.structured
+    if bundle is None or bundle.status != "answered" or len(bundle.rows) < 2:
+        return None
+    if re.search(r"\b(how many|headcount|number of|count)\b", pack.question, re.IGNORECASE) is None:
+        return None
+    counts: list[int] = []
+    for row in bundle.rows:
+        value = _group_count(row)
+        if value is None:
+            return None
+        counts.append(value)
+    total = sum(counts)
+    if re.search(r"\b(employees|people|staff|headcount)\b", pack.question, re.IGNORECASE):
+        noun = "employee" if total == 1 else "employees"
+    else:
+        noun = "record" if total == 1 else "records"
+    if re.search(r"\bdepartments?\b", pack.question, re.IGNORECASE):
+        group = "department" if len(counts) == 1 else "departments"
+    else:
+        group = "group" if len(counts) == 1 else "groups"
+    excluded = ""
+    if bundle.excluded_record_count:
+        excluded = f" {bundle.excluded_record_count:,} value(s) were excluded from the count."
+    return f"There are {total:,} {noun} across {len(counts)} {group}.{excluded}"
+
+
+def _group_count(row: dict[str, Any]) -> int | None:
+    for key, value in row.items():
+        lowered = str(key).lower()
+        if lowered not in {"record_count", "employee_count", "count"} and not lowered.endswith("_count"):
+            continue
+        if isinstance(value, bool) or value is None:
+            continue
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        text = str(value).strip().replace(",", "")
+        if text.isdigit():
+            return int(text)
+    return None
+
+
+def _usable_citations(citations, pack: EvidencePack, answer: str):
+    """Keep document citations that name a real passage and support the answer."""
+    if pack.route == "structured_data":
+        return ()
+    kept = []
+    for item in citations:
+        if not (item.filename or "").strip() or not substantive_excerpt(item.excerpt or ""):
+            continue
+        if (
+            directory_count_question(pack.question)
+            and pack.structured is not None
+            and pack.structured.has_records()
+            and headcount_statement_role(item.filename, item.excerpt or "") != "actual"
+        ):
+            continue
+        replaced = False
+        norm = " ".join((item.excerpt or "").lower().split())
+        for index, previous in enumerate(kept):
+            if previous.filename != item.filename:
+                continue
+            previous_norm = " ".join((previous.excerpt or "").lower().split())
+            if not norm or not previous_norm:
+                continue
+            if norm == previous_norm or norm in previous_norm:
+                replaced = True
+                break
+            if previous_norm in norm:
+                kept[index] = item
+                replaced = True
+                break
+        if not replaced:
+            kept.append(item)
+    supporting = [item for item in kept if _excerpt_supports_answer(item.excerpt or "", answer)]
+    if supporting and len(supporting) < len(kept):
+        return tuple(supporting)
+    return tuple(kept)
+
+
+def _excerpt_supports_answer(excerpt: str, answer: str) -> bool:
+    """True when a retrieved passage supports at least one sentence of the answer."""
+
+    from relay.knowledge.grounding import claim_text_supported
+    from relay.knowledge.terms import content_tokens
+
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", answer) if len(part.strip()) >= 12]
+    if any(claim_text_supported(sentence, excerpt) for sentence in sentences):
+        return True
+    excerpt_tokens = content_tokens(excerpt)
+    answer_tokens = content_tokens(answer)
+    if not excerpt_tokens or not answer_tokens:
+        return False
+    overlap = excerpt_tokens & answer_tokens
+    return len(overlap) >= 3 and len(overlap) / min(len(excerpt_tokens), len(answer_tokens)) >= 0.2
 
 
 def _visible_conflicts(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...], answer: str) -> tuple[EvidenceConflict, ...]:

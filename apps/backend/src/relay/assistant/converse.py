@@ -6,7 +6,7 @@ import re
 
 from relay.assistant.coverage import question_aspects
 from relay.assistant.policies import relate_policies
-from relay.assistant.presentation import material_gap_sentences
+from relay.assistant.presentation import material_gap_sentences, wants_detailed_answer
 from relay.assistant.schemas import EvidenceConflict, EvidencePack
 from relay.knowledge.terms import content_tokens
 
@@ -212,12 +212,9 @@ def _supporting_sentences(excerpt: str, question: str) -> list[str]:
     lines: list[str] = []
     for raw in excerpt.splitlines():
         line = raw.strip()
-        if not line or line.startswith("|") or set(line) <= set("#-*: "):
+        if not line or line.startswith("|") or line.startswith("#") or set(line) <= set("#-*: "):
             continue
-        if line.startswith("#"):
-            line = line.lstrip("#").strip()
-        if line:
-            lines.append(line)
+        lines.append(line)
     text = " ".join(lines)
     sentences = [part.strip() for part in _SENTENCE.split(text) if part.strip()]
     if not sentences:
@@ -226,7 +223,23 @@ def _supporting_sentences(excerpt: str, question: str) -> list[str]:
     if not wanted:
         return sentences[:4]
     matched = [sentence for sentence in sentences if content_tokens(sentence) & wanted]
-    return (matched or sentences)[:4]
+    qualifications = [
+        sentence
+        for sentence in sentences
+        if re.search(r"\b(unless|except|subject to|pro-rated|prorated|provided)\b", sentence, re.IGNORECASE)
+        and sentence not in matched
+    ]
+    chosen = matched + qualifications or sentences
+    limit = 12 if wants_detailed_answer(question) else 4
+    if wants_detailed_answer(question):
+        return chosen[:limit]
+    head = chosen[:limit]
+    extra = [
+        sentence
+        for sentence in chosen[limit:]
+        if re.search(r"\b(unless|except|subject to|pro-rated|prorated|provided)\b", sentence, re.IGNORECASE)
+    ]
+    return head + extra[:2]
 
 
 def _finish(sentence: str) -> str:

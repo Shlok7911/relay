@@ -220,7 +220,8 @@ def test_synthesis_keeps_citations_after_markers_leave_the_prose():
     assert answer.status == "answered"
     assert "[1]" not in answer.answer
     assert "25 working days" in answer.answer
-    assert "**Annual leave**" in answer.answer
+    assert "**Annual leave**" not in answer.answer
+    assert answer.answer.lower().count("25 working days") == 1
     assert answer.citations[0].marker == 1
     assert answer.limitations == ()
 

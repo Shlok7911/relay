@@ -106,7 +106,7 @@ describe("conversational answer presentation", () => {
     assert.match(html, /<h3[^>]*>[\s\S]*Annual leave/);
     assert.match(html, /25 working days per full year, pro-rated/);
     assert.match(html, /In summary, each category has its own entitlement/);
-    assert.match(html, /Document sources/);
+    assert.match(html, /Sources &amp; Evidence/);
     assert.match(html, /leave_and_time_off_policy\.md/);
     assert.match(html, /Annual leave is 25 working days per full year, pro-rated/);
     assert.match(html, new RegExp(`data-chunk-id="${CHUNK}"`));
@@ -114,7 +114,7 @@ describe("conversational answer presentation", () => {
     assert.doesNotMatch(html, /Partial answer/);
     assert.doesNotMatch(html, /Limitations/);
     const answerAt = html.indexOf("Employees can use these leave categories");
-    const sourcesAt = html.indexOf("Document sources");
+    const sourcesAt = html.indexOf("Sources &amp; Evidence");
     assert.ok(answerAt >= 0 && sourcesAt > answerAt);
   });
 

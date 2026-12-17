@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   citationLabel,
+  isSubstantiveExcerpt,
   unansweredSuggestions,
   visibleLimitations,
   type Citation,
@@ -126,7 +127,7 @@ export function UnifiedAnswer({
           </section>
         </details>
       ) : null}
-      <CitationList citations={result.citations} onCitationSelect={onCitationSelect} />
+      <SourcesAndEvidence result={result} onCitationSelect={onCitationSelect} />
       <SupportingEvidence result={result} />
     </article>
   );
@@ -330,18 +331,37 @@ function Conflicts({ conflicts }: { conflicts: EvidenceConflict[] }) {
   );
 }
 
-function CitationList({
-  citations,
+function SourcesAndEvidence({
+  result,
   onCitationSelect,
 }: {
-  citations: Citation[];
+  result: UnifiedAssistantResponse;
   onCitationSelect?: (citation: Citation) => void;
 }) {
-  if (citations.length === 0) return null;
+  const citations = result.citations.filter(
+    (citation) => citation.filename.trim() && isSubstantiveExcerpt(citation.excerpt),
+  );
+  const datasets = (result.structured_evidence?.sources ?? result.structured_sources).filter((source) =>
+    source.dataset_name.trim(),
+  );
+  if (citations.length === 0 && datasets.length === 0) return null;
   return (
     <details className="mt-4 border-t border-border pt-3">
-      <summary className="cursor-pointer text-label text-muted-foreground uppercase">Document sources</summary>
+      <summary className="cursor-pointer text-label text-muted-foreground uppercase">Sources & Evidence</summary>
       <ul className="mt-2 flex flex-col gap-2">
+        {datasets.map((source) => (
+          <li key={`${source.dataset_id}-${source.table_id ?? "table"}`}>
+            <div className="rounded-lg border border-border bg-surface-secondary px-3 py-2">
+              <p className="text-body-sm text-foreground">
+                <Link href={`/data/${source.dataset_id}`} className="text-link no-underline hover:underline">
+                  {source.dataset_name}
+                </Link>
+                {source.version_number !== null ? ` · version ${source.version_number}` : ""}
+                {source.table_name ? ` · ${source.table_name}` : ""}
+              </p>
+            </div>
+          </li>
+        ))}
         {citations.map((citation) => (
           <li key={citation.chunk_id}>
             <div className="rounded-lg border border-border bg-surface-secondary px-3 py-2">

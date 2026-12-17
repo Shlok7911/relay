@@ -76,6 +76,86 @@ _INCOMPARABLE_KINDS = frozenset(
     }
 )
 
+# A census figure, not "90 employees must" or "22 employees receive".
+_CENSUS_COUNT = re.compile(
+    r"\b(?:employs|employing|workforce of|headcount of|headcount is|there are)\s+(?P<a>\d[\d,]*)\b"
+    r"|\b(?P<b>\d[\d,]*)\s+(?:people|employees|staff|headcount)\b(?!\s+(?:must|should|shall|may|will|receive|who|are))",
+    re.IGNORECASE,
+)
+_PLANNED_HEADCOUNT = re.compile(
+    r"\b(planning baseline|planned headcount|forecast(?:ed)?(?:\s+headcount)?|target headcount|"
+    r"budgeted headcount|allocated headcount|headcount allocation)\b",
+    re.IGNORECASE,
+)
+_HISTORICAL_HEADCOUNT = re.compile(
+    r"\b(historical headcount|previously employed|former headcount|as of\b|last year)\b",
+    re.IGNORECASE,
+)
+_POLICY_TEXT = re.compile(r"\b(policy|handbook|sop|procedure|onboarding|probation)\b", re.IGNORECASE)
+_BUDGET_TEXT = re.compile(r"\b(budget|allocation|allocated|appropriation)\b", re.IGNORECASE)
+_DIRECTORY_COUNT = re.compile(
+    r"\b(?:how many|number of|count of|headcount)\b.{0,48}\b(?:employees?|people|staff|headcount)\b"
+    r"|\b(?:employee|staff|people|headcount)\s+counts?\b",
+    re.IGNORECASE,
+)
+_COMPARISON_QUESTION = re.compile(
+    r"\b(compare|versus|vs\.?|against|difference between|discrepan)\b",
+    re.IGNORECASE,
+)
+_BY_DEPARTMENT = re.compile(r"\b(?:by|per|each|every)\s+departments?\b", re.IGNORECASE)
+_DEPARTMENT_FILTER = re.compile(r"\bdepartment\s*=\s*([^,;]+)", re.IGNORECASE)
+
+
+def census_count(text: str) -> float | None:
+    """The workforce number in a sentence, ignoring nearby years and rule text."""
+
+    match = _CENSUS_COUNT.search(text or "")
+    if match is None:
+        return None
+    raw = match.group("a") or match.group("b")
+    if raw is None:
+        return None
+    return float(raw.replace(",", ""))
+
+
+def headcount_statement_role(filename: str, excerpt: str) -> str:
+    """actual, planned, historical, policy, budget, or other.
+
+    Policy days, budget allocations, and planning baselines are not current
+    directory counts.
+    """
+
+    text = excerpt or ""
+    name = filename or ""
+    count = census_count(text)
+    if count is not None and (_PLANNED_HEADCOUNT.search(text) or _PLANNED_HEADCOUNT.search(name)):
+        return "planned"
+    if count is not None and _HISTORICAL_HEADCOUNT.search(text):
+        return "historical"
+    if count is not None and _BUDGET_TEXT.search(text) and "headcount" in text.lower():
+        return "budget"
+    if count is not None:
+        return "actual"
+    if _POLICY_TEXT.search(name) or _POLICY_TEXT.search(text):
+        return "policy"
+    if _BUDGET_TEXT.search(name) or _BUDGET_TEXT.search(text):
+        return "budget"
+    if _PLANNED_HEADCOUNT.search(text) or _PLANNED_HEADCOUNT.search(name):
+        return "planned"
+    if _HISTORICAL_HEADCOUNT.search(text):
+        return "historical"
+    return "other"
+
+
+def directory_count_question(question: str) -> bool:
+    """A request for the employee directory count, not a comparison with a document."""
+
+    if _COMPARISON_QUESTION.search(question or ""):
+        return False
+    if re.search(r"\b(policy|handbook|leave|contract|budget)\b", question or "", re.IGNORECASE):
+        return False
+    return _DIRECTORY_COUNT.search(question or "") is not None
+
 
 @dataclass(frozen=True)
 class _Period:
@@ -171,13 +251,18 @@ def _cross_source_conflicts(pack: EvidencePack) -> list[EvidenceConflict]:
         return []
     doc_facts = [_document_fact(item, pack.question) for item in pack.documents.items]
     struct_facts = _structured_facts(pack.structured, pack.question)
+    census = _structured_actual_headcount(pack.structured, pack.question)
     found: list[EvidenceConflict] = []
     paired = False
-    for document in doc_facts:
+    skipped_incomparable = False
+    for item, document in zip(pack.documents.items, doc_facts, strict=True):
         if document.value is None:
             continue
         for structured in struct_facts:
             if structured.value is None:
+                continue
+            if census and not _headcount_facts_comparable(item, document, structured, pack):
+                skipped_incomparable = True
                 continue
             if not _topics_overlap(document, structured, pack.question):
                 continue
@@ -190,7 +275,7 @@ def _cross_source_conflicts(pack: EvidencePack) -> list[EvidenceConflict]:
                     structured,
                 )
             )
-    if not paired and doc_facts and struct_facts:
+    if not paired and not skipped_incomparable and doc_facts and struct_facts:
         found.append(
             EvidenceConflict(
                 classification="unresolved_ambiguity",
@@ -266,8 +351,9 @@ def _fact_phrase(fact: _Fact) -> str:
 
 
 def _document_fact(item: DocumentEvidenceItem, question: str) -> _Fact:
+    census = census_count(item.excerpt)
     numbers = _amount_candidates(item.excerpt)
-    value = numbers[0] if numbers else None
+    value = census if census is not None else (numbers[0] if numbers else None)
     return _Fact(
         origin="document",
         marker=item.marker,
@@ -295,6 +381,8 @@ def _structured_facts(bundle: StructuredEvidenceBundle, question: str) -> list[_
         )
     )
     kind = _kind(context) or _kind(question) or "transaction"
+    if _structured_actual_headcount(bundle, question):
+        kind = "actual_headcount"
     facts: list[_Fact] = []
     for aggregation in bundle.aggregations:
         currency = (aggregation.currency or "").strip().lower() or None
@@ -335,6 +423,114 @@ def _structured_facts(bundle: StructuredEvidenceBundle, question: str) -> list[_
                 )
             )
     return facts
+
+
+def _structured_actual_headcount(bundle: StructuredEvidenceBundle, question: str) -> bool:
+    """True when the structured result is a current employee-directory count."""
+
+    if not directory_count_question(question) and not _DIRECTORY_COUNT.search(
+        " ".join(
+            (
+                question,
+                bundle.interpreted_intent or "",
+                " ".join(item.label for item in bundle.aggregations),
+                " ".join(item.table_name or "" for item in bundle.sources),
+                " ".join(item.dataset_name for item in bundle.sources),
+            )
+        )
+    ):
+        return False
+    blob = " ".join(
+        (
+            question,
+            bundle.interpreted_intent or "",
+            " ".join(item.label for item in bundle.aggregations),
+            " ".join(item.column_name or "" for item in bundle.aggregations),
+            " ".join(item.function for item in bundle.aggregations),
+            " ".join(item.table_name or "" for item in bundle.sources),
+            " ".join(item.dataset_name for item in bundle.sources),
+        )
+    ).lower()
+    if not re.search(r"\b(employee|headcount|staff|people|directory)\b", blob):
+        return False
+    if bundle.aggregations and all(item.function not in {"count", "count_distinct"} and "count" not in item.label.lower() for item in bundle.aggregations):
+        return False
+    if re.search(r"\b(budget|spend|spent|invoice|expense|salary)\b", blob) and "employee" not in blob and "headcount" not in blob:
+        return False
+    return True
+
+
+def _population_scope(text: str) -> str:
+    lowered = text.lower()
+    if _BY_DEPARTMENT.search(lowered):
+        return "by_department"
+    named = _DEPARTMENT_FILTER.search(text)
+    if named:
+        return "department:" + " ".join(named.group(1).split()).lower()
+    named_prose = re.search(
+        r"\b([A-Za-z][A-Za-z&]+(?:\s+[A-Za-z][A-Za-z&]+)?)\s+department\b",
+        text,
+        re.IGNORECASE,
+    )
+    if named_prose:
+        return "department:" + " ".join(named_prose.group(1).split()).lower()
+    leading = re.search(
+        r"\b([A-Z][A-Za-z&]+(?:\s+[A-Z][A-Za-z&]+)?)\s+(?:currently\s+)?(?:employs|employing|has)\s+\d",
+        text,
+    )
+    if leading and leading.group(1).lower() not in {"the", "company", "group", "northstar", "it"}:
+        return "department:" + leading.group(1).lower()
+    if re.search(r"\b(company-wide|company|across|organisation|organization|planning baseline)\b", lowered):
+        return "company"
+    if re.search(r"\b(employee|employees|headcount|staff|people)\b", lowered):
+        located = re.search(
+            r"\b(?:in|for)\s+(?:the\s+)?([A-Z][A-Za-z&]+(?:\s+[A-Z][A-Za-z&]+)?)\b",
+            text,
+        )
+        if located and located.group(1).lower() not in {"the", "company", "total", "all"}:
+            return "department:" + located.group(1).lower()
+    return "unspecified"
+
+
+def _structured_population_scope(bundle: StructuredEvidenceBundle, question: str) -> str:
+    filters = " ".join(bundle.applied_filters)
+    scoped = _population_scope(f"{question} {filters}")
+    if scoped != "unspecified":
+        return scoped
+    if directory_count_question(question) and not _BY_DEPARTMENT.search(question):
+        return "company"
+    return "unspecified"
+
+
+def _scopes_align(left: str, right: str) -> bool:
+    if left == "unspecified" or right == "unspecified":
+        return False
+    return left == right
+
+
+def _headcount_facts_comparable(
+    item: DocumentEvidenceItem,
+    document: _Fact,
+    structured: _Fact,
+    pack: EvidencePack,
+) -> bool:
+    """Compare only current headcounts of the same population and period."""
+
+    role = headcount_statement_role(item.filename, item.excerpt)
+    if role != "actual":
+        return False
+    bundle = pack.structured
+    if bundle is None:
+        return False
+    doc_scope = _population_scope(f"{item.filename} {item.excerpt}")
+    struct_scope = _structured_population_scope(bundle, pack.question)
+    if not _scopes_align(doc_scope, struct_scope):
+        return False
+    if document.period is not None and structured.period is not None and not _periods_comparable(document.period, structured.period):
+        return False
+    if document.period is not None and document.period.year and structured.period is None:
+        return False
+    return True
 
 
 def _topics_overlap(left: _Fact, right: _Fact, question: str) -> bool:

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from relay.assistant.policies import relate_policies
+from relay.assistant.presentation import prepare_claim, wants_detailed_answer
 from relay.assistant.schemas import (
     AnswerCitation,
     DocumentEvidenceItem,
@@ -73,7 +74,11 @@ def validate_synthesis(draft: SynthesisDraft, pack: EvidencePack) -> tuple[str, 
     parts: list[str] = []
     used: list[int] = []
 
+    detailed = wants_detailed_answer(pack.question)
     for body, markers in _claim_spans(draft.answer):
+        body = prepare_claim(body, detailed=detailed)
+        if not body:
+            continue
         resolved_markers = [marker for marker in markers if marker in by_marker]
         invented = bool(markers) and len(resolved_markers) != len(markers)
         if invented:
@@ -303,6 +308,7 @@ def dump_synthesis_payload(pack: EvidencePack, conflicts: Sequence[Any]) -> dict
         }
     return {
         "question": pack.question,
+        "answer_length": "detailed" if wants_detailed_answer(pack.question) else "concise",
         "interpreted_intent": pack.interpreted_intent,
         "document_evidence": documents,
         "structured_results": structured,

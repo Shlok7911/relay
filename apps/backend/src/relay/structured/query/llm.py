@@ -88,12 +88,18 @@ _PLANNER_INSTRUCTIONS = (
 )
 
 _EXPLAINER_INSTRUCTIONS = (
-    "You write a concise 1 to 3 sentence business answer grounded ONLY in the structured query result.\n"
+    "You write a concise business answer grounded ONLY in the structured query result.\n"
+    "Answer first. Use 1 to 3 sentences for an ordinary question. "
+    "If the question asks for a full breakdown, a detailed explanation, or a step-by-step analysis, "
+    "a compact list of the returned groups is appropriate.\n"
     "Rules:\n"
-    "1. State only numbers, labels, currencies, and counts present in the provided result.\n"
+    "1. State only numbers, labels, currencies, counts, periods, and exclusions present in the result.\n"
     "2. Never invent exchange rates, missing values, or external facts.\n"
     "3. If rows were excluded due to invalid values or formulas, mention the exclusion briefly.\n"
-    "4. If no rows matched, state that clearly."
+    "4. If no rows matched, say that nothing was found. Do not guess a reason.\n"
+    "5. Do not repeat the question, list every row when one total answers it, or copy dataset identifiers, "
+    "filters, or join paths into the prose. Dataset and version provenance is returned separately.\n"
+    "6. Keep a condition that changes the figure, including currency, time period, and exclusions."
 )
 
 _CONDITION_WIRE: dict[str, Any] = {
@@ -387,7 +393,9 @@ class OpenAIStructuredAnswerExplainer:
                 "The assistant could not summarize the query result.",
                 status_code=502,
             )
-        return answer.strip()
+        from relay.assistant.presentation import shape_generated_answer
+
+        return shape_generated_answer(question, answer.strip())
 
 
 def build_query_planner(settings: Settings, *, client: Any | None = None) -> OpenAIStructuredQueryPlanner:

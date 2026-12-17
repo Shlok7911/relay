@@ -118,7 +118,7 @@ describe("inline citation labels", () => {
         onCitationSelect={() => undefined}
       />,
     );
-    assert.match(html, /Document sources/);
+    assert.match(html, /Sources &amp; Evidence/);
     assert.match(html, /Contract_SLA\.pdf/);
     assert.doesNotMatch(html, /\[Contract SLA\]/);
     assert.match(html, new RegExp(`data-document-id="${DOC}"`));
@@ -267,9 +267,80 @@ describe("source viewer and chunk selection", () => {
       <AssistantTranscript messages={[{ id: "1", role: "unified", result: parsed }]} />,
     );
     assert.match(html, /How this was calculated/);
-    assert.match(html, /Document sources/);
+    assert.match(html, /Sources &amp; Evidence/);
     assert.match(html, /Contract_SLA\.pdf/);
     assert.match(html, /QAR 2,000/);
+  });
+
+  it("hides empty document citations and still shows the dataset", () => {
+    const parsed = parseUnifiedResponse(
+      unifiedPayload({
+        route: "hybrid",
+        question: "How many employees are in each department?",
+        answer: "There are 170 employees across 7 departments.",
+        citations: [
+          citation({
+            filename: "recruitment_and_onboarding_policy.md",
+            excerpt: "| --- | --- |",
+            section: null,
+          }),
+          citation({
+            marker: 2,
+            chunk_id: CHUNK_B,
+            filename: "leave_and_time_off_policy.md",
+            section: "Annual leave",
+            excerpt: "Annual leave is 25 working days per full year, pro-rated.",
+          }),
+        ],
+        structured_evidence: {
+          status: "answered",
+          interpreted_intent: "Employee count by department",
+          sources: [
+            {
+              dataset_id: DATASET,
+              dataset_name: "employee_directory",
+              version_id: VERSION,
+              version_number: 4,
+              table_id: TABLE,
+              table_name: "employees",
+              filename: "employees.csv",
+            },
+          ],
+          applied_filters: [],
+          aggregations: [],
+          result_columns: [],
+          rows: [],
+          row_count: 7,
+          matched_record_count: 170,
+          excluded_record_count: 0,
+          warnings: [],
+          exclusions: { total_excluded: 0 },
+          columns_used: [],
+        },
+        structured_sources: [
+          {
+            dataset_id: DATASET,
+            dataset_name: "employee_directory",
+            version_id: VERSION,
+            version_number: 4,
+            table_id: TABLE,
+            table_name: "employees",
+            filename: "employees.csv",
+          },
+        ],
+      }),
+    );
+    assert.ok(parsed);
+    const html = renderToStaticMarkup(
+      <AssistantTranscript messages={[{ id: "1", role: "unified", result: parsed }]} />,
+    );
+    assert.match(html, /Sources &amp; Evidence/);
+    assert.match(html, /employee_directory/);
+    assert.match(html, /version 4/);
+    assert.match(html, /employees/);
+    assert.match(html, /leave_and_time_off_policy\.md/);
+    assert.match(html, /Annual leave/);
+    assert.doesNotMatch(html, /recruitment_and_onboarding_policy/);
   });
 
   it("can open sequential citations without losing document identity", () => {

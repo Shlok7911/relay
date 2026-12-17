@@ -167,6 +167,16 @@ export function answerSegments(answer: string): AnswerSegment[] {
     });
 }
 
+export function isSubstantiveExcerpt(excerpt: string): boolean {
+  const cleaned = excerpt
+    .replace(/[#>*_`|]/g, " ")
+    .replace(/[-:.]{2,}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const words = cleaned.match(/[A-Za-z]{2,}/g) ?? [];
+  return words.length >= 3 || (words.length >= 2 && /\d/.test(cleaned));
+}
+
 export function citationLabel(citation: Citation): string {
   const parts = [citation.filename];
   if (citation.page !== null) parts.push(`page ${citation.page}`);

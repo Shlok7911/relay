@@ -6,6 +6,7 @@ import re
 
 from relay.assistant.coverage import question_aspects
 from relay.assistant.schemas import EvidencePack
+from relay.knowledge.terms import content_tokens
 
 _MARKER = re.compile(r"[ \t]*\[\d+\]")
 _GENERIC_LIMITATION = re.compile(
@@ -34,6 +35,179 @@ _CLASSIFICATION_LEAK = re.compile(
     re.IGNORECASE,
 )
 _MISSING_LABEL = re.compile(r"\bmissing evidence:\s*", re.IGNORECASE)
+_DETAIL_REQUEST = re.compile(
+    r"\b(in detail|detailed explanation|comprehensive(?: summary)?|full breakdown|"
+    r"step by step|walk me through|explain thoroughly|complete summary)\b",
+    re.IGNORECASE,
+)
+_HEADING_LINE = re.compile(r"^(?:#{1,6}\s+\S.*|\*\*[^*]+\*\*)$")
+_QUALIFICATION = re.compile(
+    r"\b(unless|except|exception|subject to|pro-rated|prorated|provided that|only if|not including)\b",
+    re.IGNORECASE,
+)
+
+
+_BOILERPLATE = re.compile(
+    r"^(?:in summary|in conclusion|overall|to summarise|to summarize|as noted above|"
+    r"it is (?:important|worth) to note|please note that|"
+    r"(?:based on|according to) the (?:retrieved |available |supplied )?"
+    r"(?:documents|document|policy|evidence|excerpts|information))\b",
+    re.IGNORECASE,
+)
+_JOIN_PATH = re.compile(r"\b[\w.]+\s*->\s*[\w.]+")
+
+
+def wants_detailed_answer(question: str) -> bool:
+    """The user asked for a long explanation rather than a direct answer."""
+
+    return _DETAIL_REQUEST.search(question or "") is not None
+
+
+def prepare_claim(text: str, *, detailed: bool = False) -> str:
+    """Drop a model heading or stock opening before a claim is checked against evidence."""
+
+    lines = []
+    for raw in (text or "").splitlines():
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if not detailed and _HEADING_LINE.match(stripped):
+            continue
+        lines.append(stripped)
+    cleaned = " ".join(lines)
+    if not detailed:
+        cleaned = _BOILERPLATE.sub("", cleaned).strip(" ,;:-")
+    return cleaned.strip()
+
+
+def shape_generated_answer(question: str, answer: str) -> str:
+    """Shorten a model answer that copied passages. A detailed request stays long.
+
+    Qualifications that change the meaning are kept. This does not call a model.
+    """
+
+    detailed = wants_detailed_answer(question)
+    lines = []
+    for raw in (answer or "").splitlines():
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if not detailed and _HEADING_LINE.match(stripped):
+            continue
+        lines.append(stripped)
+    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", " ".join(lines)) if part.strip()]
+    if not sentences:
+        return (answer or "").strip()
+    kept: list[str] = []
+    norms: list[set[str]] = []
+    for sentence in sentences:
+        if not detailed and _JOIN_PATH.search(sentence):
+            continue
+        if not detailed:
+            trimmed = _BOILERPLATE.sub("", sentence).strip(" ,;:-")
+            if not trimmed:
+                continue
+            sentence = trimmed
+        tokens = content_tokens(sentence)
+        if _repeats_sentence(tokens, norms):
+            continue
+        kept.append(sentence if sentence[-1:] in ".!?" else f"{sentence}.")
+        norms.append(tokens)
+    if not detailed:
+        kept = _ordinary_sentences(kept, content_tokens(question))
+    return " ".join(kept).strip() or (answer or "").strip()
+
+
+def _repeats_sentence(tokens: set[str], previous: list[set[str]]) -> bool:
+    if not tokens:
+        return False
+    for earlier in previous:
+        if not earlier:
+            continue
+        if tokens == earlier:
+            return True
+        overlap = tokens & earlier
+        if len(overlap) >= 4 and len(overlap) / min(len(tokens), len(earlier)) >= 0.8:
+            return True
+    return False
+
+
+def _ordinary_sentences(sentences: list[str], question_tokens: set[str]) -> list[str]:
+    """Keep the direct answer and every qualification. Drop extra background past four sentences."""
+
+    if len(sentences) <= 4:
+        return sentences
+    chosen = {index for index, sentence in enumerate(sentences) if index == 0 or _QUALIFICATION.search(sentence)}
+    ranked = sorted(
+        (index for index in range(len(sentences)) if index not in chosen),
+        key=lambda index: _question_overlap(sentences[index], question_tokens),
+        reverse=True,
+    )
+    for index in ranked:
+        if len(chosen) >= 4:
+            break
+        chosen.add(index)
+    return [sentences[index] for index in sorted(chosen)]
+
+
+def _question_overlap(sentence: str, question_tokens: set[str]) -> float:
+    if not question_tokens:
+        return 0.0
+    return len(content_tokens(sentence) & question_tokens) / len(question_tokens)
+
+
+def substantive_excerpt(text: str) -> bool:
+    """True when a citation excerpt contains readable evidence, not an empty shell."""
+
+    cleaned = re.sub(r"[#>*_`|]", " ", text or "")
+    cleaned = re.sub(r"[-:.]{2,}", " ", cleaned)
+    cleaned = " ".join(cleaned.split())
+    words = re.findall(r"[A-Za-z]{2,}", cleaned)
+    return len(words) >= 3 or (len(words) >= 2 and bool(re.search(r"\d", cleaned)))
+
+
+def collapse_repeated_passages(text: str) -> str:
+    """Drop repeated headings and passages that restate an earlier block."""
+
+    blocks = [block.strip() for block in re.split(r"\n\s*\n", text or "") if block.strip()]
+    kept: list[str] = []
+    norms: list[str] = []
+    for block in blocks:
+        norm = _normalize_block(block)
+        if not norm:
+            continue
+        absorbed = False
+        for index, previous in enumerate(norms):
+            if norm == previous or norm in previous:
+                absorbed = True
+                break
+            if previous in norm and len(previous) >= 40:
+                kept[index] = block
+                norms[index] = norm
+                absorbed = True
+                break
+        if not absorbed:
+            kept.append(block)
+            norms.append(norm)
+    return _drop_repeated_heading_lines("\n\n".join(kept))
+
+
+def _normalize_block(text: str) -> str:
+    without_markers = _MARKER.sub("", text)
+    return " ".join(without_markers.lower().split())
+
+
+def _drop_repeated_heading_lines(text: str) -> str:
+    seen: set[str] = set()
+    lines: list[str] = []
+    for raw in text.splitlines():
+        if _HEADING_LINE.match(raw.strip()):
+            key = " ".join(raw.lower().split())
+            if key in seen:
+                continue
+            seen.add(key)
+        lines.append(raw)
+    return "\n".join(lines).strip()
 
 
 def strip_empty_sections(text: str) -> str:
