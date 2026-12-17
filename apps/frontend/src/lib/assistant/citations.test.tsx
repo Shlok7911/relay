@@ -307,7 +307,20 @@ describe("source viewer and chunk selection", () => {
             },
           ],
           applied_filters: [],
-          aggregations: [],
+          aggregations: [
+            {
+              alias: "record_count",
+              label: "COUNT(DISTINCT person_id)",
+              function: "count",
+              table_id: TABLE,
+              table_name: "employees",
+              column_id: CHUNK,
+              column_name: "person_id",
+              value: 170,
+              currency: null,
+              excluded_count: 0,
+            },
+          ],
           result_columns: [],
           rows: [],
           row_count: 7,
@@ -327,10 +340,22 @@ describe("source viewer and chunk selection", () => {
             table_name: "employees",
             filename: "employees.csv",
           },
+          {
+            dataset_id: "",
+            dataset_name: " ",
+            version_id: null,
+            version_number: null,
+            table_id: null,
+            table_name: null,
+            filename: null,
+          },
         ],
       }),
     );
     assert.ok(parsed);
+    assert.equal(parsed.citations.length, 1);
+    assert.equal(parsed.citations[0].filename, "leave_and_time_off_policy.md");
+    assert.equal(parsed.structured_sources.length, 1);
     const html = renderToStaticMarkup(
       <AssistantTranscript messages={[{ id: "1", role: "unified", result: parsed }]} />,
     );
@@ -340,6 +365,7 @@ describe("source viewer and chunk selection", () => {
     assert.match(html, /employees/);
     assert.match(html, /leave_and_time_off_policy\.md/);
     assert.match(html, /Annual leave/);
+    assert.match(html, /COUNT\(DISTINCT person_id\)/);
     assert.doesNotMatch(html, /recruitment_and_onboarding_policy/);
   });
 

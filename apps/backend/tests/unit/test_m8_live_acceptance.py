@@ -121,10 +121,11 @@ A pass expires on 30 June unless security records an extension.
 def test_ordinary_policy_answer_states_facts_without_the_matrix_dump():
     answer = compose_assistant_answer(_documents("What does our equipment policy say?", BENEFITS, section="4. Allowance matrix"))
     text = answer.answer
-    assert "Laptop: 1 device every 3 years." in text
-    assert "Monitor: 2 displays per desk." in text
-    assert "Headset:" in text
-    assert "Keyboard:" in text
+    assert "Laptop is 1 device every 3 years" in text
+    assert "Monitor is 2 displays per desk" in text
+    assert "Headset is" in text
+    assert "Keyboard is" in text
+    assert text.lower().count("laptop is") == 1
     assert "Dock" not in text
     assert "Chair" not in text
     assert "Evidence required" not in text
@@ -139,10 +140,10 @@ def test_ordinary_policy_answer_states_facts_without_the_matrix_dump():
 def test_a_different_policy_uses_the_same_fact_selection():
     answer = compose_assistant_answer(_documents("What does our visitor policy say?", VISITORS, filename="visitors.md"))
     text = answer.answer
-    assert "Day pass: 5 visits per quarter." in text
-    assert "Week pass: 10 visits per quarter." in text
-    assert "Contractor pass: 20 visits per year." in text
-    assert "Resident pass: 40 visits per year." in text
+    assert "Day pass is 5 visits per quarter" in text
+    assert "Week pass is 10 visits per quarter" in text
+    assert "Contractor pass is 20 visits per year" in text
+    assert "Resident pass is 40 visits per year" in text
     assert "Guest pass" not in text
     assert "Evidence required" not in text
     assert "Approval" not in text

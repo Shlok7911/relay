@@ -1,5 +1,5 @@
 import { readRelayFailure, type RelayFailure } from "@/lib/api/errors";
-import { parseCitation, type Citation } from "@/lib/assistant/answer";
+import { isSubstantiveExcerpt, parseCitation, type Citation } from "@/lib/assistant/answer";
 import {
   parseStructuredEvidence,
   type StructuredEvidence,
@@ -244,7 +244,11 @@ export function parseUnifiedResponse(value: unknown): UnifiedAssistantResponse |
     if (!Array.isArray(record.citations)) return null;
     for (const item of record.citations) {
       const citation = parseCitation(item);
-      if (!citation) return null;
+      if (!citation) {
+        if (blankCitation(item)) continue;
+        return null;
+      }
+      if (!isSubstantiveExcerpt(citation.excerpt)) continue;
       citations.push(citation);
     }
   }
@@ -467,13 +471,22 @@ function parseConflicts(value: unknown): EvidenceConflict[] {
   return items;
 }
 
+function blankCitation(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  const filename = typeof record.filename === "string" ? record.filename.trim() : "";
+  const excerpt = typeof record.excerpt === "string" ? record.excerpt : "";
+  return !filename || !excerpt.trim() || !isSubstantiveExcerpt(excerpt);
+}
+
 function parseSources(value: unknown): StructuredSourceRef[] {
   if (!Array.isArray(value)) return [];
   const items: StructuredSourceRef[] = [];
   for (const entry of value) {
     if (!entry || typeof entry !== "object") continue;
     const rec = entry as Record<string, unknown>;
-    if (typeof rec.dataset_id !== "string" || typeof rec.dataset_name !== "string") continue;
+    if (typeof rec.dataset_id !== "string" || !rec.dataset_id.trim()) continue;
+    if (typeof rec.dataset_name !== "string" || !rec.dataset_name.trim()) continue;
     items.push({
       dataset_id: rec.dataset_id,
       dataset_name: rec.dataset_name,

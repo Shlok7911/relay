@@ -456,18 +456,29 @@ def understand_question(
     if spot is not None:
         return _stamp_purpose(spot, text)
     if _FOLLOW_UP in text:
-        if memory is None:
-            return QuestionUnderstanding(action="defer")
         follow = text.split(_FOLLOW_UP, 1)[1].strip()
-        return continue_from_memory(
-            memory,
-            follow,
-            catalog,
-            today=current_day,
-            headcount_dataset_id=headcount_dataset_id,
-            headcount_unavailable_reason=headcount_unavailable_reason,
-            reporting_currency_code=reporting_currency_code,
-        )
+        if memory is not None:
+            return continue_from_memory(
+                memory,
+                follow,
+                catalog,
+                today=current_day,
+                headcount_dataset_id=headcount_dataset_id,
+                headcount_unavailable_reason=headcount_unavailable_reason,
+                reporting_currency_code=reporting_currency_code,
+            )
+        # A complete latest question can be answered on its own. An elliptical
+        # follow-up still defers when no previous metric was carried forward.
+        if follow:
+            return understand_question(
+                follow,
+                catalog,
+                today=current_day,
+                headcount_dataset_id=headcount_dataset_id,
+                headcount_unavailable_reason=headcount_unavailable_reason,
+                reporting_currency_code=reporting_currency_code,
+            )
+        return QuestionUnderstanding(action="defer")
     original, choice = _split_choice(text)
     counted = _attribute_understanding(original, catalog, choice)
     if counted is not None:
@@ -761,6 +772,8 @@ def _decide(
                         metric_id=metric_id,
                     )
                 bindings = configured
+            else:
+                bindings = _employee_population(question, bindings)
     if metric_id == "department_budget":
         return _decide_budget(question, shape, bindings)
     if len(bindings) > 1:
@@ -806,7 +819,10 @@ def _decide(
         )
     aggregation = shape.aggregation
     if metric_id in {"employee_count", "project_count"}:
-        aggregation = "count"
+        if binding.measure_stem == "stored_headcount":
+            aggregation = "max" if shape.extreme and not shape.group_by else "sum"
+        else:
+            aggregation = "count"
     elif shape.aggregation == "rows":
         aggregation = "rows"
     if "project" in shape.group_by and _project_column(binding.table) is None:
@@ -2987,12 +3003,67 @@ def _one_currency(table: CatalogTable) -> CatalogColumn | None:
 def _looks_like_employees(table: CatalogTable) -> bool:
     """A headcount roster. An employee id on a training or review table is not one."""
 
-    if _is_project_table(table):
+    if _is_project_table(table) or _department_dimension(table):
         return False
     names = {column.source_name.lower() for column in table.columns}
     if table.suggested_domain == "employees":
         return bool(names & {"department", "employee_name", "first_name", "staff_name"})
     return "employee_ref" in names and "department" in names
+
+
+def _person_identity(table: CatalogTable) -> bool:
+    folded = {
+        re.sub(r"[^a-z0-9]", "", column.source_name.lower())
+        for column in table.columns
+    }
+    return bool(folded & {"employeeid", "employeeref", "staffid", "personid", "employeename", "firstname", "staffname"})
+
+
+def _department_dimension(table: CatalogTable) -> bool:
+    """A department list. A stored headcount column here is not a person roster."""
+
+    names = {column.source_name.lower() for column in table.columns}
+    if not (names & {"department", "department_name", "dept"}):
+        return False
+    if _person_identity(table):
+        return False
+    if any(column.semantic_role == "hire_date" for column in table.columns):
+        return False
+    return True
+
+
+_STORED_HEADCOUNT_REQUEST = re.compile(
+    r"\b(?:planned|budgeted|recorded|stored|baseline|allocated|approved)\s+headcounts?\b"
+    r"|\bheadcounts?\s+(?:column|figure|field|values?)\b",
+    re.IGNORECASE,
+)
+
+
+def _stored_headcount_column(table: CatalogTable) -> CatalogColumn | None:
+    if not _department_dimension(table):
+        return None
+    found = [
+        column
+        for column in table.columns
+        if column.is_numeric
+        and re.sub(r"[^a-z0-9]", "", column.source_name.lower())
+        in {"headcount", "employeecount", "staffcount", "peoplecount"}
+    ]
+    if len(found) == 1:
+        return found[0]
+    return None
+
+
+def _employee_population(question: str, bindings: tuple[MetricBinding, ...]) -> tuple[MetricBinding, ...]:
+    """Count people on a roster. A department headcount column is a different measure."""
+
+    stored = tuple(item for item in bindings if item.measure_stem == "stored_headcount")
+    rosters = tuple(item for item in bindings if item.measure_stem != "stored_headcount")
+    if _STORED_HEADCOUNT_REQUEST.search(question) and stored:
+        return stored
+    if rosters:
+        return rosters
+    return stored or bindings
 
 
 def _calculation_note(understanding: QuestionUnderstanding, binding: MetricBinding) -> str:
@@ -3156,7 +3227,7 @@ def _bindings_for_table(table: CatalogTable) -> list[MetricBinding]:
                 )
             )
     hired = _role_columns(table, frozenset({"hire_date"}))
-    if len(hired) == 1 and not _is_project_table(table):
+    if len(hired) == 1 and not _is_project_table(table) and not _department_dimension(table):
         found.append(
             MetricBinding("employee_count", "employee count", table, None, hired[0], None, None, None, None)
         )
@@ -3164,6 +3235,22 @@ def _bindings_for_table(table: CatalogTable) -> list[MetricBinding]:
         # Headcount does not need a hire date. Joining trends still do, and that
         # refusal happens later when the question asks for time.
         found.append(MetricBinding("employee_count", "employee count", table, None, None, None, None, None, None))
+    stored_headcount = _stored_headcount_column(table)
+    if stored_headcount is not None:
+        found.append(
+            MetricBinding(
+                "employee_count",
+                "employee count",
+                table,
+                stored_headcount,
+                None,
+                None,
+                None,
+                None,
+                None,
+                "stored_headcount",
+            )
+        )
     started = _role_columns(table, frozenset({"project_start_date"}))
     ended = _role_columns(table, frozenset({"project_end_date"}))
     if len(started) == 1 and not ended:

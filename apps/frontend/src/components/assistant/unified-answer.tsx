@@ -386,23 +386,32 @@ function SourcesAndEvidence({
 function SupportingEvidence({ result }: { result: UnifiedAssistantResponse }) {
   const evidence = result.structured_evidence;
   if (!evidence) return null;
+  const sources = evidence.sources.filter((source) => source.dataset_name.trim());
+  const calculations = evidence.aggregations.filter((item) => item.label.trim());
   const hasDetails =
     Boolean(evidence.interpreted_intent) ||
     evidence.applied_filters.length > 0 ||
-    evidence.sources.length > 0 ||
+    sources.length > 0 ||
+    calculations.length > 0 ||
     evidence.columns_used.length > 0;
   if (!hasDetails) return null;
   return (
     <details className="mt-4 rounded-lg border border-border bg-surface-secondary px-3 py-2">
       <summary className="cursor-pointer text-body-sm text-foreground">How this was calculated</summary>
       <div className="mt-2 flex flex-col gap-2 text-body-sm text-foreground">
-        {evidence.sources.map((source) => (
+        {sources.map((source) => (
           <p key={`${source.dataset_id}-${source.table_id ?? "table"}`}>
             <Link href={`/data/${source.dataset_id}`} className="text-link no-underline hover:underline">
               {source.dataset_name}
             </Link>
             {source.version_number !== null ? ` · version ${source.version_number}` : ""}
             {source.table_name ? ` · ${source.table_name}` : ""}
+          </p>
+        ))}
+        {calculations.map((item) => (
+          <p key={item.alias}>
+            <span className="text-muted-foreground">Calculation: </span>
+            {item.label}
           </p>
         ))}
         {evidence.interpreted_intent ? (

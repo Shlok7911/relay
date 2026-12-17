@@ -434,7 +434,8 @@ function parseStructuredSources(value: unknown): StructuredSource[] {
   for (const entry of value) {
     if (!entry || typeof entry !== "object") continue;
     const rec = entry as Record<string, unknown>;
-    if (typeof rec.dataset_id !== "string" || typeof rec.dataset_name !== "string") continue;
+    if (typeof rec.dataset_id !== "string" || !rec.dataset_id.trim()) continue;
+    if (typeof rec.dataset_name !== "string" || !rec.dataset_name.trim()) continue;
     items.push({
       dataset_id: rec.dataset_id,
       dataset_name: rec.dataset_name,

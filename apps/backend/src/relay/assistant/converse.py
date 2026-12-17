@@ -155,6 +155,8 @@ def answer_copies_source_structure(question: str, answer: str, excerpts: tuple[s
         return True
     if re.search(r"(?m)^#{1,6}\s+\S", answer):
         return True
+    if _repeats_table_labels(answer, excerpts):
+        return True
     verbatim = 0
     for excerpt in excerpts:
         for raw in excerpt.splitlines():
@@ -175,6 +177,22 @@ def answer_copies_source_structure(question: str, answer: str, excerpts: tuple[s
     if len(bold) >= 2 and len({item.lower() for item in bold}) < len(bold):
         return True
     return verbatim >= 2
+
+
+def _repeats_table_labels(answer: str, excerpts: tuple[str, ...] | list[str]) -> bool:
+    """A run of 'Label: value' sentences is still a pasted matrix, not a written answer."""
+
+    labels = re.findall(r"(?:^|(?<=[.!?])\s)([A-Za-z][^:\n]{0,48}):\s+\S", answer or "")
+    if len(labels) < 3:
+        return False
+    row_labels: set[str] = set()
+    for excerpt in excerpts:
+        for _header, rows in _markdown_tables(excerpt):
+            for row in rows:
+                if row and row[0].strip():
+                    row_labels.add(row[0].strip().lower())
+    matched = [label for label in labels if label.strip().lower() in row_labels]
+    return len(matched) >= 3
 
 
 def _excerpt_block(excerpt: str, section: str | None, question: str) -> str:
@@ -306,8 +324,19 @@ def _render_facts(question: str, header: list[str], rows: list[list[str]]) -> st
             else:
                 values.append(value)
         if values:
-            sentences.append(f"{label}: {'; '.join(values)}.")
-    return " ".join(sentences)
+            sentences.append((label, "; ".join(values)))
+    return _connect_facts(sentences)
+
+
+def _connect_facts(facts: list[tuple[str, str]]) -> str:
+    """One sentence that states each measured fact, instead of pasted row labels."""
+
+    clauses = [f"{label} is {value}" for label, value in facts if label and value]
+    if not clauses:
+        return ""
+    if len(clauses) == 1:
+        return _finish(clauses[0])
+    return _finish(", ".join(clauses[:-1]) + ", and " + clauses[-1])
 
 
 def _qualification_sentences(excerpt: str, covered: str) -> list[str]:

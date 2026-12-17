@@ -1,14 +1,27 @@
 """Map Stage 3 answers onto the unified HTTP response without dropping provenance."""
 
 from relay.assistant.context import clarification_fields
+from relay.assistant.presentation import citation_is_present, source_is_present
 from relay.assistant.schemas import AssistantAnswer, ConversationContext
 from relay.schemas.assistant_query import AssistantQueryResponse
 
 
 def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> AssistantQueryResponse:
     structured = answer.structured_evidence
+    citations = [
+        item for item in answer.citations if citation_is_present(item.filename, item.excerpt)
+    ]
+    structured_sources = [
+        item for item in answer.structured_sources if source_is_present(item.dataset_name, item.dataset_id)
+    ]
+    if structured is not None:
+        present = tuple(
+            item for item in structured.sources if source_is_present(item.dataset_name, item.dataset_id)
+        )
+        if present != structured.sources:
+            structured = structured.model_copy(update={"sources": present})
     clarify, options = clarification_fields(answer)
-    sources = _sources_used(answer)
+    sources = _sources_used(citations, structured_sources)
     return AssistantQueryResponse(
         status=answer.status,
         question=answer.question,
@@ -16,8 +29,8 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
         answer=answer.answer,
         route=answer.route,
         routing=answer.routing,
-        citations=list(answer.citations),
-        structured_sources=list(answer.structured_sources),
+        citations=citations,
+        structured_sources=structured_sources,
         document_evidence=answer.document_evidence,
         structured_evidence=structured,
         conflicts=list(answer.conflicts),
@@ -43,14 +56,14 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
     )
 
 
-def _sources_used(answer: AssistantAnswer) -> list[str]:
+def _sources_used(citations, structured_sources) -> list[str]:
     names: list[str] = []
     seen: set[str] = set()
-    for citation in answer.citations:
+    for citation in citations:
         if citation.filename not in seen:
             seen.add(citation.filename)
             names.append(citation.filename)
-    for source in answer.structured_sources:
+    for source in structured_sources:
         label = source.provenance_label
         if label not in seen:
             seen.add(label)

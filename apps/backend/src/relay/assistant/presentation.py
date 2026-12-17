@@ -37,7 +37,9 @@ _CLASSIFICATION_LEAK = re.compile(
 _MISSING_LABEL = re.compile(r"\bmissing evidence:\s*", re.IGNORECASE)
 _DETAIL_REQUEST = re.compile(
     r"\b(in detail|detailed explanation|comprehensive(?: summary)?|full breakdown|"
-    r"step by step|walk me through|explain thoroughly|complete summary)\b",
+    r"step by step|walk me through|explain thoroughly|complete summary|"
+    r"full matrix|complete matrix|entire matrix)\b"
+    r"|\bfull\b.{0,48}\bmatrix\b",
     re.IGNORECASE,
 )
 _HEADING_LINE = re.compile(r"^(?:#{1,6}\s+\S.*|\*\*[^*]+\*\*)$")
@@ -164,6 +166,18 @@ def substantive_excerpt(text: str) -> bool:
     cleaned = " ".join(cleaned.split())
     words = re.findall(r"[A-Za-z]{2,}", cleaned)
     return len(words) >= 3 or (len(words) >= 2 and bool(re.search(r"\d", cleaned)))
+
+
+def citation_is_present(filename: str | None, excerpt: str | None) -> bool:
+    """A citation card needs a real filename and a passage that states a fact."""
+
+    return bool((filename or "").strip()) and substantive_excerpt(excerpt or "")
+
+
+def source_is_present(dataset_name: str | None, dataset_id: object) -> bool:
+    """A structured source card needs the dataset that was actually queried."""
+
+    return dataset_id is not None and bool((dataset_name or "").strip())
 
 
 def collapse_repeated_passages(text: str) -> str:

@@ -109,9 +109,8 @@ def test_leave_table_becomes_a_structured_answer_without_invented_rows():
     answer = compose_assistant_answer(_documents("What is our leave policy?", (_item(LEAVE_TABLE),)))
     assert answer.status == "answered"
     assert answer.used_fallback is True
-    assert "Annual leave:" in answer.answer
-    assert "25 working days per full year, pro-rated" in answer.answer
-    assert "Sick leave:" in answer.answer
+    assert "Annual leave is 25 working days per full year, pro-rated" in answer.answer
+    assert "Sick leave is" in answer.answer
     assert "10 company-paid working days" in answer.answer
     assert "Eligibility" not in answer.answer
     assert "Approval" not in answer.answer

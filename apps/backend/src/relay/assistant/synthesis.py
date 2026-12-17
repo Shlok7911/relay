@@ -23,12 +23,13 @@ from relay.assistant.entities import (
 )
 from relay.assistant.presentation import (
     collapse_repeated_passages,
+    citation_is_present,
     detach_citation_markers,
     document_answer_is_partial,
     present_limitations,
     shape_generated_answer,
+    source_is_present,
     strip_empty_sections,
-    substantive_excerpt,
     wants_detailed_answer,
 )
 from relay.assistant.errors import AssistantError
@@ -907,7 +908,6 @@ def _finished(
             )
         )
     )
-    sources = pack.structured.sources if pack.structured is not None else ()
     answer = strip_empty_sections(collapse_repeated_passages(answer))
     if not used_fallback:
         answer = shape_generated_answer(pack.question, answer)
@@ -938,7 +938,13 @@ def _finished(
     if not citations and pack.route != "structured_data" and not directory_count_question(pack.question):
         citations = _usable_citations(_citations_for_answer(answer, pack), pack, answer)
     structured = _calculation_bundle(pack)
-    sources = structured.sources if structured is not None else ()
+    if structured is not None:
+        present = _present_sources(structured.sources)
+        if present != structured.sources:
+            structured = structured.model_copy(update={"sources": present})
+        sources = present
+    else:
+        sources = ()
     if identity and " is the " not in identity:
         citations = ()
         sources = ()
@@ -1002,6 +1008,10 @@ def _concise_grouped_count(pack: EvidencePack, answer: str) -> str | None:
     return f"There are {total:,} {noun} across {len(counts)} {group}.{excluded}"
 
 
+def _present_sources(sources):
+    return tuple(item for item in sources if source_is_present(item.dataset_name, item.dataset_id))
+
+
 def _group_count(row: dict[str, Any]) -> int | None:
     for key, value in row.items():
         lowered = str(key).lower()
@@ -1025,7 +1035,7 @@ def _usable_citations(citations, pack: EvidencePack, answer: str):
         return ()
     kept = []
     for item in citations:
-        if not (item.filename or "").strip() or not substantive_excerpt(item.excerpt or ""):
+        if not citation_is_present(item.filename, item.excerpt):
             continue
         if (
             directory_count_question(pack.question)
