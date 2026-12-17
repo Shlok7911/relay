@@ -15,7 +15,12 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from relay.assistant.conflicts import classify_conflicts
-from relay.assistant.context import infer_date_order, prepare_turn, resolve_conversation_context
+from relay.assistant.context import (
+    infer_date_order,
+    prefer_established_documents,
+    prepare_turn,
+    resolve_conversation_context,
+)
 from relay.assistant.evidence import pack_orchestration_evidence
 from relay.assistant.graph.state import GraphBranch, GraphContext, GraphState
 from relay.assistant.orchestrator import execute_routed, select_route
@@ -151,6 +156,11 @@ def route_request(state: GraphState, runtime: Runtime[GraphContext]) -> dict[str
         router=ctx.router,
         catalog=ctx.catalog,
         memory=state.memory,
+    )
+    routing = prefer_established_documents(
+        state.latest_question or state.user_question,
+        state.conversation,
+        routing,
     )
     branch = _branch(routing.route, state.normalized_question, state.memory)
     return _stamp(

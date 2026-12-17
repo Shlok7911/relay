@@ -131,6 +131,8 @@ def prepare_turn(question: str, context: ConversationContext | None, *, today: d
         return _fresh(cleaned)
     original = (context.original_question or "").strip()
     if context.pending_clarification and original and _continues_clarification(cleaned, context):
+        if _unrelated_question(cleaned, original):
+            return _fresh(cleaned)
         if pronoun_reference(cleaned):
             return _unresolved(cleaned, "Which person do you mean?")
         resolved = _entity_clarification(original, cleaned, context)
@@ -173,6 +175,10 @@ def prepare_turn(question: str, context: ConversationContext | None, *, today: d
         )
     if not original:
         return _fresh(cleaned)
+    if _unrelated_question(cleaned, original):
+        return _fresh(cleaned)
+    if _restates_remembered_metric(cleaned, context):
+        return _structured_follow_up(cleaned, original, context)
     if _analytic_follow_up(cleaned, current_day):
         parts = [original]
         if context.interpreted_intent:
@@ -238,6 +244,8 @@ def is_follow_up(question: str, original: str) -> bool:
     current = question.strip()
     prior = original.strip()
     if not current or not prior or current.lower() == prior.lower():
+        return False
+    if _unrelated_question(current, prior):
         return False
     if pronoun_reference(current) or _ellipsis(current):
         return True
@@ -320,6 +328,106 @@ def _unresolved(question: str, clarification: str) -> TurnScope:
         use_memory=False,
         continuity="clarification",
     )
+
+
+def _structured_follow_up(question: str, original: str, context: ConversationContext) -> TurnScope:
+    parts = [original]
+    if context.interpreted_intent:
+        parts.append(f"Previous intent: {context.interpreted_intent}")
+    if context.applied_filters:
+        parts.append("Previous filters: " + "; ".join(context.applied_filters))
+    parts.append(f"Follow-up: {question}")
+    return TurnScope(
+        kind="structured_follow_up",
+        retrieval_question="\n".join(parts),
+        latest_question=question,
+        scope_note=(
+            "Apply this follow-up to the previous structured query. "
+            "A department, period, or ranking named in the latest question replaces the previous one."
+        ),
+        use_memory=True,
+        continuity="follow_up",
+    )
+
+
+def _unrelated_question(question: str, prior: str) -> bool:
+    """A complete question in another domain. An ellipsis still belongs to the previous turn."""
+
+    if pronoun_reference(question) or _ellipsis(question):
+        return False
+    current = _families(question)
+    previous = _families(prior)
+    if not current or not previous:
+        return False
+    return current.isdisjoint(previous)
+
+
+_BUSINESS_QUESTION = re.compile(
+    r"\b(?:employee counts?|employees?|people|staff|headcount|"
+    r"expenditure|expenditures|expenses|spent|spending|invoices?|budgets?)\b",
+    re.IGNORECASE,
+)
+_ELLIPTICAL_FOLLOW = re.compile(
+    r"^(?:and |also |then |now )?(?:break (?:that|it) down|by |per |show it|now show|"
+    r"the (?:highest|lowest)|only |what about|how about|same for)\b",
+    re.IGNORECASE,
+)
+
+
+def _restates_remembered_metric(question: str, context: ConversationContext) -> bool:
+    """A full question about the same metric. Elliptical wording still uses the normal follow-up path."""
+
+    memory = context.structured_memory
+    if memory is None or memory.metric_id != "employee_count":
+        return False
+    if _ELLIPTICAL_FOLLOW.search(question.strip()):
+        return False
+    return _BUSINESS_QUESTION.search(question) is not None and bool(_families(question) & {"people"})
+
+
+def prefer_established_documents(question: str, context: ConversationContext | None, routing):
+    """Search documents already used for this topic instead of asking which file."""
+
+    from relay.assistant.schemas import RoutingDecision
+
+    if not isinstance(routing, RoutingDecision) or routing.route != "clarification" or context is None:
+        return routing
+    if _BUSINESS_QUESTION.search(question) and "people" in _families(question):
+        return routing
+    if not context.candidate_document_ids or context.last_route not in {"documents", "hybrid"}:
+        return routing
+    if context.last_status not in {"answered", "partial"}:
+        return routing
+    prior = context.original_question or ""
+    current = _families(question)
+    previous = _families(prior)
+    if not previous or (current and current.isdisjoint(previous)):
+        return routing
+    if not _document_choice(routing):
+        return routing
+    return RoutingDecision(
+        route="documents",
+        interpreted_intent=routing.interpreted_intent or "Document detail",
+        required_capabilities=("documents",),
+        candidate_document_ids=tuple(context.candidate_document_ids),
+        reasoning_summary=(
+            "Documents already retrieved for this topic are searched again. "
+            "The user is not asked to name a file when that choice would not change the source."
+        ),
+    )
+
+
+def _document_choice(routing) -> bool:
+    question = (routing.clarification_question or "").lower()
+    options = tuple(routing.clarification_options or ())
+    if options and not all(_looks_like_filename(option) for option in options):
+        return False
+    return "document" in question or "file" in question or bool(options)
+
+
+def _looks_like_filename(value: str) -> bool:
+    text = value.strip()
+    return bool(re.search(r"\.[A-Za-z0-9]{1,8}$", text)) or ("_" in text and " " not in text)
 
 
 def _analytic_marker(question: str) -> bool:
@@ -426,12 +534,20 @@ def _continues_clarification(question: str, context: ConversationContext) -> boo
 
     if pronoun_reference(question):
         return True
+    if _matches_pending_option(question, context):
+        return True
+    if _NEW_QUESTION.search(question.strip()) or _FRESH_COMMAND.search(question.strip()):
+        return False
+    return True
+
+
+def _matches_pending_option(question: str, context: ConversationContext) -> bool:
     text = question.strip().rstrip("?").lower()
     for option in context.pending_options:
         label = option.strip().lower()
         if label and (text == label or label in text or text in label):
             return True
-    return _NEW_QUESTION.search(question.strip()) is None
+    return False
 
 
 def _families(text: str) -> set[str]:

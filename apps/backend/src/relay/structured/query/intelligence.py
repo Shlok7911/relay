@@ -255,6 +255,25 @@ _NOT_DEPARTMENT = frozenset(
         "financial",
         "reporting",
         "statutory",
+        "company",
+        "organisation",
+        "organization",
+        "workforce",
+        "total",
+        "all",
+        "every",
+        "last",
+        "next",
+        "current",
+        "previous",
+        "calendar",
+        "whole",
+        "entire",
+        "year",
+        "month",
+        "quarter",
+        "week",
+        "today",
     }
 )
 _UNSUPPORTED_DIMENSION = re.compile(
@@ -450,13 +469,12 @@ def understand_question(
 
     text = question.strip()
     current_day = today or date.today()
-    if not text or mentions_source_document(text):
+    if not text:
         return QuestionUnderstanding(action="defer")
-    spot = _spot_conversion(text)
-    if spot is not None:
-        return _stamp_purpose(spot, text)
     if _FOLLOW_UP in text:
         follow = text.split(_FOLLOW_UP, 1)[1].strip()
+        if mentions_source_document(follow):
+            return QuestionUnderstanding(action="defer")
         if memory is not None:
             return continue_from_memory(
                 memory,
@@ -479,6 +497,11 @@ def understand_question(
                 reporting_currency_code=reporting_currency_code,
             )
         return QuestionUnderstanding(action="defer")
+    if mentions_source_document(text):
+        return QuestionUnderstanding(action="defer")
+    spot = _spot_conversion(text)
+    if spot is not None:
+        return _stamp_purpose(spot, text)
     original, choice = _split_choice(text)
     counted = _attribute_understanding(original, catalog, choice)
     if counted is not None:
@@ -1519,6 +1542,14 @@ def _filters(question: str, index: MetricIndex, *, reporting_currency: str | Non
     return found
 
 
+_IN_DEPARTMENT = re.compile(
+    r"\b(?:in|within|from)\s+(?:the\s+)?"
+    r"([A-Za-z][A-Za-z0-9&'-]*(?:\s+(?:&|and)\s+[A-Za-z][A-Za-z0-9&'-]*|\s+[A-Za-z][A-Za-z0-9&'-]*){0,4})"
+    r"(?:\s+(?:department|team|division))?\b",
+    re.IGNORECASE,
+)
+
+
 def _department_value(question: str) -> str | None:
     for pattern in (
         _DEPT_BEFORE_METRIC,
@@ -1537,9 +1568,39 @@ def _department_value(question: str) -> str | None:
         if match is None:
             continue
         value = _clean_department(match.group(1))
-        if value:
+        if value and not _time_name(value):
+            return value
+    for match in _IN_DEPARTMENT.finditer(question):
+        value = _clean_department(match.group(1))
+        if value and not _time_name(value):
             return value
     return None
+
+
+_TIME_NAMES = frozenset(
+    {
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+    }
+)
+
+
+def _time_name(value: str) -> bool:
+    return value.lower() in _TIME_NAMES or bool(re.fullmatch(r"q[1-4]|\d{4}", value, re.IGNORECASE))
 
 
 def _clean_department(value: str) -> str | None:
@@ -2715,6 +2776,29 @@ def continue_from_memory(
 
     if memory.metric_id not in _MEMORY_METRICS:
         return QuestionUnderstanding(action="defer")
+    if _complete_employee_question(follow):
+        standalone = understand_question(
+            follow,
+            catalog,
+            today=today,
+            headcount_dataset_id=headcount_dataset_id,
+            headcount_unavailable_reason=headcount_unavailable_reason,
+            reporting_currency_code=reporting_currency_code,
+        )
+        pinned = _pin_employee_dataset(
+            standalone,
+            memory,
+            catalog,
+            follow,
+            today=today,
+            headcount_dataset_id=headcount_dataset_id,
+            headcount_unavailable_reason=headcount_unavailable_reason,
+            reporting_currency_code=reporting_currency_code,
+        )
+        if pinned is not None:
+            return pinned
+        if standalone.metric_id == "employee_count" and standalone.action in {"answer", "clarify", "unsupported"}:
+            return standalone
     names = {table.dataset_name for table in catalog.tables}
     if memory.dataset_name and memory.dataset_name not in names:
         return QuestionUnderstanding(action="defer")
@@ -2750,6 +2834,87 @@ def continue_from_memory(
     if purpose is None and result.spot_amount is not None:
         purpose = "informational"
     return replace(result, valuation_purpose=purpose)
+
+
+_COMPLETE_EMPLOYEE = re.compile(
+    r"^(?:and |also |then |now )?(?:break (?:that|it) down|by |per |show it|now show|"
+    r"the (?:highest|lowest)|only |what about|how about|same for)\b",
+    re.IGNORECASE,
+)
+
+
+def _complete_employee_question(question: str) -> bool:
+    """A headcount question that states its own metric, not an elliptical modifier."""
+
+    text = question.strip()
+    if not text or _COMPLETE_EMPLOYEE.search(text):
+        return False
+    return _EMPLOYEE_CUE.search(text) is not None
+
+
+def _pin_employee_dataset(
+    standalone: QuestionUnderstanding,
+    memory: StructuredMemory,
+    catalog: WorkspaceCatalog,
+    follow: str,
+    *,
+    today: date,
+    headcount_dataset_id: UUID | None,
+    headcount_unavailable_reason: str | None,
+    reporting_currency_code: str | None,
+) -> QuestionUnderstanding | None:
+    """Keep the roster from the previous turn when this question is the same headcount metric."""
+
+    if standalone.metric_id != "employee_count":
+        return None
+    remembered = (memory.dataset_name or "").strip()
+    if standalone.action == "answer":
+        primary = standalone.primary
+        if primary is None:
+            return None
+        if not remembered or primary.table.dataset_name == remembered:
+            return standalone
+        narrowed = _dataset_catalog(catalog, remembered)
+        if narrowed is None:
+            return standalone
+        again = understand_question(
+            follow,
+            narrowed,
+            today=today,
+            headcount_dataset_id=headcount_dataset_id,
+            headcount_unavailable_reason=headcount_unavailable_reason,
+            reporting_currency_code=reporting_currency_code,
+        )
+        if again.action == "answer" and again.metric_id == "employee_count":
+            return again
+        return standalone
+    if standalone.action == "clarify" and remembered:
+        narrowed = _dataset_catalog(catalog, remembered)
+        if narrowed is None:
+            return None
+        again = understand_question(
+            follow,
+            narrowed,
+            today=today,
+            headcount_dataset_id=headcount_dataset_id,
+            headcount_unavailable_reason=headcount_unavailable_reason,
+            reporting_currency_code=reporting_currency_code,
+        )
+        if again.action == "answer" and again.metric_id == "employee_count":
+            return again
+    return None
+
+
+def _dataset_catalog(catalog: WorkspaceCatalog, dataset_name: str) -> WorkspaceCatalog | None:
+    tables = tuple(table for table in catalog.tables if table.dataset_name == dataset_name)
+    if not tables:
+        return None
+    return WorkspaceCatalog(
+        tables=tables,
+        relationships=catalog.relationships,
+        dataset_statuses=catalog.dataset_statuses,
+        workspace_headcount=catalog.workspace_headcount,
+    )
 
 
 def _shape_from_memory(memory: StructuredMemory) -> _Shape:

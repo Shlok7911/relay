@@ -23,8 +23,9 @@ _SUPPLIED_SUBJECT = re.compile(
 
 
 _EMPTY_SECTION = re.compile(
-    r"\n{0,2}(?:#{1,3}[ \t]*)?(?:document sources|how this was calculated|how the sources relate)[ \t]*"
-    r"(?:\n+[ \t]*[-*][ \t]*)+",
+    r"\n{0,2}(?:#{1,3}[ \t]*)?(?:\*\*)?(?:document sources|sources\s*(?:&|and)\s*evidence|"
+    r"how this was calculated|how the sources relate)(?:\*\*)?[ \t]*"
+    r"(?:\n+[ \t]*[-*][ \t]*(?=\n|$))+",
     re.IGNORECASE,
 )
 _EMPTY_BULLETS = re.compile(r"(?:\n+[ \t]*[-*][ \t]*){2,}\s*$")

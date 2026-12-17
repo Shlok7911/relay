@@ -350,11 +350,12 @@ def _intelligence_routing(
 ) -> RoutingDecision | None:
     """Use structured data when metric compatibility can be decided without the router."""
 
-    if mentions_source_document(question):
+    clause = question.split("\nFollow-up:", 1)[-1]
+    if "\nUser clarification:" in clause:
+        clause = clause.split("\nUser clarification:", 1)[-1]
+    if mentions_source_document(clause):
         return None
     follow_up = "\nFollow-up:" in question
-    if follow_up and memory is None:
-        return None
     if follow_up and memory is not None and memory.relationship_ids:
         return RoutingDecision(
             route="structured_data",

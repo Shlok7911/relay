@@ -1,7 +1,7 @@
 """Map Stage 3 answers onto the unified HTTP response without dropping provenance."""
 
 from relay.assistant.context import clarification_fields
-from relay.assistant.presentation import citation_is_present, source_is_present
+from relay.assistant.presentation import citation_is_present, source_is_present, strip_empty_sections
 from relay.assistant.schemas import AssistantAnswer, ConversationContext
 from relay.schemas.assistant_query import AssistantQueryResponse
 
@@ -14,6 +14,7 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
     structured_sources = [
         item for item in answer.structured_sources if source_is_present(item.dataset_name, item.dataset_id)
     ]
+    documents = _present_documents(answer.document_evidence)
     if structured is not None:
         present = tuple(
             item for item in structured.sources if source_is_present(item.dataset_name, item.dataset_id)
@@ -26,12 +27,12 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
         status=answer.status,
         question=answer.question,
         interpreted_intent=answer.interpreted_intent,
-        answer=answer.answer,
+        answer=strip_empty_sections(answer.answer),
         route=answer.route,
         routing=answer.routing,
         citations=citations,
         structured_sources=structured_sources,
-        document_evidence=answer.document_evidence,
+        document_evidence=documents,
         structured_evidence=structured,
         conflicts=list(answer.conflicts),
         inferences=list(answer.inferences),
@@ -54,6 +55,18 @@ def to_query_response(answer: AssistantAnswer, context: ConversationContext) -> 
         provenance=_provenance(answer),
         execution=answer.execution,
     )
+
+
+def _present_documents(bundle):
+    """Drop retrieval rows that cannot be shown as a source card."""
+
+    if bundle is None:
+        return None
+    items = tuple(item for item in bundle.items if citation_is_present(item.filename, item.excerpt))
+    hits = tuple(item for item in bundle.hits if citation_is_present(item.filename, item.excerpt))
+    if items == bundle.items and hits == bundle.hits:
+        return bundle
+    return bundle.model_copy(update={"items": items, "hits": hits})
 
 
 def _sources_used(citations, structured_sources) -> list[str]:

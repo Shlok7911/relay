@@ -60,6 +60,16 @@ def document_prose(pack: EvidencePack, conflicts: tuple[EvidenceConflict, ...]) 
         if conflict.classification in {"genuine_contradiction", "apparent_discrepancy"} and conflict.summary:
             if conflict.summary not in "\n".join(blocks):
                 blocks.append(conflict.summary)
+    if wants_detailed_answer(pack.question) and re.search(r"\bmatrix\b", pack.question, re.IGNORECASE):
+        quantified = False
+        for item in bundle.items:
+            if item.kept and _markdown_tables(item.excerpt):
+                quantified = True
+                break
+        if not quantified:
+            blocks.append(
+                "The selected document does not include a matrix of measured values, categories, or qualifying conditions."
+            )
     if not blocks:
         return "The available documents do not establish that."
     if wants_detailed_answer(pack.question):
